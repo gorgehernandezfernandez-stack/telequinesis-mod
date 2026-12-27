@@ -43,9 +43,10 @@ echo.
 echo  LISTO. El mod esta en la carpeta LISTO.
 echo.
 if not exist "%APPDATA%\.minecraft" goto fin
-choice /c SN /m "Quieres copiarlo a tu carpeta de mods de Minecraft"
+choice /c SN /m "Quieres copiarlo a tu carpeta de mods (quita la version anterior de este mod)"
 if errorlevel 2 goto fin
 if not exist "%APPDATA%\.minecraft\mods" mkdir "%APPDATA%\.minecraft\mods"
+del /q "%APPDATA%\.minecraft\mods\telequinesis-1.20.1-*.jar" >nul 2>nul
 copy /y "build\libs\*.jar" "%APPDATA%\.minecraft\mods\" >nul
 echo  Copiado. Abre Minecraft con el perfil de Forge 1.20.1.
 goto fin

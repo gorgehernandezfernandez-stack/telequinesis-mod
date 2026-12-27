@@ -1,38 +1,37 @@
 package com.telequinesis.core;
 
 /**
- * Las 13 habilidades. Las primeras ocho se eligen en la rueda y se usan con una tecla;
- * las demás son innatas: siempre están listas mientras el poder esté encendido.
+ * Los poderes. Los primeros diez salen en el cuadro, en este orden, y cada uno tiene su propia tecla;
+ * los últimos tres se usan con clics (dos solo mientras se tiene a alguien agarrado).
  */
 public enum Ability {
-    PUSH("empuje", 14, 24, true),
-    PULL("atraccion", 11, 22, true),
-    SHIELD("escudo", 4, 12, true),
-    DEBRIS("escombros", 20, 9, true),
-    SLAM("impacto", 24, 50, true),
-    ZERO_G("gravedad", 28, 60, true),
-    SINGULARITY("singularidad", 46, 260, true),
-    SENSE("sentido", 8, 90, true),
-    GRAB("agarre", 3, 6, false),
-    THROW("lanzamiento", 5, 0, false),
-    CRUSH("compresion", 0, 0, false),
-    FLIGHT("vuelo", 2, 8, false),
-    PUNCH("golpe", 1, 0, false);
+    GRAB("agarrar", 2, 5),
+    HEAD("cabeza", 7, 10),
+    CRUSH("triturar", 10, 24),
+    SLAM("azotar", 12, 34),
+    HEART("corazon", 9, 24),
+    WAVE("onda", 16, 60),
+    SPIKES("empalar", 14, 56),
+    SLICE("rebanar", 8, 14),
+    BLENDER("licuadora", 24, 160),
+    FLIGHT("volar", 0, 6),
+    TEAR("abrir", 5, 8),
+    HURL("estrellar", 3, 6),
+    PUNCH("golpe", 1, 0);
 
     public static final Ability[] ALL = values();
-    public static final int WHEEL = 8;
+    /** Cuántos salen en la lista. */
+    public static final int LISTED = 10;
 
     public final String id;
     public final int cost;
     /** Ticks de espera entre usos. */
     public final int cooldown;
-    public final boolean wheel;
 
-    Ability(String id, int cost, int cooldown, boolean wheel) {
+    Ability(String id, int cost, int cooldown) {
         this.id = id;
         this.cost = cost;
         this.cooldown = cooldown;
-        this.wheel = wheel;
     }
 
     public static Ability byId(int i) {

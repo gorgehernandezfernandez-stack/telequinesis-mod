@@ -3,6 +3,7 @@ package com.telequinesis.client;
 import com.telequinesis.fx.Fx;
 import com.telequinesis.fx.FxCanvas;
 import com.telequinesis.fx.FxWorld;
+import com.telequinesis.fx.Palette;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -93,5 +95,39 @@ public final class ClientFx implements FxWorld {
         float block = level.getBrightness(LightLayer.BLOCK, p) / 15f;
         float l = Math.max(sky, block);
         return 0.10f + 0.90f * (l / (4f - 3f * l));
+    }
+
+    @Override
+    public int groundColor(double x, double y, double z) {
+        BlockPos p = ground(x, y, z);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (p == null || level == null) return 0xB8AEA2;
+        int c = level.getBlockState(p).getMapColor(level, p).col;
+        // el pasto levanta tierra, no polvo verde
+        if (level.getBlockState(p).is(Blocks.GRASS_BLOCK)) c = 0x8A6A4A;
+        return c == 0 ? 0xB8AEA2 : Palette.mix(c, 0xD8D2C8, 0.32f);
+    }
+
+    @Override
+    public void crack(double x, double y, double z, double radius, float force) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        int r = (int) Math.ceil(radius), cx = Mth.floor(x), cy = Mth.floor(y), cz = Mth.floor(z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = -r; i <= r; i++) {
+            for (int j = -Math.min(r, 2); j <= Math.min(r, 2); j++) {
+                for (int k = -r; k <= r; k++) {
+                    p.set(cx + i, cy + j, cz + k);
+                    double dx = p.getX() + 0.5 - x, dy = p.getY() + 0.5 - y, dz = p.getZ() + 0.5 - z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (d > radius + 0.4) continue;
+                    BlockState s = level.getBlockState(p);
+                    if (s.isAir() || s.getCollisionShape(level, p).isEmpty() || s.getDestroySpeed(level, p) < 0) continue;
+                    int stage = Math.round((float) (9 * force * (1 - 0.72 * d / (radius + 0.4)) + random.nextFloat() * 2 - 1));
+                    if (stage < 1) continue;
+                    // las grietas del juego, con un número propio por bloque para que no se borren entre sí
+                    level.destroyBlockProgress(-1 - (p.hashCode() & 0x3FFFFFFF), p.immutable(), Math.min(9, stage));
+                }
+            }
+        }
     }
 }

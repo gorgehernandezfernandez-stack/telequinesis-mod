@@ -4,13 +4,14 @@ license="MIT"
 
 [[mods]]
 modId="telequinesis"
-version="1.0.0"
+version="2.0.0"
 displayName="Telequinesis"
 authors="Hecho con Claude"
 logoFile="logo.png"
 description='''
-Mueve el mundo con la mente: agarra criaturas y bloques, vuela con propulsion, abre agujeros negros y mas.
-Abre tu inventario y toca la pestana de Poderes para empezar.
+Telequinesis brutal: agarra a un mob con R, abrelo a la mitad con clic izquierdo o estrellalo con clic derecho.
+Cada poder tiene su letra en un cuadro transparente, y con doble salto vuelas.
+Abre tu inventario y toca la pestana de Poderes para empezar. Tiene sangre: se puede apagar en config/telequinesis-common.toml
 '''
 
 [[dependencies.telequinesis]]

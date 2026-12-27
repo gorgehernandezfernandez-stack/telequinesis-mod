@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.telequinesis.anim.Rig;
+import com.telequinesis.client.gore.BloodLayer;
+import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.client.model.LimbRender;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -36,12 +38,13 @@ public final class FirstPersonArms {
         ps.translate(0f, EYE / 16f, 0f);
         boolean slim = "slim".equals(p.getModelName());
         ResourceLocation skin = p.getSkinTextureLocation();
-        arm(ps, buffers, light, skin, slim, true, rig, p.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
-        if (left) arm(ps, buffers, light, skin, slim, false, rig, p.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+        float dirty = GoreEngine.dirty(p);
+        arm(ps, buffers, light, skin, slim, true, rig, p.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), dirty);
+        if (left) arm(ps, buffers, light, skin, slim, false, rig, p.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), dirty);
         ps.popPose();
     }
 
-    private static void arm(PoseStack ps, MultiBufferSource buffers, int light, ResourceLocation skin, boolean slim, boolean right, Rig rig, boolean sleeve) {
+    private static void arm(PoseStack ps, MultiBufferSource buffers, int light, ResourceLocation skin, boolean slim, boolean right, Rig rig, boolean sleeve, float dirty) {
         int i = right ? Rig.RARM : Rig.LARM;
         float w = slim ? 3f : 4f, x = right ? (slim ? -2f : -3f) : -1f;
         ps.pushPose();
@@ -55,6 +58,11 @@ public final class FirstPersonArms {
         if (sleeve) {
             VertexConsumer over = buffers.getBuffer(RenderType.entityTranslucent(skin));
             LimbRender.emit(ps, over, LimbRender.Shape.arm(x, w, 0.25f, right ? 40 : 48, right ? 32 : 48, 64, 64, false), bend, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
+        }
+        ResourceLocation stain = BloodLayer.texture(dirty);
+        if (stain != null) {
+            VertexConsumer red = buffers.getBuffer(RenderType.entityTranslucent(stain));
+            LimbRender.emit(ps, red, LimbRender.Shape.arm(x, w, sleeve ? 0.27f : 0.02f, right ? 40 : 32, right ? 16 : 48, 64, 64, false), bend, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, BloodLayer.alpha(dirty));
         }
         ps.popPose();
     }

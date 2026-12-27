@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.telequinesis.Telequinesis;
-import com.telequinesis.core.Ability;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +15,6 @@ import org.joml.Matrix4f;
 
 /** Formas suaves para la interfaz: arcos, sectores e íconos. */
 public final class Draw2D {
-    private static final ResourceLocation ICONS = Telequinesis.id("textures/gui/iconos.png");
     private static final ResourceLocation GLOW = Telequinesis.id("textures/gui/brillo.png");
 
     private Draw2D() {}
@@ -55,8 +54,43 @@ public final class Draw2D {
         arc(g, cx, cy, 0f, r, 0, Math.PI * 2, inner, outer);
     }
 
-    public static void icon(GuiGraphics g, Ability a, int x, int y, int size, int rgb, float alpha) {
-        texture(g, ICONS, x, y, size, size, a.ordinal() % 8 * 64, a.ordinal() / 8 * 64, 64, 64, 512, 128, rgb, alpha);
+    // ------------------------------------------------------------------ vidrio
+
+    /** Placa transparente: se ve todo atrás, con una orilla de luz como de vidrio. */
+    public static void glass(GuiGraphics g, int x, int y, int w, int h, float show) {
+        g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, argb(0.30f * show, 0x0B0F14), argb(0.42f * show, 0x05070A));
+        frame(g, x, y, w, h, argb(0.42f * show, 0xFFFFFF), argb(0.13f * show, 0xFFFFFF));
+        // reflejo de arriba
+        g.fillGradient(x + 1, y + 1, x + w - 1, y + Math.min(h - 1, 12), argb(0.10f * show, 0xFFFFFF), argb(0f, 0xFFFFFF));
+    }
+
+    /** Orilla de un pixel con las esquinas abiertas, clara arriba y tenue abajo. */
+    public static void frame(GuiGraphics g, int x, int y, int w, int h, int top, int bottom) {
+        g.fill(x + 1, y, x + w - 1, y + 1, top);
+        g.fill(x + 1, y + h - 1, x + w - 1, y + h, bottom);
+        g.fillGradient(x, y + 1, x + 1, y + h - 1, top, bottom);
+        g.fillGradient(x + w - 1, y + 1, x + w, y + h - 1, top, bottom);
+    }
+
+    /** Cuadrito con la letra de una tecla. Devuelve su ancho. */
+    public static int keycap(GuiGraphics g, Font font, String text, int x, int y, float bright, float show) {
+        int w = Math.max(11, font.width(text) + 5);
+        g.fill(x + 1, y + 1, x + w - 1, y + 10, argb((0.10f + 0.30f * bright) * show, 0xFFFFFF));
+        frame(g, x, y, w, 11, argb((0.45f + 0.5f * bright) * show, 0xFFFFFF), argb((0.25f + 0.4f * bright) * show, 0xFFFFFF));
+        g.drawString(font, text, x + (w - font.width(text) + 1) / 2, y + 2, argb((0.62f + 0.38f * bright) * show, 0xFFFFFF), false);
+        return w;
+    }
+
+    /** Ratoncito con el botón izquierdo o derecho encendido. */
+    public static void mouse(GuiGraphics g, int x, int y, boolean right, float bright, float show) {
+        int line = argb((0.5f + 0.4f * bright) * show, 0xFFFFFF), on = argb((0.55f + 0.45f * bright) * show, 0xFFFFFF), body = argb(0.12f * show, 0xFFFFFF);
+        g.fill(x + 1, y + 1, x + 8, y + 10, body);
+        g.fill(x + 1, y, x + 8, y + 1, line);
+        g.fill(x + 1, y + 10, x + 8, y + 11, line);
+        g.fill(x, y + 1, x + 1, y + 10, line);
+        g.fill(x + 8, y + 1, x + 9, y + 10, line);
+        g.fill(x + 1, y + 5, x + 8, y + 6, line);
+        g.fill(right ? x + 5 : x + 1, y + 1, right ? x + 8 : x + 4, y + 5, on);
     }
 
     /** Resplandor suave detrás de un elemento. */

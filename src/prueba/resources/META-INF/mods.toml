@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="telequinesis_prueba"
+version="1.0.0"
+displayName="Prueba de Telequinesis"
+description='''Maneja el juego solo para revisar que los poderes funcionen. No va dentro del mod.'''
+
+[[dependencies.telequinesis_prueba]]
+    modId="telequinesis"
+    mandatory=true
+    versionRange="[1,)"
+    ordering="AFTER"
+    side="BOTH"

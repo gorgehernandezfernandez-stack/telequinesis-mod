@@ -6,6 +6,9 @@ package com.telequinesis.fx;
  */
 public abstract class FxCanvas {
     // celdas del atlas textures/fx/atlas.png
+    /** Pirámide de roca que sale del suelo. {@code top}: altura visible; {@code wet}: 0..1 qué tan manchada. */
+    public abstract void spike(V3 base, double top, double wide, double turn, int material, float light, float wet, int stain);
+
     public static final int GLOW = 0, HOT = 1, FLARE = 2, RING_SOFT = 3, RING_THIN = 4, SMOKE = 5, STREAK = 6, SHOCK = 7,
             CRACKS = 8, SIGIL = 9, DUST = 10, SWIRL = 11, WISP = 12, BOLT = 13, DISK = 14, WHITE = 15;
 
@@ -26,6 +29,8 @@ public abstract class FxCanvas {
     public abstract void glow(double x, double y, double z, int rgb, float a);
     /** Luz con textura del atlas. */
     public abstract void sprite(double x, double y, double z, float u, float v, int rgb, float a);
+    /** El aire se deforma: donde está {@code p} se ve lo que hay en {@code q}. De cuatro en cuatro vértices. */
+    public abstract void lens(V3 p, V3 q, float a);
     /** Cubo con la textura de un bloque real. {@code half}: media arista. */
     public abstract void cube(V3 p, float half, float ax, float ay, float az, int material, float light);
 

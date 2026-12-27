@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * En Minecraft cada cliente mueve a su propio jugador, por eso la física corre aquí.
  */
 final class FlightController {
-    private static final double CRUISE = 0.62, TURBO = 1.75, CLIMB = 0.52;
+    private static final double CRUISE = 0.72, TURBO = 2.1, CLIMB = 0.60;
 
     private static Vec3 vel = Vec3.ZERO;
     private static boolean flying;
@@ -44,7 +44,8 @@ final class FlightController {
             boost = 0;
             asked = false;
             vel = p.getDeltaMovement();
-            if (p.onGround()) vel = vel.add(0, 0.48, 0);
+            // sale disparado hacia arriba
+            vel = new Vec3(vel.x, Math.max(vel.y, 0) + (p.onGround() ? 1.05 : 0.85), vel.z);
         }
         ticks++;
         if (p.getAbilities().flying) {
@@ -77,7 +78,7 @@ final class FlightController {
         }
         boost = v.turboOn() && want ? boost + 1 : 0;
         // el estallido sale justo cuando la animación abre los brazos
-        if (boost == 5) vel = vel.add(look.scale(0.95 * scale));
+        if (boost == 5) vel = vel.add(look.scale(1.25 * scale));
         double k = Mth.clamp((boost - 4) / 12.0, 0, 1);
 
         Vec3 dir = look.scale(f).add(left.scale(s * 0.85)).add(0, lift * (CLIMB / CRUISE), 0);
@@ -95,7 +96,7 @@ final class FlightController {
 
         if (p.onGround() && ticks > 12 && lift <= 0 && (p.input.shiftKeyDown || Math.sqrt(vel.x * vel.x + vel.z * vel.z) < 0.22 && f == 0)) {
             Net.send(Action.LANDED, (int) (Math.min(4, before) * 100));
-            Net.send(Action.TOGGLE_FLIGHT, 0);
+            Net.send(Action.FLIGHT, 0);
             flying = false;
             p.setDeltaMovement(vel.x * 0.4, 0, vel.z * 0.4);
             return;

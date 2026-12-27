@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.0.0'
+version = '2.0.0'
 group = 'com.telequinesis'
 
 base {
@@ -12,6 +12,21 @@ base {
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Pruebas dentro del juego: ./gradlew runClient -Pprueba   (no van dentro del .jar)
+def conPrueba = project.hasProperty('prueba')
+
+sourceSets {
+    prueba {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    pruebaImplementation.extendsFrom implementation
+    pruebaRuntimeOnly.extendsFrom runtimeOnly
+}
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
@@ -26,14 +41,27 @@ minecraft {
                 telequinesis {
                     source sourceSets.main
                 }
+                if (conPrueba) {
+                    telequinesis_prueba {
+                        source sourceSets.prueba
+                    }
+                }
             }
         }
 
         client {
+            if (conPrueba) {
+                args '--username', 'Prueba', '--width', '854', '--height', '480'
+            }
         }
 
         server {
             args '--nogui'
+        }
+
+        // servidor de pruebas automáticas de Minecraft
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', 'telequinesis'
         }
     }
 }
@@ -55,6 +83,37 @@ tasks.named('jar', Jar).configure {
         ])
     }
     finalizedBy 'reobfJar'
+}
+
+// El probador, listo para la carpeta mods de un Forge normal: ./gradlew build -Pprueba
+if (conPrueba) {
+    tasks.register('pruebaJar', Jar) {
+        archiveBaseName = 'prueba'
+        from sourceSets.prueba.output
+        destinationDirectory = layout.buildDirectory.dir('prueba')
+        finalizedBy 'reobfPruebaJar'
+    }
+    reobf {
+        pruebaJar {
+        }
+    }
+    // el instalador de Forge, del mismo repositorio de donde sale lo demás
+    configurations {
+        forgeInstaller { transitive = false }
+    }
+    dependencies {
+        forgeInstaller 'net.minecraftforge:forge:1.20.1-47.+:installer'
+    }
+    tasks.register('instalador', Copy) {
+        from configurations.forgeInstaller
+        into layout.buildDirectory.dir('instalador')
+    }
+}
+
+// el mismo código da siempre el mismo .jar
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }
 
 tasks.withType(JavaCompile).configureEach {

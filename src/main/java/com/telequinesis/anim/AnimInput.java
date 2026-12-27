@@ -20,12 +20,11 @@ public final class AnimInput {
     public float turbo;          // 0..1
     public float bank;           // grados de alabeo
     public float hold;           // 0..1 sosteniendo algo
-    public float crush;          // 0..1 comprimiendo
     public float strain;         // 0..1 esfuerzo por el peso
-    public float shield;         // 0..1
-    public float slamRise;       // 0..1
-    public float slamDive;       // 0..1
-    public float channel;        // 0..1 gravedad cero / singularidad activa
+    public Effort effort;        // qué está haciendo a la fuerza, o null
+    public float effortAmount;   // 0..1 qué tanto entró en esa postura
+    public float effortT;        // 0..1 avance
+    public float effortTicks;    // ticks desde que empezó
     public float swing;          // 0..1 avance del brazo al picar, colocar o usar
     public ClipId clip;          // golpe, lanzamiento, etc.
     public float clipTime;

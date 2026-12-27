@@ -2,8 +2,7 @@ package com.telequinesis.net;
 
 /** Efectos visuales que manda el servidor. */
 public enum FxType {
-    GATHER, AWAKEN, SLEEP, GRAB, LAUNCH, PUNCH, PUSH, PULL, IMPACT, SLAM, LAND,
-    SHIELD_BURST, SHIELD_HIT, RIP, LEVITATE, GROUND_THEM, COLLAPSE, SENSE, BOOST, THROWN, EXHAUST;
+    AWAKEN, SLEEP, GRAB, LAUNCH, PUNCH, WAVE, IMPACT, FLAIL, LAND, TAKEOFF, RIP, SPIKE, SLASH, VORTEX_END, BOOST, THROWN, RIPPLE, HEART_SQUEEZE, EMPTY;
 
     private static final FxType[] VALUES = values();
 

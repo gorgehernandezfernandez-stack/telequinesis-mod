@@ -1,0 +1,15 @@
+version:3465
+onboardAccessibility:false
+pauseOnLostFocus:false
+tutorialStep:none
+skipMultiplayerWarning:true
+joinedFirstServer:true
+narrator:0
+renderDistance:5
+simulationDistance:5
+maxFps:120
+enableVsync:false
+guiScale:2
+graphicsMode:1
+entityShadows:true
+lang:es_mx

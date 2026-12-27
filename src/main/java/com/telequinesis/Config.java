@@ -12,8 +12,17 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue DAMAGE;
     public static final ForgeConfigSpec.DoubleValue ENERGY_COST;
     public static final ForgeConfigSpec.DoubleValue FLY_SPEED;
+    public static final ForgeConfigSpec.BooleanValue TOUGH;
     public static final ForgeConfigSpec.BooleanValue CAMERA_SHAKE;
     public static final ForgeConfigSpec.BooleanValue FIRST_PERSON_ARMS;
+    public static final ForgeConfigSpec.BooleanValue AIR_WARP;
+    public static final ForgeConfigSpec.BooleanValue BLOOD;
+    public static final ForgeConfigSpec.DoubleValue BLOOD_AMOUNT;
+    public static final ForgeConfigSpec.IntValue REMAINS;
+    public static final ForgeConfigSpec.BooleanValue SCREEN_BLOOD;
+    public static final ForgeConfigSpec.BooleanValue LIST;
+    public static final ForgeConfigSpec.BooleanValue LIST_LEFT;
+    public static final ForgeConfigSpec.DoubleValue LIST_SIZE;
 
     private Config() {}
 
@@ -26,10 +35,23 @@ public final class Config {
         DAMAGE = b.comment("Multiplicador de dano de todas las habilidades").defineInRange("dano", 1.0, 0.0, 20.0);
         ENERGY_COST = b.comment("Multiplicador del gasto de energia psiquica (0 = infinita)").defineInRange("gastoDeEnergia", 1.0, 0.0, 10.0);
         FLY_SPEED = b.comment("Multiplicador de velocidad de vuelo").defineInRange("velocidadDeVuelo", 1.0, 0.2, 4.0);
+        TOUGH = b.comment("Con el poder encendido recibes menos dano y las flechas rebotan").define("cuerpoResistente", true);
+        b.pop();
+        b.push("sangre");
+        BLOOD = b.comment("Sangre y pedazos. En false los mobs mueren sin nada de eso").define("mostrarSangre", true);
+        BLOOD_AMOUNT = b.comment("Cantidad de sangre. Bajalo si el juego va lento, subelo si quieres mas").defineInRange("cantidadDeSangre", 1.0, 0.1, 3.0);
+        REMAINS = b.comment("Segundos que duran las manchas y los pedazos").defineInRange("segundosDeRestos", 60, 5, 600);
+        SCREEN_BLOOD = b.comment("Salpicaduras en la pantalla").define("salpicarPantalla", true);
+        b.pop();
+        b.push("cuadro");
+        LIST = b.comment("Muestra el cuadro con la lista de poderes y sus letras").define("mostrarCuadro", true);
+        LIST_LEFT = b.comment("Pone el cuadro del lado izquierdo").define("cuadroALaIzquierda", false);
+        LIST_SIZE = b.comment("Tamano del cuadro").defineInRange("tamanoDelCuadro", 1.0, 0.5, 2.0);
         b.pop();
         b.push("visual");
         CAMERA_SHAKE = b.comment("Temblor de camara en golpes e impactos").define("temblorDeCamara", true);
         FIRST_PERSON_ARMS = b.comment("Brazos animados en primera persona").define("brazosPrimeraPersona", true);
+        AIR_WARP = b.comment("El aire se deforma con el poder. Apagalo si ves cosas raras con shaders").define("deformarElAire", true);
         b.pop();
         SPEC = b.build();
     }

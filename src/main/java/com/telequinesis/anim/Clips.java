@@ -80,54 +80,13 @@ public final class Clips {
                 .key(10, SMOOTH).head(0, 0, 0).body(4, -19, 0).rArm(-91, 2, 1, 4, 8, 1).lArm(17, -4, 25, 12, 38, 0)
                 .done());
 
-        ALL.put(ClipId.THROW, new Clip(15, 1.2f, 6)
-                .key(0, LINEAR).body(3, -14, 0).rArm(-90, 2, 1, 4, 10, 0.9f).lArm(14, 0, 24, 12, 40, 0).rLeg(12, 8, 5, 12).lLeg(-16, 5, 5, 22).ground(1)
-                .key(3.6f, SMOOTH).head(-4, 0, 0).body(-11, 40, -5).rArm(-150, -26, 24, 6, 74, 0.1f).lArm(-68, 6, 16, 10, 20, 0.5f).rLeg(20, 10, 6, 34).lLeg(-10, 5, 6, 12).ground(1)
-                .key(6.4f, SNAP).head(4, 0, 0).body(21, -39, 5).rArm(-84, 12, -2, 0, 3, 0.9f).lArm(36, 4, 24, 14, 54, 0).rLeg(34, 8, 5, 14).lLeg(-38, 5, 5, 46).ground(1)
-                .key(9, OUT).head(4, 0, 0).body(26, -46, 6).rArm(-52, 32, -4, 14, 12, 0.4f).lArm(40, 4, 24, 14, 56, 0).rLeg(36, 8, 5, 18).lLeg(-39, 5, 5, 48).ground(1)
-                .key(15, SMOOTH).head(0, 0, 0).body(4, -6, 0).rArm(-10, 8, 11, 26, 34, 0).lArm(4, 4, 13, 26, 30, 0).rLeg(8, 8, 5, 10).lLeg(-11, 5, 5, 14).ground(1)
-                .done());
-
         ALL.put(ClipId.RELEASE, new Clip(8, 1.5f, 5)
                 .key(0, LINEAR).rArm(-90, 2, 1, 4, 8, 0.9f)
                 .key(3, OUT).rArm(-70, -12, 14, -10, 14, 0.5f)
                 .key(8, SMOOTH).rArm(-6, 2, 14, 22, 26, 0)
                 .done());
 
-        // ---- empuje / atracción ----
-        ALL.put(ClipId.PUSH, new Clip(18, 1.5f, 7)
-                .key(0, LINEAR).head(0, 0, 0).body(2, 0, 0).arms(-34, 14, 10, 20, 88, 0.3f).rLeg(6, 8, 5, 12).lLeg(-8, 5, 5, 14).ground(1)
-                .key(4.4f, SMOOTH).head(-3, 0, 0).body(-13, 0, 0).arms(-22, 12, 19, 18, 126, 0.3f).rLeg(17, 9, 6, 38).lLeg(-9, 5, 6, 14).move(0, 0, 1.5f).ground(1)
-                .key(6.6f, SNAP).head(3, 0, 0).body(23, 0, 0).arms(-91, 5, 1, 0, 1, 1).rLeg(36, 9, 6, 9).lLeg(-43, 5, 6, 53).move(0, 0, -2.5f).ground(1)
-                .key(11, OUT).head(3, 0, 0).body(21, 0, 0).arms(-90, 3, 2, 0, 5, 1).rLeg(35, 9, 6, 11).lLeg(-41, 5, 6, 51).move(0, 0, -2.2f).ground(1)
-                .key(18, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(-8, 5, 13, 24, 34, 0).rLeg(6, 8, 5, 8).lLeg(-8, 5, 5, 10).move(0, 0, 0).ground(1)
-                .done());
-
-        ALL.put(ClipId.PULL, new Clip(18, 1.5f, 7)
-                .key(0, LINEAR).body(4, 0, 0).rArm(-60, 4, 8, 10, 40, 0.6f).lArm(-60, 4, 8, 10, 40, 0.6f).rLeg(8, 8, 5, 10).lLeg(-10, 5, 5, 16).ground(1)
-                .key(3.8f, SNAP).head(1, 0, 0).body(19, 0, 0).arms(-92, -9, 4, -10, 2, 1).rLeg(27, 9, 6, 10).lLeg(-33, 5, 6, 42).move(0, 0, -1.5f).ground(1)
-                .key(7, SMOOTH).head(1, 0, 0).body(20, 0, 0).arms(-91, -5, 4, 10, 8, 1).rLeg(27, 9, 6, 11).lLeg(-33, 5, 6, 43).move(0, 0, -1.6f).ground(1)
-                .key(10, BACK).head(-6, 0, 0).body(-17, 0, 0).arms(26, 8, 20, 30, 118, 0).rLeg(-4, 9, 6, 38).lLeg(-19, 5, 6, 16).move(0, 0, 2).ground(1)
-                .key(18, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(4, 5, 13, 24, 34, 0).rLeg(6, 8, 5, 8).lLeg(-8, 5, 5, 10).move(0, 0, 0).ground(1)
-                .done());
-
-        // ---- escudo ----
-        ALL.put(ClipId.SHIELD_UP, new Clip(12, 1.5f, 6)
-                .key(0, LINEAR).body(6, 0, 0).arms(-40, 24, 6, 30, 96, 0.3f)
-                .key(3.4f, SMOOTH).head(6, 0, 0).body(17, 0, 0).arms(-68, 42, 2, 26, 108, 0.5f)
-                .key(6.4f, SNAP).head(0, 0, 0).body(5, 0, 0).arms(-85, -34, 10, 8, 14, 0.8f)
-                .key(12, SMOOTH).head(0, 0, 0).body(11, 0, 0).arms(-82, -20, 6, 20, 33, 0.75f)
-                .done());
-
-        ALL.put(ClipId.SHIELD_BURST, new Clip(15, 1, 7)
-                .key(0, LINEAR).body(11, 0, 0).arms(-82, -6, 6, 20, 60, 0.75f)
-                .key(2.6f, SMOOTH).head(4, 0, 0).body(16, 0, 0).arms(-70, 34, 2, 28, 112, 0.6f)
-                .key(5, SNAP).head(-7, 0, 0).body(-13, 0, 0).arms(-74, -58, 14, -12, 4, 0.5f)
-                .key(9, OUT).head(-5, 0, 0).body(-10, 0, 0).arms(-68, -60, 16, -12, 10, 0.4f)
-                .key(15, SMOOTH).head(0, 0, 0).body(2, 0, 0).arms(0, 2, 15, 18, 28, 0)
-                .done());
-
-        // ---- escombros ----
+        // ---- estacas: las jala del suelo ----
         ALL.put(ClipId.RIP, new Clip(24, 3, 8)
                 .key(0, LINEAR).body(8, 0, 0).arms(-14, 2, 16, 10, 24, 0).rLeg(4, 8, 6, 12).lLeg(-12, 6, 6, 18).ground(1)
                 .key(5, SMOOTH).head(10, 0, 0).body(31, 0, 0).arms(-34, -8, 22, -34, 22, 0).rLeg(-22, 10, 8, 52).lLeg(-38, 8, 8, 64).ground(1)
@@ -137,21 +96,7 @@ public final class Clips {
                 .key(24, SMOOTH).head(0, 0, 0).body(0, 0, 0).arms(-14, -2, 20, 6, 32, 0).rLeg(5, 6, 5, 8).lLeg(-8, 6, 5, 10).ground(1)
                 .done());
 
-        ALL.put(ClipId.LAUNCH_RIGHT, new Clip(9, 1, 4)
-                .key(0, LINEAR).body(2, 14, 0).rArm(-104, -30, 22, -20, 64, 0.4f)
-                .key(1.6f, SMOOTH).body(-3, 22, 0).rArm(-122, -34, 24, -20, 78, 0.4f)
-                .key(3.6f, SNAP).head(1, 0, 0).body(12, -27, 0).rArm(-88, 8, 0, 0, 3, 1)
-                .key(9, SMOOTH).head(0, 0, 0).body(3, -4, 0).rArm(-40, 0, 14, 10, 36, 0.3f)
-                .done());
-
-        ALL.put(ClipId.LAUNCH_LEFT, new Clip(9, 1, 4)
-                .key(0, LINEAR).body(2, -14, 0).lArm(-104, -30, 22, -20, 64, 0.4f)
-                .key(1.6f, SMOOTH).body(-3, -22, 0).lArm(-122, -34, 24, -20, 78, 0.4f)
-                .key(3.6f, SNAP).head(1, 0, 0).body(12, 27, 0).lArm(-88, 8, 0, 0, 3, 1)
-                .key(9, SMOOTH).head(0, 0, 0).body(3, 4, 0).lArm(-40, 0, 14, 10, 36, 0.3f)
-                .done());
-
-        // ---- impacto sísmico: rodilla y puño al suelo ----
+        // ---- aterrizaje fuerte: rodilla y puño al suelo ----
         ALL.put(ClipId.SLAM_LAND, new Clip(30, 1, 11)
                 .key(0, LINEAR).head(4, 0, 0).body(50, -20, 0).rArm(-62, 10, 4, 0, 8, 0).lArm(48, -6, 44, 0, 20, 0).rLeg(-6, 10, 9, 104).lLeg(-86, 6, 8, 98).move(0, 0, 0).tilt(0, 0, 0).ground(1)
                 .key(2, SNAP).head(16, 0, 0).body(65, -26, 0).rArm(-72, 12, 2, 0, 2, 0).lArm(68, -10, 58, 0, 14, 0).rLeg(-9, 12, 10, 118).lLeg(-98, 7, 9, 112).move(0, 0, 0).tilt(0, 0, 0).ground(1)
@@ -166,24 +111,8 @@ public final class Clips {
                 .key(15, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(3, 4, 14, 24, 26, 0).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).move(0, 0, 0).tilt(0, 0, 0).ground(1)
                 .done());
 
-        // ---- gravedad cero ----
-        ALL.put(ClipId.LEVITATE, new Clip(26, 3, 9)
-                .key(0, LINEAR).body(5, 0, 0).arms(-10, 0, 14, 0, 20, 0).rLeg(4, 6, 5, 10).lLeg(-8, 6, 5, 14).move(0, 0, 0).ground(1)
-                .key(6, SMOOTH).head(9, 0, 0).body(19, 0, 0).arms(-26, 0, 22, -40, 18, 0).rLeg(-14, 8, 6, 36).lLeg(-26, 7, 6, 46).move(0, 0, 0).ground(1)
-                .key(17, SMOOTH).head(-19, 0, 0).body(-15, 0, 0).arms(-48, -26, 74, -40, 26, 0).rLeg(8, 5, 5, 16).lLeg(-12, 6, 5, 36).move(0, 7.5f, 0).ground(1)
-                .key(26, SMOOTH).head(-9, 0, 0).body(-8, 0, 0).arms(-34, -18, 58, -30, 30, 0).rLeg(7, 4, 4, 17).lLeg(-11, 6, 5, 34).move(0, 6.5f, 0).ground(1)
-                .done());
-
-        ALL.put(ClipId.GROUND_THEM, new Clip(17, 1.5f, 7)
-                .key(0, LINEAR).body(-6, 0, 0).arms(-60, -16, 50, -20, 30, 0)
-                .key(4, SMOOTH).head(-13, 0, 0).body(-19, 0, 0).arms(-164, 4, 16, 0, 38, 0)
-                .key(6.6f, SNAP).head(13, 0, 0).body(33, 0, 0).arms(-42, 6, 10, 10, 6, 0).rLeg(-20, 9, 7, 48).lLeg(-34, 7, 7, 58).move(0, 0, 0).ground(1)
-                .key(10, OUT).head(11, 0, 0).body(31, 0, 0).arms(-34, 6, 12, 10, 10, 0).rLeg(-19, 9, 7, 47).lLeg(-33, 7, 7, 57).move(0, 0, 0).ground(1)
-                .key(17, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(3, 4, 13, 25, 26, 0).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).move(0, 0, 0).ground(1)
-                .done());
-
-        // ---- singularidad: junta las manos, comprime y suelta ----
-        ALL.put(ClipId.SINGULARITY, new Clip(30, 3, 9)
+        // ---- licuadora: junta las manos, comprime y suelta ----
+        ALL.put(ClipId.VORTEX, new Clip(30, 3, 9)
                 .key(0, LINEAR).body(3, 0, 0).arms(-46, -10, 26, 0, 40, 0.4f).rLeg(8, 8, 6, 14).lLeg(-14, 6, 6, 24).ground(1)
                 .key(5, SMOOTH).head(2, 0, 0).body(-5, 0, 0).arms(-76, -30, 14, -10, 38, 0.7f).rLeg(12, 9, 7, 22).lLeg(-17, 6, 7, 30).ground(1)
                 .key(13, SMOOTH).head(9, 0, 0).body(13, 0, 0).arms(-52, 29, 2, 30, 78, 0.6f).rLeg(10, 9, 7, 28).lLeg(-26, 6, 7, 44).ground(1)
@@ -193,20 +122,88 @@ public final class Clips {
                 .key(30, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(-10, 4, 14, 22, 32, 0).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).ground(1)
                 .done());
 
-        // ---- sentido psíquico: dos dedos a la sien ----
-        ALL.put(ClipId.SENSE, new Clip(28, 3, 9)
-                .key(0, LINEAR).head(0, 0, 0).body(3, 0, 0).rArm(-20, 4, 16, 22, 60, 0)
-                .key(6, SMOOTH).head(13, 0, 4).body(7, 9, 0).rArm(-95, -34, 5, 8, 120, 0).lArm(10, 0, 19, 14, 22, 0)
-                .key(18, SMOOTH).head(9, 0, 4).body(6, 9, 0).rArm(-97, -33, 6, 8, 121, 0).lArm(12, 0, 22, 14, 20, 0)
-                .key(28, SMOOTH).head(0, 0, 0).body(3, 0, 0).rArm(4, 4, 13, 26, 26, 0).lArm(1, 4, 13, 26, 28, 0)
-                .done());
-
         // ---- arranque del turbo ----
         ALL.put(ClipId.BOOST, new Clip(12, 1.5f, 6)
                 .key(0, LINEAR).body(6, 0, 0).arms(-20, 8, 16, 20, 80, 0)
                 .key(3, SMOOTH).head(6, 0, 0).body(20, 0, 0).arms(-34, 14, 12, 26, 110, 0)
                 .key(5.4f, SNAP).head(-8, 0, 0).body(-16, 0, 0).arms(36, -4, 24, 0, 4, 0)
                 .key(12, SMOOTH).head(-3, 0, 0).body(-9, 0, 0).arms(20, 6, 12, 8, 9, 0)
+                .done());
+
+        // ---- finales de cada esfuerzo: siguen justo donde se quedó la postura ----
+        ALL.put(ClipId.THROW_END, new Clip(15, 0.6f, 6)
+                .key(0, LINEAR).head(-8, 0, 0).body(-24, 32, -5).rArm(-168, -22, 14, 6, 58, 0.1f).lArm(-138, 8, 14, 10, 48, 0.2f).rLeg(24, 10, 6, 36).lLeg(-14, 5, 6, 14).ground(1)
+                .key(3.2f, SNAP).head(8, 0, 0).body(30, -34, 5).rArm(-78, 14, -2, 0, 3, 0.9f).lArm(-66, 6, 8, 6, 10, 0.7f).rLeg(36, 8, 5, 14).lLeg(-42, 5, 5, 50).ground(1)
+                .key(6.5f, OUT).head(6, 0, 0).body(36, -42, 6).rArm(-44, 34, -4, 14, 12, 0.4f).lArm(-34, 12, 10, 10, 22, 0.3f).rLeg(38, 8, 5, 18).lLeg(-43, 5, 5, 52).ground(1)
+                .key(15, SMOOTH).head(0, 0, 0).body(4, -6, 0).rArm(-10, 8, 11, 26, 34, 0).lArm(4, 4, 13, 26, 30, 0).rLeg(8, 8, 5, 10).lLeg(-11, 5, 5, 14).ground(1)
+                .done());
+
+        ALL.put(ClipId.TEAR_END, new Clip(20, 0.5f, 9)
+                .key(0, LINEAR).head(10, 0, 0).body(-8, 0, 0).arms(-80, -30, 8, -12, 46, 0.8f).rLeg(20, 10, 10, 24).lLeg(-24, 8, 10, 34).ground(1)
+                .key(2.4f, SNAP).head(-14, 0, 0).body(-20, 0, 0).arms(-70, -84, 16, -20, 4, 0.4f).rLeg(22, 10, 11, 20).lLeg(-26, 8, 11, 34).ground(1)
+                .key(8, OUT).head(-12, 0, 0).body(-17, 0, 0).arms(-58, -78, 26, -20, 12, 0.2f).rLeg(20, 10, 10, 20).lLeg(-24, 8, 10, 32).ground(1)
+                .key(20, SMOOTH).head(2, 0, 0).body(3, 0, 0).arms(2, 0, 17, 16, 30, 0).rLeg(8, 8, 7, 10).lLeg(-11, 6, 7, 14).ground(1)
+                .done());
+
+        ALL.put(ClipId.HEAD_END, new Clip(13, 0.5f, 6)
+                .key(0, LINEAR).head(6, 0, -3).body(4, -14, 0).rArm(-92, 4, 1, 12, 24, 1).lArm(-95, -34, 5, 8, 120, 0)
+                .key(1.8f, SNAP).head(-7, 0, 2).body(-7, 10, 0).rArm(-66, 6, 10, 44, 84, 0.6f).lArm(-88, -34, 8, 8, 116, 0)
+                .key(5.5f, OUT).head(-5, 0, 2).body(-5, 8, 0).rArm(-60, 6, 11, 44, 88, 0.5f).lArm(-80, -30, 9, 8, 110, 0)
+                .key(13, SMOOTH).head(0, 0, 0).body(3, 0, 0).rArm(-4, 4, 14, 26, 32, 0).lArm(0, 4, 13, 26, 30, 0)
+                .done());
+
+        ALL.put(ClipId.CRUSH_END, new Clip(15, 0.5f, 7)
+                .key(0, LINEAR).head(10, 0, 0).body(16, 0, 0).arms(-80, 22, 2, 22, 34, 0.8f)
+                .key(2, SNAP).head(13, 0, 0).body(24, 0, 0).arms(-62, 30, 0, 44, 66, 0.5f)
+                .key(6, OUT).head(10, 0, 0).body(20, 6, 0).arms(-56, 29, 0, 46, 72, 0.4f)
+                .key(15, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(-2, 4, 14, 26, 32, 0)
+                .done());
+
+        // El corazón: estira la mano, jala, lo mira y lo aprieta.
+        ALL.put(ClipId.HEART, new Clip(38, 1.2f, 8)
+                .key(0, LINEAR).head(0, 0, 0).body(3, 10, 0).rArm(-30, 4, 14, 0, 70, 0.3f).lArm(8, 2, 18, 16, 34, 0).rLeg(10, 8, 6, 14).lLeg(-14, 6, 6, 20).ground(1)
+                .key(4, SNAP).head(4, 0, 0).body(13, -32, 0).rArm(-93, 2, 0, -46, 6, 1).lArm(30, -2, 26, 10, 44, 0).rLeg(24, 8, 6, 14).lLeg(-30, 6, 6, 38).ground(1)
+                .key(11, SMOOTH).head(7, 0, 0).body(9, -27, 0).rArm(-91, 4, 1, -52, 22, 1).lArm(26, -2, 26, 10, 50, 0).rLeg(22, 8, 6, 16).lLeg(-28, 6, 6, 38).ground(1)
+                .key(14, SNAP).head(-6, 0, 0).body(-14, 26, 0).rArm(-34, 12, 10, -20, 118, 0.4f).lArm(-26, 0, 28, 10, 40, 0).rLeg(6, 8, 6, 34).lLeg(-20, 6, 6, 18).ground(1)
+                .key(20, SMOOTH).head(16, -8, 0).body(4, 6, 0).rArm(-58, 24, 2, -60, 92, 0.2f).lArm(4, 2, 18, 16, 30, 0).rLeg(8, 8, 6, 12).lLeg(-12, 6, 6, 16).ground(1)
+                .key(27, SMOOTH).head(17, -8, 0).body(5, 6, 0).rArm(-60, 25, 2, -60, 94, 0.2f).lArm(4, 2, 18, 16, 30, 0).rLeg(8, 8, 6, 12).lLeg(-12, 6, 6, 16).ground(1)
+                .key(29, SNAP).head(12, -6, 0).body(10, 4, 0).rArm(-54, 26, 0, -30, 104, 0.2f).lArm(8, 2, 22, 16, 38, 0).rLeg(8, 8, 6, 16).lLeg(-12, 6, 6, 20).ground(1)
+                .key(38, SMOOTH).head(0, 0, 0).body(3, 0, 0).rArm(4, 4, 13, 26, 26, 0).lArm(1, 4, 13, 26, 28, 0).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).ground(1)
+                .done());
+
+        // Onda: se encoge y revienta hacia todos lados.
+        ALL.put(ClipId.WAVE, new Clip(26, 1.5f, 9)
+                .key(0, LINEAR).head(0, 0, 0).body(4, 0, 0).arms(-30, 14, 10, 22, 70, 0).rLeg(4, 8, 7, 12).lLeg(-10, 6, 7, 18).move(0, 0, 0).ground(1)
+                .key(5.5f, SMOOTH).head(24, 0, 0).body(40, 0, 0).arms(-66, 40, 3, 34, 112, 0).rLeg(-34, 10, 9, 72).lLeg(-46, 8, 9, 86).move(0, 0, 0).ground(1)
+                .key(7.2f, SMOOTH).head(26, 0, 0).body(42, 0, 0).arms(-67, 42, 3, 34, 115, 0).rLeg(-36, 10, 9, 75).lLeg(-48, 8, 9, 89).move(0, 0, 0).ground(1)
+                .key(9.4f, SNAP).head(-26, 0, 0).body(-26, 0, 0).arms(-10, -34, 88, -34, 6, 0).rLeg(12, 10, 13, 12).lLeg(-14, 9, 13, 22).move(0, 2, 0).ground(1)
+                .key(16, OUT).head(-22, 0, 0).body(-22, 0, 0).arms(-8, -30, 80, -32, 12, 0).rLeg(11, 10, 12, 13).lLeg(-13, 9, 12, 22).move(0, 1, 0).ground(1)
+                .key(26, SMOOTH).head(0, 0, 0).body(3, 0, 0).arms(3, 4, 14, 24, 28, 0).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).move(0, 0, 0).ground(1)
+                .done());
+
+        // Tajo de ida y tajo de regreso, con todo el torso.
+        ALL.put(ClipId.SLASH_RIGHT, new Clip(14, 1, 6)
+                .key(0, LINEAR).head(0, 0, 0).body(4, 26, 0).rArm(-62, -24, 34, 0, 60, 0.3f).lArm(-20, 6, 18, 16, 50, 0).rLeg(12, 8, 6, 16).lLeg(-14, 5, 6, 18).ground(1)
+                .key(2.4f, SMOOTH).head(0, 0, 0).body(2, 44, 0).rArm(-86, -66, 18, -18, 46, 0.3f).lArm(-34, 10, 14, 18, 62, 0).rLeg(16, 8, 6, 26).lLeg(-10, 5, 6, 14).ground(1)
+                .key(5, SNAP).head(0, 0, 0).body(14, -46, 0).rArm(-88, 54, 0, 14, 6, 0.5f).lArm(32, -4, 30, 10, 40, 0).rLeg(26, 8, 6, 12).lLeg(-32, 5, 6, 42).ground(1)
+                .key(8, OUT).head(0, 0, 0).body(14, -50, 0).rArm(-80, 62, 0, 18, 18, 0.4f).lArm(34, -4, 30, 10, 42, 0).rLeg(26, 8, 6, 14).lLeg(-32, 5, 6, 42).ground(1)
+                .key(14, SMOOTH).head(0, 0, 0).body(4, -6, 0).rArm(-20, 14, 10, 26, 44, 0).lArm(3, 4, 14, 26, 30, 0).rLeg(8, 8, 5, 10).lLeg(-11, 5, 5, 14).ground(1)
+                .done());
+
+        ALL.put(ClipId.SLASH_LEFT, new Clip(14, 1, 6)
+                .key(0, LINEAR).head(0, 0, 0).body(6, -30, 0).rArm(-78, 50, 0, 20, 50, 0.3f).lArm(10, 0, 22, 14, 40, 0).rLeg(20, 8, 6, 14).lLeg(-24, 5, 6, 30).ground(1)
+                .key(2.4f, SMOOTH).head(0, 0, 0).body(6, -46, 0).rArm(-84, 66, 0, 30, 66, 0.3f).lArm(20, -2, 26, 12, 44, 0).rLeg(22, 8, 6, 14).lLeg(-28, 5, 6, 38).ground(1)
+                .key(5, SNAP).head(0, 0, 0).body(6, 40, 0).rArm(-88, -58, 12, -20, 4, 0.5f).lArm(-20, 10, 16, 18, 60, 0).rLeg(4, 8, 6, 26).lLeg(-16, 5, 6, 14).ground(1)
+                .key(8, OUT).head(0, 0, 0).body(5, 44, 0).rArm(-80, -64, 18, -20, 12, 0.4f).lArm(-18, 10, 16, 18, 58, 0).rLeg(4, 8, 6, 26).lLeg(-16, 5, 6, 14).ground(1)
+                .key(14, SMOOTH).head(0, 0, 0).body(4, 6, 0).rArm(-12, 0, 18, 20, 36, 0).lArm(3, 4, 14, 26, 30, 0).rLeg(8, 8, 5, 10).lLeg(-11, 5, 5, 14).ground(1)
+                .done());
+
+        // Despegue: se agacha un instante y sale disparado con los brazos atrás.
+        ALL.put(ClipId.TAKEOFF, new Clip(18, 0.8f, 8)
+                .key(0, LINEAR).head(8, 0, 0).body(28, 0, 0).arms(34, -6, 26, 0, 24, 0).rLeg(-30, 6, 5, 70).lLeg(-42, 6, 5, 84)
+                .key(3.4f, SNAP).head(-26, 0, 0).body(-14, 0, 0).arms(24, -2, 15, 0, 3, 0).rLeg(5, 2, 2, 4).lLeg(-4, 2, 2, 10)
+                .key(10, OUT).head(-18, 0, 0).body(-10, 0, 0).arms(20, -2, 14, 0, 5, 0).rLeg(5, 2, 2, 5).lLeg(-4, 2, 2, 14)
+                .key(18, SMOOTH).head(0, 0, 0).body(-3, 0, 0).arms(6, 0, 24, -10, 16, 0).rLeg(5, 3, 3, 12).lLeg(-9, 4, 3, 30)
                 .done());
     }
 }

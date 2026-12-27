@@ -33,7 +33,7 @@ public class ShardItem extends Item {
             data.energy = Math.min(PsiData.MAX_ENERGY, data.energy + RESTORE);
             if (!sp.getAbilities().instabuild) stack.shrink(1);
             sp.getCooldowns().addCooldown(this, 30);
-            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModRegistry.S_SHIELD.get(), SoundSource.PLAYERS, 0.8f, 1.5f);
+            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModRegistry.S_EQUIP.get(), SoundSource.PLAYERS, 0.8f, 1.5f);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

@@ -8,10 +8,10 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 /** Un efecto visual en un punto del mundo. */
-public record S2CFx(FxType type, int entity, double x, double y, double z, float dx, float dy, float dz, float size, int palette) {
+public record S2CFx(FxType type, int entity, double x, double y, double z, float dx, float dy, float dz, float size) {
     public void write(FriendlyByteBuf buf) {
         buf.writeByte(type.ordinal());
-        buf.writeVarInt(entity);
+        buf.writeInt(entity);
         buf.writeDouble(x);
         buf.writeDouble(y);
         buf.writeDouble(z);
@@ -19,12 +19,11 @@ public record S2CFx(FxType type, int entity, double x, double y, double z, float
         buf.writeFloat(dy);
         buf.writeFloat(dz);
         buf.writeFloat(size);
-        buf.writeByte(palette);
     }
 
     public static S2CFx read(FriendlyByteBuf buf) {
-        return new S2CFx(FxType.byId(buf.readByte()), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte());
+        return new S2CFx(FxType.byId(buf.readByte()), buf.readInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
