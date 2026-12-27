@@ -246,8 +246,8 @@ final class GuionMetal {
         d.pause(8);
         d.shot("m13-pico-ojos");
         d.shots();
-        g.mob("ravager", 0.5, 12.5, "");
-        g.mob("vindicator", 0.5, 15.5, "");
+        g.mob("ravager", 0.5, 12.5, ",NoAI:1b");
+        g.mob("vindicator", 0.5, 15.5, ",NoAI:1b");
         d.pause(8);
         d.cam(-6.0, -56.6, 6.0, 0.5, -58.6, 8.0);
         d.pause(3);

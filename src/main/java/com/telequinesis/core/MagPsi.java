@@ -964,9 +964,10 @@ final class MagPsi {
             Vec3 from = meteorAt();
             meteor = null;
             LivingEntity v = mark(80, 0.985);
-            Vec3 to = v != null ? v.position() : Aim.point(player, 100);
+            BlockHitResult h = Aim.block(player, 100);
+            Vec3 to = v != null ? v.position() : h.getLocation();
             // si mira a lo lejos y no hay nada, cae al piso de allá en vez de perderse
-            if (v == null && player.getLookAngle().y < 0.2) to = new Vec3(to.x, Aim.ground(player, to, 90), to.z);
+            if (v == null && h.getType() == HitResult.Type.MISS && player.getLookAngle().y < 0.2) to = new Vec3(to.x, Aim.ground(player, to, 90), to.z);
             MetalShot.launch(player, next++, MetalPath.METEOR, Alloy.HIERRO, 1f, from, to, ItemStack.EMPTY, v);
             psi.soundAt(from, ModRegistry.S_FALL.get(), 4f, 1f);
         });
