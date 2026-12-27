@@ -78,16 +78,26 @@ public class Hud implements IGuiOverlay {
 
     // ------------------------------------------------------------------ la lista
 
-    private static void list(GuiGraphics g, Font font, PsiVisual v, float pt, float show, int width, int height) {
-        Sect sect = v.sect();
-        int rows = sect.size() + (sect == Sect.GOLEM ? 0 : 1), h = HEAD + ROW * rows + 4;
+    private static int rows(Sect sect) {
+        return sect.size() + (sect == Sect.GOLEM ? 0 : 1);
+    }
+
+    /** Dónde queda el cuadro: orilla izquierda, arriba, y su escala. */
+    private static float[] box(int width, int height) {
         // si la ventana es chica, el cuadro se encoge para no tapar la barra de abajo
         int tall = HEAD + ROW * (Sect.SLOTS + 1) + 4;
         float k = (float) Math.min(Config.LIST_SIZE.get(), (height - 46.0) / tall);
+        return new float[]{Config.LIST_LEFT.get() ? 5 : width - 5 - WIDTH * k, Math.max(4, (height - tall * k) * 0.42f), k};
+    }
+
+    private static void list(GuiGraphics g, Font font, PsiVisual v, float pt, float show, int width, int height) {
+        Sect sect = v.sect();
+        int rows = rows(sect), h = HEAD + ROW * rows + 4;
+        float[] box = box(width, height);
+        float k = box[2], slide = (1f - show) * (WIDTH + 10) * k;
         boolean left = Config.LIST_LEFT.get();
-        float slide = (1f - show) * (WIDTH + 10) * k;
         g.pose().pushPose();
-        g.pose().translate(left ? 5 - slide : width - 5 - WIDTH * k + slide, Math.max(4, (height - tall * k) * 0.42f), 0);
+        g.pose().translate(box[0] + (left ? -slide : slide), box[1], 0);
         g.pose().scale(k, k, 1f);
         Draw2D.glass(g, 0, 0, WIDTH, h, show);
 
@@ -220,20 +230,32 @@ public class Hud implements IGuiOverlay {
         } else {
             return;
         }
-        int y = cy + 20;
-        if (r == null) {
-            int w = font.width(Component.translatable(l)) + 20;
-            prompt(g, font, l, cx - w / 2, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
-        } else {
-            int w = font.width(Component.translatable(l)) + 20;
-            prompt(g, font, l, cx - 5 - w, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
-            prompt(g, font, r, cx + 5, y, true, show, FLASH.getOrDefault(Ability.HURL, 0) / 8f);
+        int y = cy + 20, wl = font.width(Component.translatable(l)) + 20, wr = r == null ? 0 : font.width(Component.translatable(r)) + 20;
+        // de lado a lado si caben; si taparían el cuadro, uno debajo del otro, y si hace falta se recorren
+        int xl = r == null ? cx - wl / 2 : cx - 5 - wl, xr = cx + 5, yr = y;
+        if (r != null && covers(v, Math.min(xl, xr), Math.max(xl + wl, xr + wr), y, y + 15, width, height) != 0) {
+            xl = cx - wl / 2;
+            xr = cx - wr / 2;
+            yr = y + 17;
         }
+        xl += covers(v, xl, xl + wl, y, y + 15, width, height);
+        if (r != null) xr += covers(v, xr, xr + wr, yr, yr + 15, width, height);
+        prompt(g, font, l, xl, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
+        if (r != null) prompt(g, font, r, xr, yr, true, show, FLASH.getOrDefault(Ability.HURL, 0) / 8f);
         if (extra != null) {
             int w = font.width(extra) + 12;
             Draw2D.glass(g, cx - w / 2, cy - 36, w, 14, show * 0.85f);
             g.drawString(font, extra, cx - w / 2 + 6, cy - 33, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
         }
+    }
+
+    /** Cuánto habría que recorrer algo hacia un lado para que no quede encima del cuadro; 0 = no lo toca. */
+    private static int covers(PsiVisual v, int x0, int x1, int y0, int y1, int width, int height) {
+        if (!Config.LIST.get()) return 0;
+        float[] b = box(width, height);
+        float right = b[0] + WIDTH * b[2], bottom = b[1] + (HEAD + ROW * rows(v.sect()) + 4) * b[2];
+        if (x1 + 3 <= b[0] || x0 - 3 >= right || y1 <= b[1] || y0 >= bottom) return 0;
+        return Config.LIST_LEFT.get() ? (int) Math.ceil(right + 3 - x0) : (int) Math.floor(b[0] - 3 - x1);
     }
 
     private static void prompt(GuiGraphics g, Font font, String key, int x, int y, boolean right, float show, float flash) {
