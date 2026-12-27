@@ -6,7 +6,6 @@ Uso: instalar.py INSTALADOR.jar CARPETA   ->   deja CARPETA/abrir.sh
 import concurrent.futures
 import json
 import shlex
-import shutil
 import subprocess
 import sys
 import urllib.request
@@ -60,10 +59,11 @@ subprocess.run(["java", "-jar", str(installer), "--installClient", str(root)], c
 
 name = f"{MC}-forge-{forge}"
 child = json.loads((root / "versions" / name / (name + ".json")).read_text())
-parent = json.loads((root / "versions" / MC / (MC + ".json")).read_text())
+listed = json.loads(get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))["versions"]
+parent = json.loads(get(next(v["url"] for v in listed if v["id"] == MC)))
 jar = root / "versions" / name / (name + ".jar")
 if not jar.exists():
-    shutil.copy(root / "versions" / MC / (MC + ".jar"), jar)
+    get(parent["downloads"]["client"]["url"], jar)
 
 # bibliotecas: primero las de Forge
 classpath, seen, todo = [], set(), []
