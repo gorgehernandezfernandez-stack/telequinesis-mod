@@ -338,8 +338,10 @@ final class Piece {
         double dx = Drops.vortex.x - pos.x, dz = Drops.vortex.z - pos.z, d = Math.sqrt(dx * dx + dz * dz);
         if (d > Drops.vortexRadius || Math.abs(pos.y - Drops.vortex.y - 3) > 6 || d < 0.05) return;
         // otra vez en el aire: la cuenta empieza de nuevo cuando caiga
-        down = false;
-        ttl = AIR;
+        if (pos.y > Drops.vortex.y + 1.2) {
+            down = false;
+            ttl = AIR;
+        }
         double k = 1 - d / (Drops.vortexRadius + 0.5), w = 0.35 + 0.8 * k;
         dx /= d;
         dz /= d;

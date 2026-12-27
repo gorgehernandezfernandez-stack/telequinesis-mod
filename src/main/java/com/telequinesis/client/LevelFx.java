@@ -143,15 +143,10 @@ public final class LevelFx {
         }
         if (first || p.isInvisible() || p.isSpectator()) return;
         V3 handL = v.point(p, v.rig.handL, pt);
-        float busy = Math.max(hold, force);
-        Live.hand(CANVAS, handR, power * (0.35f + 0.65f * busy), 0.9f + 0.5f * force);
-        Live.hand(CANVAS, handL, power * (0.35f + 0.65f * force), 0.9f + 0.5f * force);
-
-        // al volar no salen líneas ni estelas: solo el cono de vapor cuando va a toda velocidad
-        float turbo = v.turboAmount(pt) * v.flyAmount(pt);
-        if (turbo <= 0.02f) return;
-        V3 dir = v.point(p, v.rig.chest, pt).sub(v.point(p, v.rig.footR, pt).lerp(v.point(p, v.rig.footL, pt), 0.5)).norm();
-        Live.cone(CANVAS, handR.mad(dir, 0.45), dir, turbo);
+        // volando no sale nada del cuerpo, ni líneas ni estelas: solo truena al despegar y al acelerar
+        float busy = Math.max(hold, force), idle = 0.35f * (1f - v.flyAmount(pt));
+        Live.hand(CANVAS, handR, power * (idle + 0.65f * busy), 0.9f + 0.5f * force);
+        Live.hand(CANVAS, handL, power * (idle + 0.65f * force), 0.9f + 0.5f * force);
     }
 
     /** Dónde está la mano derecha de alguien, se vea como se vea. */

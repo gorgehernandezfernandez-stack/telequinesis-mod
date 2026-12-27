@@ -55,35 +55,6 @@ public final class Live {
         Air.bubble(c, o, rx * b, ry * b, 24, 16, (0.13 + 0.12 * strain) * Math.min(1.4, ry), 0.95f * power, (0.17f + 0.10f * strain) * power);
     }
 
-    /** Cono de vapor al romper la barrera del sonido. */
-    public static void cone(FxCanvas c, V3 tip, V3 dir, float power) {
-        if (power <= 0.02f) return;
-        V3 s = dir.side(), u = dir.cross(s);
-        int seg = 26, rows = 6;
-        double open = 0.62;
-        for (int j = 0; j < rows; j++) {
-            double a0 = j / (double) rows, a1 = (j + 1) / (double) rows;
-            for (int i = 0; i < seg; i++) {
-                cone(c, tip, dir, s, u, a0, i, seg, open, power);
-                cone(c, tip, dir, s, u, a0, i + 1, seg, open, power);
-                cone(c, tip, dir, s, u, a1, i + 1, seg, open, power);
-                cone(c, tip, dir, s, u, a1, i, seg, open, power);
-            }
-        }
-        for (int i = 0; i < 14; i++) {
-            double a = i * Math.PI * 2 / 14 + c.time * 0.05, k = 0.62 + 0.28 * noise(c.time * 0.4, i), d = 2.6 * k;
-            V3 r = s.mul(Math.cos(a)).mad(u, Math.sin(a));
-            c.puff(FxCanvas.SMOKE, tip.mad(dir, -d).mad(r, d * open), 0.34 + 0.18 * k, a * 3, Palette.VAPOR, 0.17f * power);
-        }
-    }
-
-    private static void cone(FxCanvas c, V3 tip, V3 dir, V3 s, V3 u, double t, int i, int seg, double open, float power) {
-        double a = i * Math.PI * 2 / seg, d = 0.25 + 2.7 * t;
-        V3 r = s.mul(Math.cos(a)).mad(u, Math.sin(a)), p = tip.mad(dir, -d).mad(r, d * open);
-        float al = power * (float) (Math.sin(Math.PI * Math.min(1, t * 1.15)));
-        c.lens(p, p.mad(r, -0.22 * t).mad(dir, 0.15), al);
-    }
-
     /** Remolino que muele todo: polvo del suelo que se va poniendo rojo. */
     public static void tornado(FxCanvas c, V3 o, double radius, float power, float red, int dust, int blood) {
         if (power <= 0.02f) return;
