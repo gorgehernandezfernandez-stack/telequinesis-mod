@@ -80,6 +80,20 @@ tasks.named('jar', Jar).configure {
     finalizedBy 'reobfJar'
 }
 
+// El probador, listo para la carpeta mods de un Forge normal: ./gradlew build -Pprueba
+if (conPrueba) {
+    tasks.register('pruebaJar', Jar) {
+        archiveBaseName = 'prueba'
+        from sourceSets.prueba.output
+        destinationDirectory = layout.buildDirectory.dir('prueba')
+        finalizedBy 'reobfPruebaJar'
+    }
+    reobf {
+        pruebaJar {
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

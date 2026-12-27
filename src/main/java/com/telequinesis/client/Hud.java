@@ -58,7 +58,7 @@ public class Hud implements IGuiOverlay {
         float force = v.effortAmount(pt) * v.effortProgress(pt);
         if (force > 0.02f) {
             float beat = (float) Math.pow(Math.max(0, Math.sin(v.time(pt) * 0.55)), 4);
-            Draw2D.texture(g, VIGNETTE, 0, 0, width, height, 0, 0, 256, 256, 256, 256, 0x5A0A0A, force * (0.55f + 0.35f * beat));
+            Draw2D.texture(g, VIGNETTE, 0, 0, width, height, 0, 0, 256, 256, 256, 256, Config.BLOOD.get() ? 0x5A0A0A : 0x101418, force * (0.55f + 0.35f * beat));
         }
         if (show > 0.02f && Config.LIST.get()) list(g, mc.font, v, pt, show, width, height);
         if (off > 0.02f && show < 0.3f && Config.LIST.get()) hint(g, mc.font, off, width, height);

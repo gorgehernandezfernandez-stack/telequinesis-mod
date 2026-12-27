@@ -183,9 +183,17 @@ public final class Director {
     }
 
     void mouse(int button, boolean down) throws Exception {
-        Method m = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
-        m.setAccessible(true);
-        m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, down ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0);
+        method(MouseHandler.class, long.class, int.class, int.class, int.class).invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, down ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0);
+    }
+
+    /** El único método de la clase con esos parámetros: en el juego ya instalado los nombres son otros. */
+    private static Method method(Class<?> c, Class<?>... types) throws NoSuchMethodException {
+        for (Method m : c.getDeclaredMethods()) {
+            if (m.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(m.getModifiers()) || !java.util.Arrays.equals(m.getParameterTypes(), types)) continue;
+            m.setAccessible(true);
+            return m;
+        }
+        throw new NoSuchMethodException(c + java.util.Arrays.toString(types));
     }
 
     void look(float yaw, float pitch) {
@@ -262,9 +270,7 @@ public final class Director {
     public void camera(ViewportEvent.ComputeCameraAngles event) {
         if (film == null) return;
         try {
-            Method m = Camera.class.getDeclaredMethod("setPosition", double.class, double.class, double.class);
-            m.setAccessible(true);
-            m.invoke(event.getCamera(), film[0], film[1], film[2]);
+            method(Camera.class, Vec3.class).invoke(event.getCamera(), new Vec3(film[0], film[1], film[2]));
         } catch (ReflectiveOperationException e) {
             fail("camara", e);
             film = null;

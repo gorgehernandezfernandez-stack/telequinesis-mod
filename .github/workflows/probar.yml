@@ -1,6 +1,7 @@
 name: Probar dentro del juego
 
-# Abre el juego de verdad y usa cada poder. En la rama principal solo corre si se pide a mano.
+# Instala Forge normal, le pone el .jar terminado y usa cada poder con teclas y clics de verdad.
+# En la rama principal solo corre si se pide a mano.
 on:
   push:
     branches-ignore: [main]
@@ -24,22 +25,29 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-utils > /dev/null
-      - name: Abrir el juego y probar los poderes
+      - name: Compilar el mod y el probador
         run: |
           chmod +x gradlew
-          mkdir -p run
-          cp src/prueba/options.txt run/options.txt
+          ./gradlew build -Pprueba --no-daemon
+          ls -l build/libs build/prueba
+      - name: Instalar Forge como en un launcher normal
+        run: python3 .github/prueba/instalar.py mc
+      - name: Abrir el juego y probar los poderes
+        run: |
+          mkdir -p mc/mods
+          cp build/libs/telequinesis-*.jar build/prueba/prueba-*.jar mc/mods/
+          cp src/prueba/options.txt mc/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
-          xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B | head -20 || true
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pprueba --no-daemon > juego.txt 2>&1 || true
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > juego.txt 2>&1 || true
           tail -n 40 juego.txt
           echo "------ resultado ------"
-          cat run/prueba/resultado.txt || true
+          cat mc/prueba/resultado.txt || true
           mkdir -p salida
-          cp -r run/prueba salida/ || true
+          cp -r mc/prueba salida/ || true
           cp juego.txt salida/ || true
-          cp run/logs/latest.log salida/ || true
-          cp -r run/crash-reports salida/ || true
+          cp mc/logs/latest.log salida/ || true
+          cp -r mc/crash-reports salida/ || true
+          sha256sum build/libs/telequinesis-*.jar > salida/jar.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

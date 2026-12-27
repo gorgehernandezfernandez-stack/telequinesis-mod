@@ -441,7 +441,7 @@ public final class ServerPsi {
             if (t == 5) scream(v);
             if (t == 9) soundAt(v.position(), ModRegistry.S_BONE.get(), 0.9f, 1.2f);
         }, () -> {
-            boolean dead = Carnage.hit(player, v, Gore.HEAD, 90, player.getLookAngle(), 1f);
+            boolean dead = Carnage.hit(player, v, Gore.HEAD, 110, player.getLookAngle(), 1f);
             over(dead, ClipId.HEAD_END);
             if (headKey) later(3, () -> {
                 if (headKey && data.active && act == null && grip == null) {
