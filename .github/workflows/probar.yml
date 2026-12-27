@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probar:
@@ -22,7 +22,7 @@ jobs:
       - name: Pantalla virtual
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-utils > /dev/null
+          sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-utils > /dev/null
       - name: Abrir el juego y probar los poderes
         run: |
           chmod +x gradlew
@@ -44,3 +44,15 @@ jobs:
         with:
           name: prueba
           path: salida
+      - name: Dejar las fotos en una rama temporal
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          cd salida
+          mogrify -format jpg -quality 90 prueba/*.png && rm -f prueba/*.png
+          git init -q -b fotos-prueba
+          git config user.name "prueba"
+          git config user.email "noreply@anthropic.com"
+          echo "$GITHUB_SHA" > commit.txt
+          git add -A
+          git commit -qm "Fotos de la prueba"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos-prueba
