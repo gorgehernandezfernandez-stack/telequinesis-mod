@@ -198,7 +198,7 @@ final class Guion {
         d.shots();
 
         // ---- cabezas de formas raras: de una en una, de cerca
-        for (String kind : new String[]{"villager", "witch", "wolf", "chicken", "horse", "skeleton"}) {
+        for (String kind : new String[]{"villager", "witch", "wolf", "chicken", "horse", "cow", "zombified_piglin", "iron_golem"}) {
             clean(0, 12);
             mob(kind, 0.5, 4.2, "");
             d.cam(-2.6, -58.3, 2.6, 0.5, -59.0, 4.3);
@@ -399,9 +399,9 @@ final class Guion {
             Class<?> anatomy = Class.forName("com.telequinesis.client.gore.Anatomy"), part = Class.forName("com.telequinesis.client.gore.Part");
             Method of = anatomy.getDeclaredMethod("of", LivingEntity.class, float.class, PoseStack.class);
             of.setAccessible(true);
-            Field[] f = new Field[7];
-            String[] names = {"group", "kind", "shell", "area", "cx", "cy", "cz"};
-            for (int i = 0; i < 7; i++) {
+            Field[] f = new Field[8];
+            String[] names = {"group", "kind", "shell", "area", "cx", "cy", "cz", "sure"};
+            for (int i = 0; i < 8; i++) {
                 f[i] = part.getDeclaredField(names[i]);
                 f[i].setAccessible(true);
             }
@@ -414,7 +414,9 @@ final class Guion {
                 Set<Integer> groups = new TreeSet<>();
                 float[][] sum = new float[4][4];
                 float total = 0;
+                boolean told = false;
                 for (Object q : parts) {
+                    told |= f[7].getBoolean(q);
                     groups.add(f[0].getInt(q));
                     if (f[2].getBoolean(q)) continue;
                     int k = f[1].getInt(q);
@@ -425,7 +427,7 @@ final class Guion {
                 }
                 String h = sum[2][3] <= 0 ? "SIN CABEZA" : String.format(Locale.ROOT, "cabeza y=%.2f z=%.2f %d%%", sum[2][1] / sum[2][3], sum[2][2] / sum[2][3], Math.round(sum[2][3] * 100 / total));
                 String b = sum[1][3] <= 0 ? "sin torso" : String.format(Locale.ROOT, "torso y=%.2f z=%.2f %d%%", sum[1][1] / sum[1][3], sum[1][2] / sum[1][3], Math.round(sum[1][3] * 100 / total));
-                d.log((parts.isEmpty() ? "MAL  " : "     ") + EntityType.getKey(t).getPath() + ": alto " + l.getBbHeight() + ", " + parts.size() + " cajas, " + groups.size() + " grupos, " + h + ", " + b);
+                d.log((parts.isEmpty() ? "MAL  " : "     ") + EntityType.getKey(t).getPath() + ": alto " + l.getBbHeight() + ", " + parts.size() + " cajas, " + groups.size() + " grupos, " + (told ? "[modelo] " : "[forma] ") + h + ", " + b);
             }
         } catch (Throwable t) {
             d.fail("zoologico", t);

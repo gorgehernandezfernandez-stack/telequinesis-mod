@@ -9,6 +9,10 @@ final class Part {
     final List<Poly> faces;
     /** Capa hueca encima de otra caja (sombrero, ropa, armadura): al cortarla no lleva carne. */
     boolean shell;
+    /** Lámina (ala, aleta, ala de sombrero): al cortarla no se ve carne. */
+    boolean flat;
+    /** El propio modelo dice que es de la cabeza. */
+    boolean sure;
     int group;
     int kind;
     float cx, cy, cz, area;
@@ -24,6 +28,8 @@ final class Part {
     Part(List<Poly> faces, Part like) {
         this(faces);
         shell = like.shell;
+        flat = like.flat;
+        sure = like.sure;
         group = like.group;
         kind = like.kind;
     }

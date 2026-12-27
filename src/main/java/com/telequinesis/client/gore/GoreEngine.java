@@ -483,7 +483,9 @@ public final class GoreEngine {
             List<List<Part>> next = new ArrayList<>();
             for (List<Part> q : now) {
                 float[] b = {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f};
+                boolean flesh = q.stream().anyMatch(p -> !p.shell);
                 for (Part p : q) {
+                    if (flesh && p.shell) continue;
                     for (int k = 0; k < 3; k++) {
                         b[k] = Math.min(b[k], p.min[k]);
                         b[k + 3] = Math.max(b[k + 3], p.max[k]);

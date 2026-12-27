@@ -36,7 +36,7 @@ final class Slicer {
         List<Poly> f = new ArrayList<>(), k = new ArrayList<>();
         List<float[]> rim = new ArrayList<>();
         for (Poly q : p.faces) split(q, a, b, c, d, f, k, rim);
-        if (row >= 0 && !p.shell) {
+        if (row >= 0 && !p.shell && !p.flat) {
             float[] cap = cap(rim, a, b, c, p.kind, row);
             if (cap != null) {
                 f.add(new Poly(null, cap, -a, -b, -c, 0xFFFFFF));
