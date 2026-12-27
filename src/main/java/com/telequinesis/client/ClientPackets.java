@@ -118,7 +118,11 @@ public final class ClientPackets {
                 Scenes.boost(w, p, d);
                 CameraFx.shake(p, 1.4f, 14, 24);
             }
-            case THROWN -> LevelFx.follow(m.entity());
+            case THROWN -> {
+                LevelFx.follow(m.entity());
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null && mc.level.getEntity(m.entity()) != null) Victims.launch(mc.level.getEntity(m.entity()), new Vec3(m.dx(), m.dy(), m.dz()));
+            }
             case RIPPLE -> Scenes.bounce(w, p, d);
             case HEART_SQUEEZE -> {
                 Minecraft mc = Minecraft.getInstance();

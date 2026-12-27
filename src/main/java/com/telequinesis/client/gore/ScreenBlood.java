@@ -31,14 +31,15 @@ public final class ScreenBlood {
 
     static void hit(float force, Blood kind) {
         if (!Config.SCREEN_BLOOD.get() || !kind.liquid || force <= 0.03f) return;
-        int n = Math.min(12, 1 + (int) (force * 11));
+        int n = Math.min(15, 1 + (int) (force * 14));
         for (int i = 0; i < n && BLOTS.size() < 26; i++) {
             Blot b = new Blot();
             // casi todas en las orillas: el centro queda libre para seguir viendo
             double a = RND.nextDouble() * Math.PI * 2, r = 0.62 + RND.nextDouble() * 0.45;
             b.x = 0.5f + (float) (Math.cos(a) * r * 0.55);
             b.y = 0.5f + (float) (Math.sin(a) * r * 0.55);
-            b.size = (0.10f + RND.nextFloat() * 0.24f) * (0.6f + 0.6f * force);
+            // muchas chicas y alguna grande
+            b.size = (0.05f + 0.27f * (float) Math.pow(RND.nextFloat(), 1.8)) * (0.65f + 0.55f * force);
             b.slide = 0.0002f + RND.nextFloat() * 0.0009f;
             b.life = 90 + RND.nextInt(90);
             b.cell = RND.nextInt(4);
@@ -57,7 +58,7 @@ public final class ScreenBlood {
             float t = b.age + pt, in = Mth.clamp(t / 1.5f, 0f, 1f), out = Mth.clamp((b.life - t) / 55f, 0f, 1f);
             int s = Math.round(b.size * height * 2f * (0.7f + 0.3f * in));
             int x = Math.round(b.x * width - s / 2f), y = Math.round((b.y + b.slide * pt) * height - s / 2f);
-            Draw2D.texture(g, TEXTURE, x, y, s, s, (b.cell & 1) * 128, (b.cell >> 1) * 128, 128, 128, 256, 256, Palette.mix(b.rgb, 0, 0.25f), 0.80f * in * out);
+            Draw2D.texture(g, TEXTURE, x, y, s, s, (b.cell & 1) * 128, (b.cell >> 1) * 128, 128, 128, 256, 256, Palette.mix(b.rgb, 0, 0.32f), 0.90f * in * out);
         }
     }
 }

@@ -491,7 +491,8 @@ public final class ServerPsi {
         start(Ability.SLAM, Flail.LEN, v, from, t -> {
             Vec3 at = Flail.at(player.position(), player.getYRot(), t, from);
             double floor = Aim.ground(player, new Vec3(at.x, player.getY() + 1.2, at.z), 4);
-            v.setPos(at.x, Math.max(at.y, floor + 0.02), at.z);
+            if (v instanceof ServerPlayer other) other.teleportTo(at.x, Math.max(at.y, floor + 0.02), at.z);
+            else v.setPos(at.x, Math.max(at.y, floor + 0.02), at.z);
             v.setDeltaMovement(Vec3.ZERO);
             v.hasImpulse = true;
             int hit = Flail.hitAt(t);

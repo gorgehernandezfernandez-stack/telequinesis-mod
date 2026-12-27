@@ -81,11 +81,13 @@ final class Anatomy {
             for (int j = i + 1; j < n; j++) {
                 Part b = parts.get(j);
                 Part big = a.area >= b.area ? a : b, small = big == a ? b : a;
-                if (!big.contains(small.cx, small.cy, small.cz, 0.09f)) continue;
-                root[find(root, i)] = find(root, j);
-                float x = a.cx - b.cx, y = a.cy - b.cy, z = a.cz - b.cz;
-                // mismo centro: la de afuera es ropa
-                if (x * x + y * y + z * z < 0.0016f && big.area > small.area) big.shell = true;
+                float in = big.holds(small, 0.09f), ratio = small.area / big.area;
+                if (in < 0.5f) continue;
+                boolean whole = in > 0.98f;
+                // si la envuelve completa, la de afuera es ropa
+                if (whole && ratio > 0.3f) big.shell = true;
+                // las piernas también tocan al torso: solo se pega lo que está adentro o es chiquito (nariz, cuernos)
+                if (whole || ratio < 0.13f) root[find(root, i)] = find(root, j);
             }
         }
         double yaw = Math.toRadians(bodyYaw);
@@ -112,6 +114,17 @@ final class Anatomy {
             }
         }
         for (int g = 0; g < n; g++) if (g != head && area[g] > 0 && (torso < 0 || area[g] > area[torso])) torso = g;
+        // hocico, pico y orejas se van con la cabeza
+        for (Part p : parts) {
+            if (head < 0 || p.group == head || p.group == torso || area[p.group] > area[head] * 0.45f) continue;
+            for (Part h : parts) {
+                if (h.group == head && h.holds(p, 0.09f) >= 0.4f) {
+                    int old = p.group;
+                    for (Part o : parts) if (o.group == old) o.group = head;
+                    break;
+                }
+            }
+        }
         for (Part p : parts) p.kind = p.group == head ? Part.HEAD : p.group == torso ? Part.TORSO : Part.LIMB;
     }
 

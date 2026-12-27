@@ -214,7 +214,7 @@ final class Deform {
 
     // ------------------------------------------------------------------ triturar
 
-    static List<Part> crumple(List<Part> parts, float p, float time, long seed) {
+    static List<Part> crumple(List<Part> parts, float p, float time, long seed, int flesh) {
         float[] b = bounds(parts);
         float cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2;
         float g = pulls(p, 4);
@@ -224,7 +224,7 @@ final class Deform {
         float sy = lerp(1, end, smooth(g * 1.25f)), sx = lerp(1, end * 1.5f, smooth(g * 1.1f)), sz = lerp(1, end * 1.5f, smooth((g - 0.1f) * 1.2f));
         float n = 0.16f * g * big, turn = g * 2.6f, c = (float) Math.cos(turn), s = (float) Math.sin(turn);
         float j = 0.03f * p, jx = (float) Math.sin(time * 6.1) * j, jy = (float) Math.sin(time * 7.7) * j;
-        int red = (int) lerp(255, 150, g), rest = (int) lerp(255, 62, g);
+        int tint = com.telequinesis.fx.Palette.mix(0xFFFFFF, com.telequinesis.fx.Palette.mix(flesh, 0xFFFFFF, 0.22f), g * 0.92f);
         float k = (seed & 1023) * 0.1f;
         List<Part> out = new ArrayList<>();
         for (Part q : parts) {
@@ -237,7 +237,7 @@ final class Deform {
                 v[0] = cx + x * c - z * s + jx;
                 v[1] = cy + y + jy;
                 v[2] = cz + x * s + z * c;
-            }, red << 16 | rest << 8 | rest));
+            }, tint));
         }
         return out;
     }

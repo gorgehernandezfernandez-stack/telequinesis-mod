@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -146,7 +147,7 @@ final class Stains {
         private boolean holds(ClientLevel level, BlockPos pos) {
             BlockState s = level.getBlockState(pos);
             if (s.isAir()) return false;
-            VoxelShape shape = s.getCollisionShape(level, pos);
+            VoxelShape shape = s.getBlock() instanceof SnowLayerBlock ? s.getShape(level, pos) : s.getCollisionShape(level, pos);
             if (shape.isEmpty()) return false;
             Direction.Axis ax = face.getAxis();
             boolean plus = face.getAxisDirection() == Direction.AxisDirection.POSITIVE;
@@ -232,6 +233,14 @@ final class Stains {
         return Config.REMAINS.get() * 20 + RND.nextInt(80);
     }
 
+    /** Sobre una capa de nieve, la mancha va encima de la nieve. */
+    private static Vec3 onSnow(ClientLevel level, Vec3 at, Direction face) {
+        if (face != Direction.UP) return at;
+        BlockPos p = BlockPos.containing(at.x, at.y + 0.01, at.z);
+        BlockState s = level.getBlockState(p);
+        return s.getBlock() instanceof SnowLayerBlock ? new Vec3(at.x, p.getY() + s.getShape(level, p).max(Direction.Axis.Y), at.z) : at;
+    }
+
     private static void put(ClientLevel level, Deque<Stain> list, int max, Stain s) {
         s.build(level);
         if (s.quads.length == 0) return;
@@ -243,13 +252,13 @@ final class Stains {
     static void speck(ClientLevel level, Vec3 at, Direction face, float size, Blood kind) {
         if (!kind.liquid) return;
         int cell = SPECK + RND.nextInt(3);
-        put(level, SMALL, MAX_SMALL, new Stain(at, face, cell, kind, RND.nextFloat() * 6.28f, size, size, size, size, 0, false, life()));
+        put(level, SMALL, MAX_SMALL, new Stain(onSnow(level, at, face), face, cell, kind, RND.nextFloat() * 6.28f, size, size, size, size, 0, false, life()));
     }
 
     /** Salpicadura grande. En las paredes además escurre. */
     static void splat(ClientLevel level, Vec3 at, Direction face, float size, Blood kind) {
         if (!kind.liquid) return;
-        put(level, BIG, MAX_BIG, new Stain(at, face, RND.nextInt(SPLATS), kind, RND.nextFloat() * 6.28f, size, size, size, size, 0, false, life()));
+        put(level, BIG, MAX_BIG, new Stain(onSnow(level, at, face), face, RND.nextInt(SPLATS), kind, RND.nextFloat() * 6.28f, size, size, size, size, 0, false, life()));
         if (face.getAxis() == Direction.Axis.Y || size < 0.4f) return;
         int n = 2 + (int) (size * 4 + RND.nextFloat() * 2);
         Vec3 side = face.getAxis() == Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
@@ -264,7 +273,7 @@ final class Stains {
     /** Charco que se extiende poco a poco. */
     static void pool(ClientLevel level, Vec3 at, float size, int ticks, Blood kind) {
         if (!kind.liquid) return;
-        put(level, BIG, MAX_BIG, new Stain(at, Direction.UP, POOL + RND.nextInt(2), kind, RND.nextFloat() * 6.28f, size * 0.25f, size, size * 0.25f, size, ticks, false, life()));
+        put(level, BIG, MAX_BIG, new Stain(onSnow(level, at, Direction.UP), Direction.UP, POOL + RND.nextInt(2), kind, RND.nextFloat() * 6.28f, size * 0.25f, size, size * 0.25f, size, ticks, false, life()));
     }
 
     static void tick(ClientLevel level) {

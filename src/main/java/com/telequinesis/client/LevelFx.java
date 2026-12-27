@@ -33,7 +33,7 @@ public final class LevelFx {
     private LevelFx() {}
 
     static void follow(int entity) {
-        THROWN.put(entity, new int[]{70});
+        THROWN.put(entity, new int[]{70, 0});
     }
 
     static void clear() {
@@ -58,7 +58,9 @@ public final class LevelFx {
                 it.remove();
                 continue;
             }
-            Scenes.thrown(w, new V3(x.getX(), x.getY() + x.getBbHeight() * 0.5, x.getZ()), v, Math.max(0.6, x.getBbWidth()));
+            V3 at = center(x, 1f);
+            Scenes.thrown(w, at, left[1] > 0 ? at.sub(center(x, 0f)) : v, Math.max(0.6, x.getBbWidth()));
+            left[1] = 1;
         }
         for (Map.Entry<Integer, Visuals.Held> e : Visuals.allHeld().entrySet()) {
             Entity x = level.getEntity(e.getKey());

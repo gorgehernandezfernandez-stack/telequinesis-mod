@@ -3,6 +3,7 @@ package com.telequinesis.client;
 import com.telequinesis.Config;
 import com.telequinesis.Telequinesis;
 import com.telequinesis.client.gore.ScreenBlood;
+import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.Draw2D;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
@@ -103,7 +104,8 @@ public class Hud implements IGuiOverlay {
             float dim = ready || using ? 1f : 0.45f;
             int kw = Draw2D.keycap(g, font, Keys.label(a), 5, y + 1, bright, show * dim);
             String key = a == Ability.GRAB && using ? "ability.telequinesis.soltar" : a.nameKey();
-            text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 12 - Math.max(kw, 14) - (wait > 8 ? 18 : 0), Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
+            int tail = wait > 8 ? 18 : a == Ability.FLIGHT && using ? 44 : 0;
+            text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - tail, Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
             if (wait > 8 || a == Ability.FLIGHT && using) {
                 String s = a == Ability.FLIGHT ? Math.round(FlightController.speed() * 72) + " km/h" : String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
                 g.drawString(font, s, WIDTH - 6 - font.width(s), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
@@ -136,7 +138,8 @@ public class Hud implements IGuiOverlay {
     private static void target(GuiGraphics g, Minecraft mc, PsiVisual v, float pt, float show, int width, int height) {
         Font font = mc.font;
         int cx = width / 2, cy = height / 2;
-        float force = v.effortAmount(pt), p = v.effortProgress(pt);
+        Victims.Act act = Victims.of(mc.player.getId());
+        float force = act != null ? 1f : v.effortAmount(pt), p = act != null ? act.progress(pt) : v.effortProgress(pt);
         if (force > 0.03f) {
             // anillo de esfuerzo alrededor de la mira
             double a = -Math.PI / 2;

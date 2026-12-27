@@ -53,6 +53,18 @@ final class Part {
         cz = (float) (sz / n);
     }
 
+    /** Qué fracción de las esquinas de la otra caja queda dentro de esta. */
+    float holds(Part o, float margin) {
+        int in = 0, n = 0;
+        for (Poly p : o.faces) {
+            for (int i = 0; i < p.v.length; i += 5) {
+                n++;
+                if (contains(p.v[i], p.v[i + 1], p.v[i + 2], margin)) in++;
+            }
+        }
+        return n == 0 ? 0f : in / (float) n;
+    }
+
     /** ¿Ese punto está dentro de la caja, con un margen? */
     boolean contains(float x, float y, float z, float margin) {
         for (Poly p : faces) {

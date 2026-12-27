@@ -7,6 +7,7 @@ import com.telequinesis.client.CameraFx;
 import com.telequinesis.client.ClientFx;
 import com.telequinesis.client.LevelFx;
 import com.telequinesis.client.PsiVisual;
+import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
 import com.telequinesis.core.Gore;
 import com.telequinesis.fx.Palette;
@@ -115,8 +116,10 @@ public final class GoreEngine {
         V3 seen = Victims.center(v, 1f);
         Vec3 c = new Vec3(seen.x, seen.y, seen.z), real = new Vec3(m.x(), m.y() + v.getBbHeight() * 0.5, m.z());
         // lo que va muy rápido aquí se ve atrasado: se pone donde de verdad estaba
-        boolean late = c.distanceTo(real) > 0.8 && Victims.on(v) == null;
-        if (late) {
+        Victims.Act before = Victims.on(v);
+        boolean late = c.distanceTo(real) > 0.8 && (before == null || before.ability == Ability.HURL);
+        if (late && m.how() != Gore.BLEED) Victims.land(v);
+        if (late && m.how() != Gore.BLEED) {
             c = real;
             v.setPos(m.x(), m.y(), m.z());
             v.setOldPosAndRot();
@@ -512,7 +515,7 @@ public final class GoreEngine {
         };
         if (b == null) return;
         ClientFx w = ClientFx.INSTANCE;
-        int id = Block.getId(b.defaultBlockState()), m = kind.liquid ? n : n * 3;
+        int id = Block.getId(b.defaultBlockState()), m = kind.liquid ? (n + 1) / 2 : n * 2;
         for (int i = 0; i < m; i++) {
             Vec3 v = Drops.ball(speed * (0.5 + RND.nextDouble())).add(0, speed, 0);
             w.add(new Shapes.Chunk(50 + RND.nextInt(60), new V3(c.x, c.y, c.z), new V3(v.x, v.y, v.z), 0.012f + RND.nextFloat() * 0.022f, id, w.light(c.x, c.y, c.z), w.groundY(c.x, c.y, c.z), RND));

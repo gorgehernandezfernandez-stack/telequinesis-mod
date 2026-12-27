@@ -120,7 +120,7 @@ public final class Director {
         burst(name, 1, 1);
     }
 
-    /** Varias fotos seguidas, una cada {@code every} cuadros; no detiene los pasos siguientes. */
+    /** Varias fotos seguidas, una cada {@code every} ticks; no detiene los pasos siguientes. */
     void burst(String name, int n, int every) {
         steps.add(() -> {
             if (shotLeft > 0) return false;
@@ -234,6 +234,7 @@ public final class Director {
     void cam(double x, double y, double z, double tx, double ty, double tz) {
         steps.add(() -> {
             film = new double[]{x, y, z, tx, ty, tz};
+            mc.options.hideGui = true;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             return true;
         });
@@ -242,6 +243,7 @@ public final class Director {
     void eyes() {
         steps.add(() -> {
             film = null;
+            mc.options.hideGui = false;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             return true;
         });
@@ -250,6 +252,7 @@ public final class Director {
     void behind() {
         steps.add(() -> {
             film = null;
+            mc.options.hideGui = false;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             return true;
         });
@@ -372,8 +375,8 @@ public final class Director {
             frames = 0;
         }
         if (shotLeft <= 0) return;
-        if (shotSkip-- > 0) return;
-        shotSkip = shotEvery - 1;
+        if (ticks < shotSkip) return;
+        shotSkip = ticks + shotEvery;
         String name = shotName + (shotIndex > 0 || shotLeft > 1 ? String.format("-%02d", shotIndex) : "");
         shotIndex++;
         shotLeft--;

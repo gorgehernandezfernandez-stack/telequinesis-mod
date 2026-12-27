@@ -20,11 +20,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import org.joml.Quaternionf;
@@ -55,10 +60,22 @@ public final class Victims {
         }
     }
 
+    /** Alguien que salió disparado: la red lo mostraría atrasado, así que aquí se calcula su trayecto cuadro a cuadro. */
+    private static final class Shot {
+        Vec3 pos, old, vel;
+        float turn, turnO;
+        int age, stopped = -1;
+
+        float weight(float pt) {
+            return stopped < 0 ? 1f : Mth.clamp(1f - (age + pt - stopped - 3f) / 6f, 0f, 1f);
+        }
+    }
+
     private static final Map<Integer, Act> ACTS = new HashMap<>();
     private static final Map<Integer, Act> VORTICES = new HashMap<>();
     /** Los que ya no deben dibujarse (por ejemplo un jugador que acaba de reventar), y por cuántos ticks. */
     private static final Map<Integer, Integer> HIDDEN = new HashMap<>();
+    private static final Map<Integer, Shot> SHOTS = new HashMap<>();
     private static final Deque<Integer> POSED = new ArrayDeque<>();
     private static final Random RND = new Random();
 
@@ -68,7 +85,47 @@ public final class Victims {
         ACTS.clear();
         VORTICES.clear();
         HIDDEN.clear();
+        SHOTS.clear();
         POSED.clear();
+    }
+
+    /** Salió volando con esa velocidad. */
+    public static void launch(Entity e, Vec3 vel) {
+        if (!(e instanceof LivingEntity) || vel.length() < 0.8) return;
+        Shot s = new Shot();
+        s.pos = s.old = e.getPosition(1f);
+        s.vel = vel;
+        SHOTS.put(e.getId(), s);
+    }
+
+    /** Deja de calcularse aparte: ya chocó o ya no está. */
+    static void land(Entity e) {
+        SHOTS.remove(e.getId());
+    }
+
+    private static void shots(ClientLevel level) {
+        LocalPlayer me = Minecraft.getInstance().player;
+        SHOTS.entrySet().removeIf(x -> {
+            Shot s = x.getValue();
+            Entity e = level.getEntity(x.getKey());
+            s.age++;
+            s.old = s.pos;
+            s.turnO = s.turn;
+            if (e == null || me == null || s.age > 60 || s.stopped >= 0 && s.weight(0f) <= 0f) return true;
+            if (s.stopped >= 0) return false;
+            Vec3 mid = new Vec3(0, e.getBbHeight() * 0.5, 0), from = s.pos.add(mid);
+            double r = e.getBbWidth() * 0.5;
+            BlockHitResult hit = level.clip(new ClipContext(from, from.add(s.vel).add(s.vel.normalize().scale(r)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me));
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                s.pos = hit.getLocation().subtract(s.vel.normalize().scale(r)).subtract(mid);
+                s.stopped = s.age;
+            } else {
+                s.pos = s.pos.add(s.vel);
+                s.vel = new Vec3(s.vel.x * 0.985, s.vel.y * 0.985 - 0.045, s.vel.z * 0.985);
+                s.turn += (float) Math.min(1.1, s.vel.length() * 0.24);
+            }
+            return false;
+        });
     }
 
     public static void accept(S2CAct m) {
@@ -118,8 +175,9 @@ public final class Victims {
             Drops.vortex = a.at;
             Drops.vortexRadius = com.telequinesis.core.ServerPsi.VORTEX_RADIUS;
         }
-        // si el final se pierde en la red, no se queda colgado
-        ACTS.values().removeIf(a -> ++a.age > a.len + 12);
+        // si el final se pierde en la red, no se queda colgado; el lanzamiento y el azotón terminan exactos
+        ACTS.values().removeIf(a -> ++a.age > a.len + (a.ability == Ability.HURL || a.ability == Ability.SLAM ? 1 : 8));
+        shots(level);
         for (Act a : ACTS.values()) {
             if (a.victim < 0 || !(level.getEntity(a.victim) instanceof LivingEntity v)) continue;
             if (Config.BLOOD.get()) bleed(level, a, v);
@@ -240,7 +298,7 @@ public final class Victims {
 
     private static boolean posed(LivingEntity e, @Nullable Act a) {
         Visuals.Held h = Visuals.held(e);
-        return a != null && a.ability == Ability.SLAM || h != null && h.amount(1f) > 0.01f;
+        return a != null && a.ability == Ability.SLAM || SHOTS.containsKey(e.getId()) || h != null && h.amount(1f) > 0.01f;
     }
 
     /** El modelo ya copiado y deformado según lo que le estén haciendo. */
@@ -259,7 +317,7 @@ public final class Victims {
                 yield out;
             }
             case HEAD -> Deform.swell(parts, p, t);
-            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L);
+            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L, Blood.of(e).fresh);
             case HEART -> Deform.chest(parts, toOwner(level, a.player, e, pt), p, t, row);
             default -> parts;
         };
@@ -295,6 +353,17 @@ public final class Victims {
     private static void pose(PoseStack ps, LivingEntity e, @Nullable Act a, float pt) {
         if (a != null && a.ability == Ability.SLAM && e.level().getEntity(a.player) instanceof LivingEntity owner) {
             whip(ps, e, a, owner, pt);
+            return;
+        }
+        Shot s = SHOTS.get(e.getId());
+        if (s != null) {
+            // da vueltas en el aire como muñeco
+            float k = s.weight(pt), mid = e.getBbHeight() * 0.5f;
+            Vec3 d = s.old.lerp(s.pos, pt).subtract(e.getPosition(pt)).scale(k);
+            ps.translate(d.x, d.y + mid, d.z);
+            float l = (float) Math.sqrt(s.vel.x * s.vel.x + s.vel.z * s.vel.z);
+            if (l > 1.0e-3f) ps.mulPose(new Quaternionf().rotationAxis(Mth.lerp(pt, s.turnO, s.turn) * k, (float) (s.vel.z / l), 0f, (float) (-s.vel.x / l)));
+            ps.translate(0f, -mid, 0f);
             return;
         }
         Visuals.Held h = Visuals.held(e);
@@ -336,7 +405,8 @@ public final class Victims {
             Vec3 p = Flail.at(owner.getPosition(pt), Mth.rotLerp(pt, owner.yRotO, owner.getYRot()), t, a.at);
             return new V3(p.x, Math.max(p.y, owner.getY() + 0.02) + Math.abs(Mth.cos(turn)) * e.getBbHeight() * 0.5 + Math.abs(Mth.sin(turn)) * e.getBbWidth() * 0.5, p.z);
         }
-        Vec3 p = e.getPosition(pt);
+        Shot s = SHOTS.get(e.getId());
+        Vec3 p = s == null ? e.getPosition(pt) : e.getPosition(pt).lerp(s.old.lerp(s.pos, pt), s.weight(pt));
         return new V3(p.x, p.y + e.getBbHeight() * 0.5, p.z);
     }
 }

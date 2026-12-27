@@ -84,7 +84,7 @@ final class Guion {
         d.tap(GLFW.GLFW_KEY_V);
         d.until("enciende el poder", 60, () -> me() != null && me().active());
         d.pause(9);
-        d.burst("04-encender", 6, 2);
+        d.burst("04-encender", 8, 1);
         d.shots();
         d.pause(40);
         d.shot("05-cuadro");
@@ -96,17 +96,17 @@ final class Guion {
         grab();
         d.shot("10-agarrado");
         d.click(0);
-        d.burst("11-abrir", 16, 3);
+        d.burst("11-abrir", 24, 2);
         result("11-abrir", 0);
 
         // ---- lo mismo, de lado
         clean(0, 4);
         mob("vindicator", 0.5, 6.5, "");
-        d.cam(-4.6, -57.9, 2.2, 0.6, -58.6, 2.9);
+        d.cam(-4.4, -58.0, 4.4, 0.7, -58.7, 3.4);
         d.pause(8);
         grab();
         d.click(0);
-        d.burst("12-abrir-lado", 18, 3);
+        d.burst("12-abrir-lado", 26, 2);
         result("12-abrir-lado", 0);
 
         // ---- clic derecho: contra la pared
@@ -116,8 +116,8 @@ final class Guion {
         d.pause(8);
         grab();
         d.click(1);
-        d.pause(8);
-        d.burst("13-estrellar", 12, 1);
+        d.pause(4);
+        d.burst("13-estrellar", 20, 1);
         result("13-estrellar", 0);
         d.cam(-3.5, -57.5, 11, 0.5, -58.6, 16);
         d.pause(4);
@@ -132,7 +132,7 @@ final class Guion {
         d.cam(-2.6, -57.8, 1.6, 0.6, -58.8, 7);
         d.pause(8);
         d.hold(GLFW.GLFW_KEY_Z, true);
-        d.burst("14-cabeza", 20, 4);
+        d.burst("14-cabeza", 30, 2);
         d.until("14-cabeza: murieron los tres", 160, () -> alive() <= 0);
         d.hold(GLFW.GLFW_KEY_Z, false);
         d.shots();
@@ -146,13 +146,13 @@ final class Guion {
         d.eyes();
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_X);
-        d.burst("15-triturar", 12, 3);
+        d.burst("15-triturar", 16, 2);
         result("15-triturar", 0);
         clean(0, 2);
         mob("pig", 0.5, 5.5, "");
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_X);
-        d.burst("15-triturar-cerdo", 12, 3);
+        d.burst("15-triturar-cerdo", 17, 2);
         result("15-triturar-cerdo", 0);
 
         // ---- C: azotar
@@ -161,7 +161,7 @@ final class Guion {
         d.cam(-6.2, -57.2, 5.6, 0.4, -58.9, 1.8);
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_C);
-        d.burst("16-azotar", 20, 3);
+        d.burst("16-azotar", 26, 2);
         result("16-azotar", 0);
 
         // ---- G: corazón
@@ -170,7 +170,7 @@ final class Guion {
         d.eyes();
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_G);
-        d.burst("17-corazon", 18, 2);
+        d.burst("17-corazon", 20, 2);
         result("17-corazon", 0);
 
         // ---- B: onda
@@ -182,8 +182,8 @@ final class Guion {
         d.cam(-9, -54.5, -5, 0.5, -59, 1);
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_B);
-        d.pause(3);
-        d.burst("18-onda", 14, 1);
+        d.pause(4);
+        d.burst("18-onda", 16, 1);
         d.shots();
         d.pause(30);
         d.shot("18-onda-despues");
@@ -199,7 +199,7 @@ final class Guion {
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_H);
         d.pause(5);
-        d.burst("19-empalar", 12, 2);
+        d.burst("19-empalar", 16, 1);
         d.shots();
         d.pause(30);
         d.shot("19-empalar-despues");
@@ -214,7 +214,7 @@ final class Guion {
         d.cam(-3.6, -57.9, 2.6, 0.6, -58.9, 6);
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_N);
-        d.burst("20-rebanar", 16, 1);
+        d.burst("20-rebanar", 18, 1);
         d.shots();
         d.pause(30);
         d.shot("20-rebanar-despues");
@@ -228,7 +228,7 @@ final class Guion {
         d.pause(8);
         d.tap(GLFW.GLFW_KEY_J);
         d.pause(14);
-        d.burst("21-licuadora", 16, 6);
+        d.burst("21-licuadora", 16, 5);
         d.shots();
         d.pause(20);
         d.shot("21-licuadora-despues");
@@ -263,7 +263,7 @@ final class Guion {
         d.shot("32-crucero");
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
         d.pause(4);
-        d.burst("33-turbo", 8, 2);
+        d.burst("33-turbo", 10, 1);
         d.shots();
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
         d.hold(GLFW.GLFW_KEY_W, false);
@@ -284,8 +284,8 @@ final class Guion {
         d.pause(12);
         d.hold(GLFW.GLFW_KEY_W, true);
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
-        d.pause(6);
-        d.burst("34-atravesar", 26, 1);
+        d.pause(16);
+        d.burst("34-atravesar", 30, 1);
         d.shots();
         d.run("ya no apunta", () -> d.chase = false);
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
@@ -298,12 +298,10 @@ final class Guion {
         // ---- golpe
         clean(0, 0);
         mob("vindicator", 0.5, 3.3, "");
-        d.behind();
+        d.cam(-3.4, -58.2, 1.2, 0.5, -58.8, 2.4);
         d.pause(8);
         d.click(0);
-        d.pause(6);
-        d.click(0);
-        d.burst("35-golpe", 8, 1);
+        d.burst("35-golpe", 12, 1);
         d.shots();
         d.pause(20);
         d.shot("35-golpe-despues");
