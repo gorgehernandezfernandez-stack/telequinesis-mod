@@ -369,7 +369,8 @@ public final class GoreEngine {
         Vec3 d = k.dir.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : k.dir.normalize();
         for (List<Part> g : groups(k.parts)) {
             int kind = g.get(0).kind;
-            for (List<Part> q : chop(g, kind == Part.TORSO ? 3 : kind == Part.HEAD ? 0 : 1, k.kind)) {
+            // con el metal salen menos pedazos y más grandes
+            for (List<Part> q : chop(g, Drops.flow < 0.5f ? kind == Part.TORSO ? 1 : 0 : kind == Part.TORSO ? 3 : kind == Part.HEAD ? 0 : 1, k.kind)) {
                 double f = kind == Part.TORSO ? 0.25 + 0.55 * RND.nextDouble() : 0.10 + 0.32 * RND.nextDouble();
                 piece(k, q, d.scale(f).add(away(q, k, 0.10)).add(Drops.ball(0.10)).add(0, 0.10, 0).scale(k.power), 0.9);
             }
@@ -390,7 +391,7 @@ public final class GoreEngine {
         Vec3 d = k.dir.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : k.dir.normalize();
         for (List<Part> g : groups(k.parts)) {
             int kind = g.get(0).kind;
-            for (List<Part> q : chop(g, kind == Part.TORSO ? 3 : 2, k.kind)) {
+            for (List<Part> q : chop(g, Drops.flow < 0.5f ? 1 : kind == Part.TORSO ? 3 : 2, k.kind)) {
                 if (RND.nextFloat() < (kind == Part.HEAD ? 0.2f : 0.5f)) continue;
                 piece(k, q, d.scale(0.30 + 0.85 * RND.nextDouble()).add(Drops.ball(0.30)).add(0, 0.14, 0).scale(k.power * 0.8), 1.4);
             }
@@ -728,7 +729,8 @@ public final class GoreEngine {
     private static void pool(Case k, float size, int ticks) {
         BlockHitResult h = clip(k, k.c, k.c.add(0, -6, 0));
         if (h.getType() == HitResult.Type.BLOCK && h.getDirection() == Direction.UP) {
-            later(8, () -> Stains.pool(k.level, h.getLocation(), size * (float) Math.max(0.5, Math.min(1.5, k.size())), ticks, k.kind));
+            float s = Drops.flow < 0.5f ? size * 0.6f : size;
+            later(8, () -> Stains.pool(k.level, h.getLocation(), s * (float) Math.max(0.5, Math.min(1.5, k.size())), ticks, k.kind));
         }
     }
 

@@ -135,8 +135,8 @@ public final class ServerPsi {
             if (!mag.domed()) grabKey(sneaking);
             return;
         }
-        // a la mitad de un esfuerzo no se puede empezar otro; el meteoro sí se puede cancelar
-        if (act != null && !(a == Ability.METEOR && act.ability == Ability.METEOR) || mag.domed() && a != Ability.DOME) return;
+        // a la mitad de un esfuerzo no se puede empezar otro; el meteoro sí se puede cancelar y el escudo siempre se puede poner
+        if (act != null && a != Ability.SHIELD && !(a == Ability.METEOR && act.ability == Ability.METEOR) || mag.domed() && a != Ability.DOME) return;
         if (mag.cast(a)) return;
         switch (a) {
             case HEAD -> {
@@ -953,6 +953,11 @@ public final class ServerPsi {
     /** El escudo o las láminas pararon el golpe. */
     public boolean blocks(DamageSource source, float amount) {
         return data.active && mag.blocks(source, amount);
+    }
+
+    /** Lo mismo con una explosión, que además lo empujaría. */
+    public boolean stops(Vec3 blast) {
+        return data.active && mag.stops(blast);
     }
 
     /** Quien empieza a verlo se entera del metal que trae. */

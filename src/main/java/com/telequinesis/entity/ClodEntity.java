@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -60,6 +61,25 @@ public class ClodEntity extends Entity implements IEntityAdditionalSpawnData {
     }
 
     // ------------------------------------------------------------------ cómo se corta
+
+    /** Qué bloque queda al centro si se arranca a donde está mirando. Nunca tan cerca que se quede sin piso bajo los pies. */
+    @Nullable
+    public static BlockPos aim(Player p, double r) {
+        BlockHitResult h = Aim.block(p, 26);
+        if (h.getType() != HitResult.Type.BLOCK) return null;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        BlockPos c = h.getBlockPos();
+        double dx = c.getX() + 0.5 - p.getX(), dz = c.getZ() + 0.5 - p.getZ(), d = Math.sqrt(dx * dx + dz * dz), need = r + 1.3;
+        if (d >= need || Math.abs(c.getY() + 1 - p.getY()) > r + 2) return c;
+        if (d < 0.6) {
+            double a = Math.toRadians(p.getYRot());
+            dx = -Math.sin(a);
+            dz = Math.cos(a);
+            d = 1;
+        }
+        int x = Mth.floor(p.getX() + dx / d * need), z = Mth.floor(p.getZ() + dz / d * need), y = surface(p.level(), m, x, c.getY(), z);
+        return y == Integer.MIN_VALUE ? c : new BlockPos(x, y, z);
+    }
 
     /** Los bloques de un tazón redondo alrededor de esa columna; más hondo al centro. */
     public static List<Cell> scoop(Level level, BlockPos c, double r) {

@@ -214,13 +214,13 @@ final class Deform {
 
     // ------------------------------------------------------------------ triturar
 
-    static List<Part> crumple(List<Part> parts, float p, float time, long seed, int flesh) {
+    /** @param size de qué tamaño queda la bola, en bloques */
+    static List<Part> crumple(List<Part> parts, float p, float time, long seed, int flesh, float size) {
         float[] b = bounds(parts);
         float cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2;
         float g = pulls(p, 4);
         float big = Math.max(b[4] - b[1], Math.max(b[3] - b[0], b[5] - b[2]));
-        // al final todo cabe en una bola de unos 45 centímetros
-        float end = Math.min(0.6f, 0.46f / Math.max(0.3f, big));
+        float end = Math.min(0.6f, size / Math.max(0.3f, big));
         float sy = lerp(1, end, smooth(g * 1.25f)), sx = lerp(1, end * 1.5f, smooth(g * 1.1f)), sz = lerp(1, end * 1.5f, smooth((g - 0.1f) * 1.2f));
         float n = 0.16f * g * big, turn = g * 2.6f, c = (float) Math.cos(turn), s = (float) Math.sin(turn);
         float j = 0.03f * p, jx = (float) Math.sin(time * 6.1) * j, jy = (float) Math.sin(time * 7.7) * j;

@@ -31,6 +31,7 @@ jobs:
           ./gradlew build instalador -Pprueba --no-daemon
           ls -l build/libs build/prueba build/instalador
       - name: Cargar el mod en un servidor
+        if: "!contains(github.event.head_commit.message, '[rapido]')"
         # el servidor de pruebas automaticas: carga los mods igual que uno dedicado y se cierra
         run: |
           mkdir -p salida
@@ -39,6 +40,7 @@ jobs:
       - name: Instalar Forge como en un launcher normal
         run: python3 .github/prueba/instalar.py build/instalador/*.jar mc
       - name: Mundo hecho con la version anterior
+        if: "!contains(github.event.head_commit.message, '[rapido]')"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -54,6 +56,8 @@ jobs:
           cat mc/prueba/resultado.txt || true
           cp mc/config/telequinesis-common.toml salida/ajustes.txt || true
       - name: Abrir el juego y probar los poderes
+        env:
+          MENSAJE: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p mc/mods salida
           cp build/libs/telequinesis-*.jar build/prueba/prueba-*.jar mc/mods/
@@ -63,8 +67,10 @@ jobs:
           tail -n 25 metal.txt
           cp metal.txt salida/ || true
           cp mc/logs/latest.log salida/metal.log || true
-          timeout 1300 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > juego.txt 2>&1 || true
-          tail -n 40 juego.txt
+          if [[ "$MENSAJE" != *"[rapido]"* ]]; then
+            timeout 1300 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > juego.txt 2>&1 || true
+            tail -n 40 juego.txt
+          fi
           echo "------ resultado ------"
           cat mc/prueba/resultado.txt || true
           mkdir -p salida

@@ -3,7 +3,6 @@ package com.telequinesis.client.mag;
 import com.telequinesis.client.ClientFx;
 import com.telequinesis.client.PsiVisual;
 import com.telequinesis.client.Visuals;
-import com.telequinesis.core.Aim;
 import com.telequinesis.entity.ClodEntity;
 import com.telequinesis.fx.FxCanvas;
 import com.telequinesis.fx.V3;
@@ -11,9 +10,8 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 
 /** La rueda que marca en el piso lo que se va a arrancar. Solo la ve quien la está apuntando. */
 public final class Uproot {
@@ -69,8 +67,8 @@ public final class Uproot {
         if (p == null || v == null || !v.active() || !v.magnetic() || v.held() >= 0 || v.domed()) aiming = false;
         V3 now = null;
         if (aiming) {
-            BlockHitResult h = Aim.block(p, 26);
-            if (h.getType() == HitResult.Type.BLOCK) now = new V3(h.getBlockPos().getX() + 0.5, h.getBlockPos().getY() + 1, h.getBlockPos().getZ() + 0.5);
+            BlockPos c = ClodEntity.aim(p, radius);
+            if (c != null) now = new V3(c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5);
         }
         if (now != null) at = now;
         shown += ((now != null ? 1f : 0f) - shown) * 0.4f;

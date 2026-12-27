@@ -78,7 +78,7 @@ final class MagPsi {
     }
 
     private static final class Meteor {
-        double lift;
+        double lift, ahead;
         boolean ready;
         int age;
     }
@@ -88,6 +88,7 @@ final class MagPsi {
     private boolean left;
     private int leftFor;
     private boolean flick;
+    private int flicked = -10;
     private boolean shield;
     private int pinged;
     private final List<Cage> cages = new ArrayList<>();
@@ -335,10 +336,16 @@ final class MagPsi {
         if (!psi.spend(0.22)) return;
         Blade b = swarm.remove(0);
         LivingEntity v = mark(56, 0.962);
+        // en ráfaga, cuando ya no queda nadie enfrente, se reparten entre los de alrededor
+        if (v == null && leftFor > 0) v = mark(40, 0.80);
         flick = !flick;
         Vec3 from = hover();
         MetalShot.launch(player, b.id, b.shape, b.metal, b.size, from, toward(v, from, 2.7, 64), b.item, v);
-        psi.anim(flick ? ClipId.FLICK_RIGHT : ClipId.FLICK_LEFT);
+        // en ráfaga el brazo no alcanza a hacer un movimiento por cada una
+        if (player.tickCount - flicked >= 3) {
+            flicked = player.tickCount;
+            psi.anim(flick ? ClipId.FLICK_RIGHT : ClipId.FLICK_LEFT);
+        }
         psi.sound(ModRegistry.S_WHOOSH.get(), 0.7f, 0.95f + rnd().nextFloat() * 0.3f);
     }
 
@@ -456,6 +463,16 @@ final class MagPsi {
         pinged = 5;
         psi.fx(iron ? FxType.CLANG : FxType.RIPPLE, at, n, 1f);
         psi.soundAt(at, iron ? ModRegistry.S_CLANG.get() : ModRegistry.S_SHIELD_HIT.get(), vol, 0.85f + rnd().nextFloat() * 0.3f);
+    }
+
+    /** Una explosión: ni daño ni empujón. */
+    boolean stops(Vec3 blast) {
+        if (!shield && dome == 0) return false;
+        Vec3 c = psi.chest(), n = blast.subtract(c);
+        n = n.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : n.normalize();
+        ping(c.add(n.scale(dome > 0 ? 1.25 : SHIELD)), n, dome > 0, 1f);
+        psi.spend(3);
+        return true;
     }
 
     /** ¿El golpe se queda afuera? Hambre, agua o el vacío no los para un imán. */
@@ -713,13 +730,12 @@ final class MagPsi {
             dropClod();
             return;
         }
-        BlockHitResult h = Aim.block(player, 26);
-        if (h.getType() != HitResult.Type.BLOCK) {
+        double r = Mth.clamp(tenths / 10.0, ClodEntity.MIN, ClodEntity.MAX);
+        BlockPos c = ClodEntity.aim(player, r);
+        if (c == null) {
             psi.say("no_floor");
             return;
         }
-        double r = Mth.clamp(tenths / 10.0, ClodEntity.MIN, ClodEntity.MAX);
-        BlockPos c = h.getBlockPos();
         List<ClodEntity.Cell> cells = ClodEntity.scoop(level, c, r);
         if (cells.isEmpty()) {
             psi.say("no_block");
@@ -785,7 +801,7 @@ final class MagPsi {
             // un poco hacia arriba, para que la caída lo lleve justo a donde apunta
             double t = Math.min(40, d.length() / v);
             e.launch(d.normalize().scale(v).add(0, 0.5 * ClodEntity.GRAVITY * t, 0));
-            psi.fx(FxType.LAUNCH, from, d.normalize(), (float) e.radius());
+            psi.fx(FxType.LAUNCH, from, d.normalize(), 1.1f);
             psi.sound(ModRegistry.S_THROW.get(), 1.6f, 0.6f);
         });
     }
@@ -853,7 +869,8 @@ final class MagPsi {
     // ------------------------------------------------------------------ meteoro
 
     private Vec3 meteorAt() {
-        return player.position().add(0, meteor.lift, 0);
+        double y = Math.toRadians(player.getYRot());
+        return player.position().add(-Math.sin(y) * meteor.ahead, meteor.lift, Math.cos(y) * meteor.ahead);
     }
 
     private void meteor() {
@@ -877,6 +894,9 @@ final class MagPsi {
         dropClod();
         Meteor m = meteor = new Meteor();
         m.lift = Math.min(15, free - MetalPath.METEOR_RADIUS - 0.4);
+        // un poco adelante de él, para que lo vea formarse; si ahí no hay lugar, justo encima
+        m.ahead = 8;
+        if (level.clip(new ClipContext(player.getEyePosition(), meteorAt(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS || room(meteorAt(), 4) < 3) m.ahead = 0;
         psi.fx(FxType.BREACH, player.position(), Vec3.ZERO, 2f);
         psi.sound(ModRegistry.S_SCRAPE.get(), 2f, 0.6f);
         psi.start(Ability.METEOR, MetalPath.METEOR_TICKS, null, meteorAt(), t -> {
@@ -980,7 +1000,10 @@ final class MagPsi {
         int top = Integer.MIN_VALUE;
         for (BlockPos p : w) top = Math.max(top, p.getY());
         psi.soundAt(Vec3.atCenterOf(w.get(0)), ModRegistry.S_PLATE.get(), 1.3f, 0.65f);
-        for (BlockPos p : w) level.scheduleTick(p, ModRegistry.PLATE.get(), 1 + (top - p.getY()) * 2);
+        ServerLevel in = level;
+        for (BlockPos p : w) psi.later(1 + (top - p.getY()) * 2, () -> {
+            if (in.isLoaded(p) && in.getBlockState(p).is(ModRegistry.PLATE.get())) in.removeBlock(p, false);
+        });
     }
 
     // ------------------------------------------------------------------ blindaje

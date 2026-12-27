@@ -329,7 +329,7 @@ public final class MetalFx {
                 ground[i] = new V3(x, w.groundY(x, c.y + 2.5, z), z);
                 sky[i] = new V3(x + (r.nextDouble() - 0.5) * 1.4, c.y + this.high * (0.90 + 0.10 * r.nextDouble()) + (this.high > 8 ? r.nextDouble() * 2.4 - 1.2 : 0), z + (r.nextDouble() - 0.5) * 1.4);
                 this.seed[i] = r.nextFloat() * 6.28f;
-                size[i] = 1.15f + r.nextFloat() * 0.55f;
+                size[i] = 1.7f + r.nextFloat() * 0.8f;
                 victim[i] = -1;
             }
         }
@@ -610,7 +610,7 @@ public final class MetalFx {
             age++;
             o = p;
             rO = r;
-            p = p.lerp(goal, 0.22);
+            p = p.lerp(goal, 0.16);
             r = MetalPath.METEOR_RADIUS * (0.10f + 0.90f * pulls(done, 6)) * (done <= 0 ? 0 : 1);
             if ((age & 7) == 1) light = w.light(p.x, p.y, p.z);
             if (done >= 1f) {

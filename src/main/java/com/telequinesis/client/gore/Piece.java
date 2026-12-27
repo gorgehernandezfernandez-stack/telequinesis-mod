@@ -311,7 +311,7 @@ final class Piece {
                     thud = true;
                     touch();
                     level.playLocalSound(pos.x, pos.y, pos.z, ModRegistry.S_SPLAT.get(), SoundSource.PLAYERS, 0.8f, 0.75f, false);
-                    Stains.pool(level, pivot.add(arm.y * tipDir.x, 0.0, arm.y * tipDir.z), 1.1f + half[0], 20, kind, ttl);
+                    Stains.pool(level, pivot.add(arm.y * tipDir.x, 0.0, arm.y * tipDir.z), (1.1f + half[0]) * (flow < 0.5f ? 0.55f : 1f), 20, kind, ttl);
                 }
                 place(end);
                 if (tipSpeed > 0) tipSpeed = 0;

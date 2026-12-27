@@ -46,7 +46,7 @@ public final class Magnets {
         int lanceAge = -1;
         V3 lanceAt = V3.ZERO, lanceOld = V3.ZERO;
         MetalFx.Meteor meteor;
-        double lift;
+        double lift, ahead;
         MetalFx.Rain rain;
     }
 
@@ -231,6 +231,7 @@ public final class Magnets {
             f.meteor = new MetalFx.Meteor(new V3(m.x(), m.y(), m.z()), ClientFx.INSTANCE);
             Entity o = level.getEntity(m.player());
             f.lift = o == null ? 14 : m.y() - o.getY();
+            f.ahead = o == null ? 0 : Math.hypot(m.x() - o.getX(), m.z() - o.getZ());
         } else if (a == Ability.BURY && level.getEntity(m.victim()) instanceof LivingEntity v) {
             MetalFx.Press p = new MetalFx.Press(new EntityBody(v), new V3(m.x(), m.y(), m.z()), ClientFx.INSTANCE);
             PRESSES.put(v.getId(), p);
@@ -300,7 +301,7 @@ public final class Magnets {
             if (f.meteor != null) {
                 Victims.Act a = Victims.of(p.getId());
                 float done = v.meteor() ? 1f : a != null && a.ability == Ability.METEOR ? a.progress(1f) : 1f;
-                f.meteor.tick(now.feet.add(0, f.lift, 0), now.feet, done);
+                f.meteor.tick(now.feet.add(-now.right.z * f.ahead, f.lift, now.right.x * f.ahead), now.feet, done);
                 if (done < 1f && clock % 5 == 0) CameraFx.shake(now.feet, 0.25f + 0.5f * done, 6, 20);
             }
         }

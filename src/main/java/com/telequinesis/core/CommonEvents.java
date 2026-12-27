@@ -17,6 +17,7 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -123,6 +124,16 @@ public final class CommonEvents {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
         PsiData data = PsiData.of(sp);
         if (data != null && data.server(sp).blocks(event.getSource(), event.getAmount())) event.setCanceled(true);
+    }
+
+    /** Las explosiones tampoco: se le saca de la lista antes de que lo empujen. */
+    @SubscribeEvent
+    public static void explosion(ExplosionEvent.Detonate event) {
+        event.getAffectedEntities().removeIf(e -> {
+            if (!(e instanceof ServerPlayer sp)) return false;
+            PsiData data = PsiData.of(sp);
+            return data != null && data.server(sp).stops(event.getExplosion().getPosition());
+        });
     }
 
     /** Con el poder encendido el cuerpo aguanta mucho más. */

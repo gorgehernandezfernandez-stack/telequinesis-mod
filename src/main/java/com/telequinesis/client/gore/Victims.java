@@ -346,9 +346,9 @@ public final class Victims {
                 yield out;
             }
             case HEAD -> Deform.swell(parts, p, t);
-            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L, Blood.of(e).fresh);
+            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L, Blood.of(e).fresh, 0.46f);
             case HEART -> Deform.chest(parts, toOwner(level, a.player, e, pt), p, t, row);
-            case BALL -> Deform.crumple(parts, p, t, e.getId() * 31L, 0xB4B0AA);
+            case BALL -> Deform.crumple(parts, p, t, e.getId() * 31L, 0xB4B0AA, 1.02f);
             case SPLINTER -> Deform.bristle(parts, p, t, e.getId() * 31L);
             case DISMANTLE -> Deform.apart(parts, p, t);
             default -> parts;

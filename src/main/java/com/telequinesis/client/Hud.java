@@ -5,6 +5,7 @@ import com.telequinesis.Telequinesis;
 import com.telequinesis.client.gore.ScreenBlood;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.Draw2D;
+import com.telequinesis.client.gui.PowerScreen;
 import com.telequinesis.client.mag.Uproot;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
@@ -69,7 +70,7 @@ public class Hud implements IGuiOverlay {
             float beat = (float) Math.pow(Math.max(0, Math.sin(v.time(pt) * 0.55)), 4);
             Draw2D.texture(g, VIGNETTE, 0, 0, width, height, 0, 0, 256, 256, 256, 256, Config.BLOOD.get() ? 0x5A0A0A : 0x101418, force * (0.55f + 0.35f * beat));
         }
-        if (show > 0.02f && Config.LIST.get()) list(g, mc.font, v, pt, show, width, height);
+        if (show > 0.02f && Config.LIST.get() && !(mc.screen instanceof PowerScreen)) list(g, mc.font, v, pt, show, width, height);
         if (off > 0.02f && show < 0.3f && Config.LIST.get()) hint(g, mc.font, off, width, height);
         if (show <= 0.02f) return;
         if (HOLD.get(pt) > 0.02f) target(g, mc, v, pt, HOLD.get(pt), width, height);
@@ -230,8 +231,8 @@ public class Hud implements IGuiOverlay {
         }
         if (extra != null) {
             int w = font.width(extra) + 12;
-            Draw2D.glass(g, cx - w / 2, y + 18, w, 14, show * 0.85f);
-            g.drawString(font, extra, cx - w / 2 + 6, y + 21, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
+            Draw2D.glass(g, cx - w / 2, cy - 36, w, 14, show * 0.85f);
+            g.drawString(font, extra, cx - w / 2 + 6, cy - 33, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
         }
     }
 

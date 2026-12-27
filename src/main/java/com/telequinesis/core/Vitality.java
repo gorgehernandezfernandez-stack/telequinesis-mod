@@ -20,6 +20,8 @@ final class Vitality {
     private float last;
     /** Ticks sin recibir daño. */
     private int calm;
+    /** Ticks para volver a mandarle su vida: si llega antes que el nuevo máximo, su juego la recorta a 20. */
+    private int resend;
 
     Vitality(ServerPlayer player, PsiData data) {
         this.player = player;
@@ -38,7 +40,9 @@ final class Vitality {
             if (extra > 0) a.addTransientModifier(new AttributeModifier(ID, "Vida del nucleo", extra, AttributeModifier.Operation.ADDITION));
             player.setHealth(Math.max(1f, Math.min(1f, full) * player.getMaxHealth()));
             last = player.getHealth();
+            resend = 3;
         }
+        if (resend > 0 && --resend == 0) player.resetSentInfo();
         fresh = false;
         float h = player.getHealth(), max = player.getMaxHealth();
         calm = h < last - 0.01f ? 0 : calm + 1;

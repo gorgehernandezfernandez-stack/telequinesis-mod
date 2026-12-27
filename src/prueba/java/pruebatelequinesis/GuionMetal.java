@@ -69,6 +69,14 @@ final class GuionMetal {
 
     /** Terreno parejo y vacío, con todo apagado menos el poder. */
     private void stage(float yaw, float pitch) {
+        // apagar y prender: así no queda nada flotando de la escena anterior
+        d.run("apaga", () -> d.press(GLFW.GLFW_KEY_V, true));
+        d.pause(2);
+        d.run("suelta V", () -> d.press(GLFW.GLFW_KEY_V, false));
+        d.until("apagado", 20, () -> !me().active());
+        d.pause(2);
+        d.tap(GLFW.GLFW_KEY_V);
+        d.until("prendido otra vez", 20, () -> me().active());
         d.command("kill @e[type=!player]", "fill -14 -64 -14 14 -61 14 dirt", "fill -14 -61 -14 14 -61 14 grass_block", "fill -14 -60 -14 14 -50 14 air",
                 "fill -14 -64 14 14 -61 34 dirt", "fill -14 -61 14 14 -61 34 grass_block", "fill -14 -60 14 14 -50 34 air", "tp @p 0.5 -60 0.5 " + yaw + " " + pitch);
         d.look(yaw, pitch);
@@ -216,9 +224,6 @@ final class GuionMetal {
         d.pause(20);
         d.button(0, false);
         d.check("m12: murieron", () -> g.alive() <= 0);
-        d.run("suelta las que sobran", () -> { });
-        d.tap(R);
-        d.pause(4);
         clear("m12");
     }
 
@@ -603,8 +608,14 @@ final class GuionMetal {
         d.pause(20);
         d.run("listo otra vez", () -> d.onServer(s -> PsiData.of(sp()).cooldown[com.telequinesis.core.Ability.BURY.ordinal()] = 0));
         d.pause(4);
+        d.note("  warden antes", () -> first() == null ? "nadie" : first().getHealth() + " en " + first().position() + ", " + me().held());
         d.tap(G);
-        d.pause(50);
+        d.pause(18);
+        d.note("  warden a la mitad", () -> first() == null ? "nadie" : first().getHealth() + " en " + first().position() + ", " + me().held());
+        d.shot("m31-warden");
+        d.shots();
+        d.pause(32);
+        d.note("  warden despues", () -> first() == null ? "nadie" : first().getHealth() + " en " + first().position() + ", " + me().held());
         d.check("un warden aguanta, pero herido", () -> first() != null && first().getHealth() < first().getMaxHealth());
         d.until("y las laminas se abren", 60, () -> Magnets.counts()[3] == 0);
     }

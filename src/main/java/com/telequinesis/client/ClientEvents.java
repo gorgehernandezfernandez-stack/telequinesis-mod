@@ -71,8 +71,13 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.END) {
+            // entre las láminas nada lo mueve de su lugar
+            PsiVisual v = Visuals.local();
+            if (mc.player != null && v != null && v.domed()) mc.player.setDeltaMovement(0, Math.min(0, mc.player.getDeltaMovement().y), 0);
+            return;
+        }
         checkLevel();
         if (mc.level == null || mc.player == null) return;
         keys(mc, mc.player);
