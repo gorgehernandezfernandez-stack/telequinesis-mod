@@ -32,9 +32,8 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void attach(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player) {
-            PsiData.Provider provider = new PsiData.Provider();
-            event.addCapability(Telequinesis.id("poder"), provider);
-            event.addListener(provider::invalidate);
+            // no se invalida al quitar a la entidad: al revivir hay que poder leer lo que traía la anterior
+            event.addCapability(Telequinesis.id("poder"), new PsiData.Provider());
         }
     }
 

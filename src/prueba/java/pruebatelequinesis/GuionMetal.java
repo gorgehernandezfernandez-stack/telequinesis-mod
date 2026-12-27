@@ -487,7 +487,7 @@ final class GuionMetal {
         d.burst("m25-armadura", 18, 3);
         d.until("se queda sin armadura", 90, () -> first() != null && first().getItemBySlot(EquipmentSlot.HEAD).isEmpty() && first().getItemBySlot(EquipmentSlot.CHEST).isEmpty() && first().getItemBySlot(EquipmentSlot.LEGS).isEmpty() && first().getItemBySlot(EquipmentSlot.FEET).isEmpty());
         d.shots();
-        d.check("las cuatro piezas caen al piso", () -> near(ItemEntity.class, 30).size() == 4);
+        d.check("las cuatro piezas caen al piso (o las recoge)", () -> near(ItemEntity.class, 30).size() + sp().getInventory().items.stream().filter(i -> !i.isEmpty()).count() == 4);
         d.check("sigue agarrado", () -> me().held() >= 0);
         d.pause(8);
         d.click(0);
@@ -604,7 +604,7 @@ final class GuionMetal {
         d.shots();
         clear("m30");
         d.eyes();
-        g.mob("warden", 0.5, 7.5, "");
+        d.command("summon warden 0.5 -60 7.5", "tag @e[type=warden] add prueba");
         d.pause(20);
         d.run("listo otra vez", () -> d.onServer(s -> PsiData.of(sp()).cooldown[com.telequinesis.core.Ability.BURY.ordinal()] = 0));
         d.pause(4);
@@ -708,9 +708,11 @@ final class GuionMetal {
         d.shots();
         d.check("sin poder encendido sigue teniendo 500", () -> d.mc.player.getMaxHealth() == 500f);
         d.command("kill @p");
+        d.run("energia para comparar", () -> d.onServer(s -> PsiData.of(sp()).energy = 100f));
         d.until("pantalla de muerte", 60, () -> d.mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
         d.run("revive", () -> d.mc.player.respawn());
         d.until("revive con la vida llena", 120, () -> d.mc.screen == null && d.mc.player != null && d.mc.player.isAlive() && d.mc.player.getMaxHealth() == 500f && d.mc.player.getHealth() == 500f);
+        d.check("y conserva el nucleo", () -> PsiData.of(sp()).hasPower() && PsiData.of(sp()).sect == Sect.MAG1);
         d.run("se quita el nucleo", () -> d.onServer(s -> PsiData.of(sp()).items.setStackInSlot(PsiData.SOCKET, ItemStack.EMPTY)));
         d.until("sin nucleo vuelve a tener 20", 40, () -> d.mc.player.getMaxHealth() == 20f && d.mc.player.getHealth() == 20f);
         d.shot("m51-normal");

@@ -118,9 +118,5 @@ public class PsiData {
         public void deserializeNBT(CompoundTag tag) {
             data.load(tag);
         }
-
-        public void invalidate() {
-            holder.invalidate();
-        }
     }
 }

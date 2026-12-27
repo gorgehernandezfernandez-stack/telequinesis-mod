@@ -278,7 +278,7 @@ public final class Magnets {
 
     /** Dónde flota el pico gigante: listo sobre el hombro. */
     private static V3 spear(Swarm.Frame f) {
-        if (f.first) return f.eye.mad(f.look, 2.0).mad(f.right, 1.02).mad(f.up, 0.62);
+        if (f.first) return f.eye.mad(f.look, 2.2).mad(f.right, 0.12).mad(f.up, 0.86);
         return f.feet.add(0, 2.5, 0).mad(f.look, 0.55).mad(f.right, 0.2);
     }
 
@@ -301,7 +301,7 @@ public final class Magnets {
             if (f.meteor != null) {
                 Victims.Act a = Victims.of(p.getId());
                 float done = v.meteor() ? 1f : a != null && a.ability == Ability.METEOR ? a.progress(1f) : 1f;
-                f.meteor.tick(now.feet.add(-now.right.z * f.ahead, f.lift, now.right.x * f.ahead), now.feet, done);
+                f.meteor.tick(now.feet.add(now.right.z * f.ahead, f.lift, -now.right.x * f.ahead), now.feet, done);
                 if (done < 1f && clock % 5 == 0) CameraFx.shake(now.feet, 0.25f + 0.5f * done, 6, 20);
             }
         }
