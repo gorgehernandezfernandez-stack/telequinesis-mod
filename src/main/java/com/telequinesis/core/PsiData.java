@@ -40,6 +40,10 @@ public class PsiData {
     public boolean active;
     public float energy = MAX_ENERGY;
     public final int[] cooldown = new int[Ability.ALL.length];
+    /** El apartado elegido con la tecla. */
+    public Sect sect = Sect.TELE;
+    /** Qué tan llena estaba la vida, de 0 a 1; negativo = no se sabe. */
+    public float life = -1f;
 
     @Nullable
     private ServerPsi server;
@@ -73,6 +77,8 @@ public class PsiData {
         tag.put("Items", items.serializeNBT());
         tag.putBoolean("Claimed", claimed);
         tag.putFloat("Energy", energy);
+        tag.putByte("Sect", (byte) sect.ordinal());
+        tag.putFloat("Life", life);
     }
 
     public void load(CompoundTag tag) {
@@ -80,6 +86,8 @@ public class PsiData {
         claimed = tag.getBoolean("Claimed");
         energy = Math.max(0f, Math.min(MAX_ENERGY, tag.getFloat("Energy")));
         active = false;
+        sect = Sect.byId(tag.getByte("Sect") % Sect.PICK);
+        life = tag.contains("Life") ? tag.getFloat("Life") : -1f;
     }
 
     /** Al morir o cambiar de dimensión el jugador es otra entidad: se copia todo. */

@@ -39,6 +39,8 @@ public final class Grip {
     boolean close;
     /** Ticks jalándolo hacia atrás antes de lanzarlo. */
     int windup;
+    /** Lo agarró para quitarle la armadura. */
+    boolean strip;
 
     private final ServerPlayer owner;
     private Vec3 vel;

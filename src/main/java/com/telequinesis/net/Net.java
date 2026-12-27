@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Comunicación cliente-servidor. */
 public final class Net {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Telequinesis.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -30,6 +30,7 @@ public final class Net {
         CHANNEL.registerMessage(id++, S2CFx.class, S2CFx::write, S2CFx::read, S2CFx::handle);
         CHANNEL.registerMessage(id++, S2CAct.class, S2CAct::write, S2CAct::read, S2CAct::handle);
         CHANNEL.registerMessage(id++, S2CGore.class, S2CGore::write, S2CGore::read, S2CGore::handle);
+        CHANNEL.registerMessage(id++, S2CMetal.class, S2CMetal::write, S2CMetal::read, S2CMetal::handle);
     }
 
     /** Del cliente al servidor. */
@@ -70,6 +71,11 @@ public final class Net {
 
     public static void fx(ServerPlayer p, FxType type, Vec3 at, Vec3 dir, float size) {
         fx(p.serverLevel(), type, p.getId(), at, dir, size);
+    }
+
+    /** Algo que pasa en un punto del mundo, para todos los que estén cerca. */
+    public static void metal(ServerLevel level, Vec3 at, S2CMetal m) {
+        CHANNEL.send(near(level, at), m);
     }
 
     /** Tiene que salir antes de que el servidor quite a la criatura: el cliente necesita verla para partirla. */

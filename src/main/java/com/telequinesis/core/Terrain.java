@@ -23,6 +23,11 @@ public final class Terrain {
         return !MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(p.level(), pos, p.level().getBlockState(pos), p));
     }
 
+    /** ¿Se puede poner algo ahí? (muros propios: no rompen nada, así que no dependen del ajuste) */
+    public static boolean free(ServerPlayer p, BlockPos pos) {
+        return p.mayBuild() && p.level().mayInteract(p, pos) && p.level().isInWorldBounds(pos);
+    }
+
     /** Solo cubos completos, sin inventario y que no sean irrompibles. */
     public static boolean rippable(ServerLevel level, BlockPos pos, BlockState s, float maxHardness) {
         if (s.isAir() || s.hasBlockEntity() || !s.getFluidState().isEmpty()) return false;

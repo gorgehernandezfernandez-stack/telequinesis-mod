@@ -7,7 +7,13 @@ public enum Action {
     CAST,
     /** Soltó la tecla de ese poder. */
     LIFT,
-    FLIGHT, TURBO, LANDED, SCROLL, PUNCH;
+    FLIGHT, TURBO, LANDED, SCROLL, PUNCH,
+    /** Pasa al siguiente apartado. */
+    SECT,
+    /** Clics con metal en las manos: 0 y 1, izquierdo abajo y arriba; 2, derecho. */
+    TRIGGER,
+    /** Arranca un pedazo de piso; el dato es el radio por diez. */
+    UPROOT;
 
     private static final Action[] VALUES = values();
 
