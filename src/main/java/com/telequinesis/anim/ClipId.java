@@ -11,7 +11,12 @@ public enum ClipId {
     GRAB(1.5f, 2), RELEASE(1.2f, 1), THROW_END(1.4f, 1),
     TEAR_END(1.1f, 0), HEAD_END(1.2f, 0), CRUSH_END(1.2f, 0), HEART(1f, 14),
     WAVE(1.15f, 7), RIP(1.25f, 8), SLASH_RIGHT(1.35f, 3), SLASH_LEFT(1.35f, 3), VORTEX(1.35f, 13),
-    SLAM_LAND(1f, 0), LAND(1f, 0), TAKEOFF(1.1f, 0), BOOST(1.3f, 4);
+    SLAM_LAND(1f, 0), LAND(1f, 0), TAKEOFF(1.1f, 0), BOOST(1.3f, 4),
+    // magnetismo
+    ATTRACT(1.1f, 8), FLICK_RIGHT(1.7f, 1), FLICK_LEFT(1.7f, 1), SPEAR(1.25f, 6),
+    SHIELD_ON(1.25f, 6), SHIELD_OFF(1.3f, 3), RAIN_UP(1f, 9), RAIN_DOWN(1.2f, 3),
+    CAGE(1.3f, 5), YANK(1.4f, 4), HEAVE(1.2f, 7), METEOR_THROW(1f, 10),
+    WALL(1.25f, 6), WALL_DOWN(1.3f, 3), BURY_END(1.1f, 0);
 
     private static final ClipId[] VALUES = values();
 

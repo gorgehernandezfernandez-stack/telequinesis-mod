@@ -22,9 +22,15 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -52,10 +58,13 @@ public final class ServerPsi {
     private Vec3 vortex;
     private int vortexTicks;
     private boolean slashLeft;
+    private final MagPsi mag;
+    private final Vitality vitality;
     private int combo, comboTimer, punchWait;
     private int idle = 100;
     private S2CState last;
     private int sinceSync;
+    private ServerLevel place;
 
     private record Task(int[] left, Runnable run) {}
 
@@ -68,6 +77,9 @@ public final class ServerPsi {
     ServerPsi(ServerPlayer player, PsiData data) {
         this.player = player;
         this.data = data;
+        this.place = player.serverLevel();
+        this.mag = new MagPsi(this);
+        this.vitality = new Vitality(player, data);
     }
 
     // ------------------------------------------------------------------ entrada
@@ -83,11 +95,16 @@ public final class ServerPsi {
             return;
         }
         if (!data.active) return;
+        arrive();
         switch (action) {
             case CAST -> cast(Ability.byId(arg % 100), arg >= 100);
             case LIFT -> {
                 if (Ability.byId(arg) == Ability.HEAD) headKey = false;
+                mag.lift(Ability.byId(arg));
             }
+            case SECT -> turn();
+            case TRIGGER -> mag.trigger(arg);
+            case UPROOT -> mag.uproot(arg);
             case FLIGHT -> toggleFlight(arg != 0);
             case TURBO -> setTurbo(arg != 0);
             case LANDED -> landed(arg);
@@ -104,12 +121,30 @@ public final class ServerPsi {
         NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inv, p) -> new PowerMenu(id, inv, data.items), Component.translatable("screen.telequinesis.title")));
     }
 
+    /** El apartado que se está viendo: con un gólem en la mano sale el suyo. */
+    private Sect sect() {
+        return grip != null && grip.target instanceof IronGolem ? Sect.GOLEM : data.sect;
+    }
+
+    /** Pasa al siguiente apartado. */
+    private void turn() {
+        if (grip != null && grip.target instanceof IronGolem) return;
+        data.sect = Sect.byId((data.sect.ordinal() + 1) % Sect.PICK);
+        sound(ModRegistry.S_TICK.get(), 0.6f, data.sect == Sect.TELE ? 0.9f : 1.2f);
+        if (data.sect == Sect.MAG1) {
+            anim(ClipId.ATTRACT);
+            sound(ModRegistry.S_RING.get(), 0.7f, 1f);
+        }
+    }
+
     private void cast(Ability a, boolean sneaking) {
         if (a == Ability.GRAB) {
-            grabKey(sneaking);
+            if (!mag.domed()) grabKey(sneaking);
             return;
         }
-        if (act != null) return;
+        // a la mitad de un esfuerzo no se puede empezar otro; el meteoro sí se puede cancelar y el escudo siempre se puede poner
+        if (act != null && a != Ability.SHIELD && !(a == Ability.METEOR && act.ability == Ability.METEOR) || mag.domed() && a != Ability.DOME) return;
+        if (mag.cast(a)) return;
         switch (a) {
             case HEAD -> {
                 headKey = true;
@@ -130,11 +165,39 @@ public final class ServerPsi {
 
     // ------------------------------------------------------------------ energía
 
+    boolean busy() {
+        return act != null;
+    }
+
+    boolean on() {
+        return data.active;
+    }
+
+    boolean doing(Ability a) {
+        return act != null && act.ability == a;
+    }
+
+    boolean spent() {
+        return exhausted;
+    }
+
+    @Nullable
+    Grip grip() {
+        return grip;
+    }
+
+    /** Espera corta sin gastar energía. @return false si todavía no toca. */
+    boolean cool(Ability a, int ticks) {
+        if (data.cooldown[a.ordinal()] > 0) return false;
+        data.cooldown[a.ordinal()] = ticks;
+        return true;
+    }
+
     private boolean creative() {
         return player.getAbilities().instabuild;
     }
 
-    private boolean spend(double amount) {
+    boolean spend(double amount) {
         idle = 0;
         double cost = creative() ? 0 : amount * Config.ENERGY_COST.get();
         if (cost <= 0) return true;
@@ -152,7 +215,7 @@ public final class ServerPsi {
         return true;
     }
 
-    private boolean ready(Ability a) {
+    boolean ready(Ability a) {
         if (exhausted || data.cooldown[a.ordinal()] > 0) return false;
         double cost = creative() ? 0 : a.cost * Config.ENERGY_COST.get();
         if (data.energy < cost) {
@@ -164,7 +227,7 @@ public final class ServerPsi {
         return !exhausted;
     }
 
-    private void say(String key) {
+    void say(String key) {
         player.displayClientMessage(Component.translatable("message.telequinesis." + key), true);
     }
 
@@ -203,10 +266,31 @@ public final class ServerPsi {
         cancelAct();
         letGo();
         headKey = false;
+        mag.stop();
         stuck.clear();
         if (vortex != null) Net.act(player, Ability.BLENDER, 0, -1, vortex);
         vortex = null;
         setFlying(false);
+    }
+
+    /** Si cruzó un portal, lo que estaba haciendo se quedó del otro lado. Solo sigue volando. */
+    private void arrive() {
+        if (player.serverLevel() == place) return;
+        tasks.clear();
+        cancelAct();
+        letGo();
+        headKey = false;
+        stuck.clear();
+        vortex = null;
+        mag.stop();
+        place = player.serverLevel();
+        mag.arrive(place);
+    }
+
+    /** Este cuerpo ya no se va a usar: lo que traía flotando hecho cuchilla pasa al nuevo. */
+    void leave(Player now) {
+        for (ItemStack s : mag.salvage()) now.getInventory().placeItemBackInInventory(s);
+        shutdown();
     }
 
     /** El jugador se fue o cambió de cuerpo. */
@@ -219,6 +303,7 @@ public final class ServerPsi {
     // ------------------------------------------------------------------ cada tick
 
     public void tick() {
+        arrive();
         for (int i = 0; i < data.cooldown.length; i++) if (data.cooldown[i] > 0) data.cooldown[i]--;
         if (punchWait > 0) punchWait--;
         if (comboTimer > 0 && --comboTimer == 0) combo = 0;
@@ -237,21 +322,23 @@ public final class ServerPsi {
             tickFlight();
             tickStuck();
             tickVortex();
+            mag.tick();
         }
         idle++;
         if (idle > 12) data.energy = Math.min(PsiData.MAX_ENERGY, data.energy + 1.1f);
         if (exhausted && data.energy >= 18f) exhausted = false;
+        vitality.tick();
         sync();
     }
 
-    private void later(int ticks, Runnable r) {
+    void later(int ticks, Runnable r) {
         if (ticks <= 0) r.run();
         else tasks.add(new Task(new int[]{ticks}, r));
     }
 
     // ------------------------------------------------------------------ esfuerzo
 
-    private void start(Ability a, int len, @Nullable LivingEntity v, Vec3 at, IntConsumer each, Runnable end) {
+    void start(Ability a, int len, @Nullable LivingEntity v, Vec3 at, IntConsumer each, Runnable end) {
         act = new Act(a, len, v, each, end, new int[1]);
         Net.act(player, a, len, v == null ? -1 : v.getId(), at);
     }
@@ -270,14 +357,14 @@ public final class ServerPsi {
         a.end.run();
     }
 
-    private void cancelAct() {
+    void cancelAct() {
         if (act == null) return;
         act = null;
         Net.act(player, null, 0, -1, Vec3.ZERO);
     }
 
     /** Al terminar algo: si murió no queda nada que sostener; si aguantó, se le suelta. */
-    private void over(boolean dead, ClipId clip) {
+    void over(boolean dead, ClipId clip) {
         if (clip != null) anim(clip);
         if (dead && grip != null) {
             grip.drop();
@@ -290,15 +377,16 @@ public final class ServerPsi {
     // ------------------------------------------------------------------ a quién
 
     @Nullable
-    private LivingEntity victim() {
+    LivingEntity victim() {
         if (grip != null && grip.target instanceof LivingEntity l) return l;
         return Aim.victim(player, GRAB_RANGE, 0.955);
     }
 
     /** Se asegura de tenerlo bien sujeto, quieto en un punto. */
-    private void take(LivingEntity v, double lift) {
+    void take(LivingEntity v, double lift) {
         if (grip == null || grip.target != v) {
             letGo();
+            mag.release(v);
             grip = new Grip(player, v, Mth.clamp(v.distanceTo(player), 3.0, 24.0));
         }
         grip.anchor = v.position().add(0, lift, 0);
@@ -313,6 +401,7 @@ public final class ServerPsi {
             return;
         }
         if (exhausted || act != null || data.cooldown[Ability.GRAB.ordinal()] > 0) return;
+        mag.lift(Ability.DOME);
         Entity e = block ? null : Aim.victim(player, GRAB_RANGE, 0.955);
         if (e == null && !block) e = Aim.entity(player, GRAB_RANGE);
         if (e != null && Grip.isHeld(e)) return;
@@ -324,9 +413,43 @@ public final class ServerPsi {
             return;
         }
         if (!ready(Ability.GRAB)) return;
+        seize(e);
+    }
+
+    private void seize(Entity e) {
+        mag.release(e);
         grip = new Grip(player, e, Mth.clamp(e.distanceTo(player), 4.0, 12.0));
         fx(FxType.GRAB, Aim.center(e), Vec3.ZERO, (float) Math.max(e.getBbWidth(), e.getBbHeight() * 0.6));
         soundAt(e.position(), ModRegistry.S_GRAB.get(), 1f, 1.05f - grip.strain * 0.4f);
+    }
+
+    /** Lo agarra con el imán. */
+    boolean hold(Entity e) {
+        if (grip != null || Grip.isHeld(e)) return false;
+        anim(ClipId.GRAB);
+        if (!ready(Ability.GRAB)) return false;
+        seize(e);
+        return true;
+    }
+
+    /** Ya lo trae en la mano, sin animación ni espera. */
+    void carry(Entity e, double dist) {
+        if (grip != null) letGo();
+        grip = new Grip(player, e, dist);
+    }
+
+    /** Suelta lo que tenga en la mano. */
+    void release() {
+        cancelAct();
+        letGo();
+    }
+
+    /** Lo suelta quieto, sin aventarlo ni mover la mano. */
+    void free() {
+        if (grip == null) return;
+        cancelAct();
+        grip.drop();
+        grip = null;
     }
 
     @Nullable
@@ -356,7 +479,7 @@ public final class ServerPsi {
         spend(0.02 + g.strain * g.strain * 0.16);
     }
 
-    private void letGo() {
+    void letGo() {
         if (grip == null) return;
         Grip g = grip;
         grip = null;
@@ -368,6 +491,14 @@ public final class ServerPsi {
 
     private void tear() {
         if (grip == null) return;
+        if (grip.target instanceof DebrisEntity d && d.isBall()) {
+            hurl();
+            return;
+        }
+        if (grip.strip && grip.target instanceof LivingEntity l && Alloy.armored(l) > 0) {
+            mag.peel(l);
+            return;
+        }
         if (grip.target instanceof DebrisEntity d) {
             // a un bloque lo hace polvo
             anim(ClipId.CRUSH_END);
@@ -399,7 +530,7 @@ public final class ServerPsi {
     }
 
     /** Un daño mínimo, solo para que se queje. */
-    private void scream(LivingEntity v) {
+    void scream(LivingEntity v) {
         if (v.getHealth() > 2f) {
             v.invulnerableTime = 0;
             v.hurt(ModRegistry.damage(v.level(), null, player), 1f);
@@ -563,7 +694,7 @@ public final class ServerPsi {
                 double d = Aim.center(e).distanceTo(c), k = 1 - d / (WAVE_RADIUS + 2);
                 Vec3 out = Aim.center(e).subtract(c).add(0, 0.35, 0).normalize();
                 if (e instanceof LivingEntity l && Carnage.hit(player, l, d < 5.5 ? Gore.MIST : Gore.BURST, 6 + 52 * k * k, out, (float) (0.9 + k))) continue;
-                if (e instanceof Projectile p) p.setOwner(player);
+                if (e instanceof Projectile p) claim(p);
                 shove(e, out.scale(3.0 * k + 0.5).scale(1.2 - Mass.strain(Mass.of(e)) * 0.8), true);
             }
             Terrain.shatter(player, c, 6.0, 0.35f, 110);
@@ -847,6 +978,21 @@ public final class ServerPsi {
         return data.active && Config.TOUGH.get() ? amount * 0.35f : amount;
     }
 
+    /** El escudo o las láminas pararon el golpe. */
+    public boolean blocks(DamageSource source, float amount) {
+        return data.active && mag.blocks(source, amount);
+    }
+
+    /** Lo mismo con una explosión, que además lo empujaría. */
+    public boolean stops(Vec3 blast) {
+        return data.active && mag.stops(blast);
+    }
+
+    /** Quien empieza a verlo se entera del metal que trae. */
+    public void tell(ServerPlayer viewer) {
+        mag.tell(viewer);
+    }
+
     /** @return true si la flecha (o lo que sea) rebotó en el aire antes de tocarlo. */
     public boolean deflect(Projectile p) {
         if (!data.active || exhausted || !Config.TOUGH.get() || p.getOwner() == player) return false;
@@ -854,16 +1000,21 @@ public final class ServerPsi {
         Vec3 n = p.position().subtract(chest()).normalize();
         fx(FxType.RIPPLE, chest().add(n.scale(0.9)), n, 1f);
         sound(ModRegistry.S_SHIELD_HIT.get(), 0.8f, 0.9f + player.getRandom().nextFloat() * 0.3f);
-        p.setOwner(player);
+        claim(p);
         p.setDeltaMovement(n.scale(v.length() * 0.45).add(0, 0.15, 0));
         p.hurtMarked = true;
         spend(1.5);
         return true;
     }
 
+    /** Lo que rebota ya es suyo. Las perlas y los anzuelos no: jalarían al que se cubrió. */
+    void claim(Projectile p) {
+        if (!(p instanceof ThrownEnderpearl) && !(p instanceof FishingHook)) p.setOwner(player);
+    }
+
     // ------------------------------------------------------------------ ayudas
 
-    private Vec3 chest() {
+    Vec3 chest() {
         return player.position().add(0, player.getBbHeight() * 0.62, 0);
     }
 
@@ -884,7 +1035,7 @@ public final class ServerPsi {
     }
 
     /** Empujón. {@code clean}: vuela en parábola, para los golpes fuertes. */
-    private void shove(Entity e, Vec3 v, boolean clean) {
+    void shove(Entity e, Vec3 v, boolean clean) {
         if (e.isRemoved()) return;
         if (e instanceof DebrisEntity d) {
             d.release(player, v, true);
@@ -902,19 +1053,19 @@ public final class ServerPsi {
         player.hurtMarked = true;
     }
 
-    private void anim(ClipId id) {
+    void anim(ClipId id) {
         Net.anim(player, id);
     }
 
-    private void fx(FxType t, Vec3 at, Vec3 dir, float size) {
+    void fx(FxType t, Vec3 at, Vec3 dir, float size) {
         Net.fx(player, t, at, dir, size);
     }
 
-    private void sound(SoundEvent s, float vol, float pitch) {
+    void sound(SoundEvent s, float vol, float pitch) {
         soundAt(player.position(), s, vol, pitch);
     }
 
-    private void soundAt(Vec3 p, SoundEvent s, float vol, float pitch) {
+    void soundAt(Vec3 p, SoundEvent s, float vol, float pitch) {
         player.level().playSound(null, p.x, p.y, p.z, s, SoundSource.PLAYERS, vol, Mth.clamp(pitch, 0.5f, 2f));
     }
 
@@ -927,13 +1078,15 @@ public final class ServerPsi {
         if (flying) f |= S2CState.FLYING;
         if (turbo) f |= S2CState.TURBO;
         if (exhausted) f |= S2CState.EXHAUSTED;
-        return new S2CState(player.getId(), f, data.energy, grip == null ? -1 : grip.target.getId(), grip == null ? 0f : (float) grip.mass, data.cooldown.clone());
+        if (data.sect.metal()) f |= S2CState.MAGNET;
+        f |= mag.flags(grip);
+        return new S2CState(player.getId(), f, data.energy, grip == null ? -1 : grip.target.getId(), grip == null ? 0f : (float) grip.mass, data.cooldown.clone(), sect().ordinal(), mag.ammo());
     }
 
     private void sync() {
         S2CState now = snapshot();
         sinceSync++;
-        boolean changed = last == null || now.flags() != last.flags() || now.held() != last.held() || now.entity() != last.entity();
+        boolean changed = last == null || now.flags() != last.flags() || now.held() != last.held() || now.entity() != last.entity() || now.sect() != last.sect() || now.ammo() != last.ammo();
         if (changed) {
             Net.toTracking(player, now);
         } else if (sinceSync >= 3 && (Math.abs(now.energy() - last.energy()) > 0.01f || sinceSync >= 40 || busyCooldown())) {

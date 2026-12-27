@@ -80,7 +80,7 @@ public final class Mass {
     }
 
     public static double of(Entity e) {
-        if (e instanceof DebrisEntity d) return of(d.getState());
+        if (e instanceof DebrisEntity d) return d.isBall() ? 2700 : of(d.getState());
         if (e instanceof ItemEntity) return 1.0;
         Double known = KNOWN.get(e.getType());
         double m = known != null ? known : Mth.clamp(e.getBbWidth() * e.getBbWidth() * e.getBbHeight() * 240.0, 0.2, 30000.0);

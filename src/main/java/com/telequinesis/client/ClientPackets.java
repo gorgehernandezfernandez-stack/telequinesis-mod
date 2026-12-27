@@ -3,13 +3,16 @@ package com.telequinesis.client;
 import com.telequinesis.anim.ClipId;
 import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.client.gore.Victims;
+import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.core.Blood;
+import com.telequinesis.fx.MetalFx;
 import com.telequinesis.fx.Scenes;
 import com.telequinesis.fx.V3;
 import com.telequinesis.net.S2CAct;
 import com.telequinesis.net.S2CAnim;
 import com.telequinesis.net.S2CFx;
 import com.telequinesis.net.S2CGore;
+import com.telequinesis.net.S2CMetal;
 import com.telequinesis.net.S2CState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -30,12 +33,18 @@ public final class ClientPackets {
 
     public static void act(S2CAct a) {
         ClientEvents.checkLevel();
+        Magnets.act(a);
         Victims.accept(a);
     }
 
     public static void gore(S2CGore m) {
         ClientEvents.checkLevel();
         GoreEngine.accept(m);
+    }
+
+    public static void metal(S2CMetal m) {
+        ClientEvents.checkLevel();
+        Magnets.accept(m);
     }
 
     public static void fx(S2CFx m) {
@@ -124,6 +133,14 @@ public final class ClientPackets {
                 if (mc.level != null && mc.level.getEntity(m.entity()) != null) Victims.launch(mc.level.getEntity(m.entity()), new Vec3(m.dx(), m.dy(), m.dz()));
             }
             case RIPPLE -> Scenes.bounce(w, p, d);
+            case CLANG -> {
+                MetalFx.sparks(w, p, d.len() < 0.1 ? V3.UP : d.norm(), (int) (7 * m.size()), 0.26);
+                CameraFx.shake(p, 0.3f * m.size(), 5, 12);
+            }
+            case BREACH -> {
+                Scenes.breach(w, p, m.size());
+                CameraFx.shake(p, 0.6f * m.size(), 14, 20);
+            }
             case HEART_SQUEEZE -> {
                 Minecraft mc = Minecraft.getInstance();
                 Vec3 at = mc.level != null && mc.level.getEntity(m.entity()) instanceof AbstractClientPlayer o ? LevelFx.hand(o, 1f) : new Vec3(m.x(), m.y(), m.z());

@@ -4,6 +4,7 @@ import com.telequinesis.ModRegistry;
 import com.telequinesis.Telequinesis;
 import com.telequinesis.client.gui.PowerScreen;
 import com.telequinesis.client.model.ModelSwap;
+import com.telequinesis.client.render.ClodRenderer;
 import com.telequinesis.client.render.DebrisRenderer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -29,7 +30,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(Keys.POWER);
-        for (KeyMapping k : Keys.cast().values()) event.register(k);
+        event.register(Keys.NEXT);
+        for (KeyMapping k : Keys.slots()) event.register(k);
         event.register(Keys.MENU);
     }
 
@@ -41,6 +43,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistry.DEBRIS.get(), DebrisRenderer::new);
+        event.registerEntityRenderer(ModRegistry.CLOD.get(), ClodRenderer::new);
     }
 
     @SubscribeEvent

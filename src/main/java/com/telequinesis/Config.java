@@ -13,6 +13,7 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue ENERGY_COST;
     public static final ForgeConfigSpec.DoubleValue FLY_SPEED;
     public static final ForgeConfigSpec.BooleanValue TOUGH;
+    public static final ForgeConfigSpec.DoubleValue HEALTH;
     public static final ForgeConfigSpec.BooleanValue CAMERA_SHAKE;
     public static final ForgeConfigSpec.BooleanValue FIRST_PERSON_ARMS;
     public static final ForgeConfigSpec.BooleanValue AIR_WARP;
@@ -41,6 +42,7 @@ public final class Config {
         ENERGY_COST = b.comment("Multiplicador del gasto de energia psiquica (0 = infinita)").defineInRange("gastoDeEnergia", 1.0, 0.0, 10.0);
         FLY_SPEED = b.comment("Multiplicador de velocidad de vuelo").defineInRange("velocidadDeVuelo", 1.0, 0.2, 4.0);
         TOUGH = b.comment("Con el poder encendido recibes menos dano y las flechas rebotan").define("cuerpoResistente", true);
+        HEALTH = b.comment("Vida que tienes con el nucleo equipado (500 = la de un warden, 20 = la normal)").defineInRange("vida", 500.0, 20.0, 1024.0);
         b.pop();
         b.push("sangre");
         BLOOD = b.comment("Sangre y pedazos. En false los mobs mueren sin nada de eso").define("mostrarSangre", true);

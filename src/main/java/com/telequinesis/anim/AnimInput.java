@@ -25,6 +25,12 @@ public final class AnimInput {
     public float effortAmount;   // 0..1 qué tanto entró en esa postura
     public float effortT;        // 0..1 avance
     public float effortTicks;    // ticks desde que empezó
+    public float magnet;         // 0..1 en un apartado del magnetismo
+    public float juggle;         // 0..1 con metal flotando entre las manos
+    public float carry;          // 0..1 con algo grande listo para aventarse, en una mano
+    public float carryBoth;      // 0..1 lo mismo, pero hacen falta las dos
+    public float guard;          // 0..1 escudo puesto
+    public float dome;           // 0..1 encerrado entre las láminas
     public float swing;          // 0..1 avance del brazo al picar, colocar o usar
     public ClipId clip;          // golpe, lanzamiento, etc.
     public float clipTime;

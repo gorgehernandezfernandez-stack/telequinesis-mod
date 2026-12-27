@@ -40,8 +40,9 @@ public final class ScreenBlood {
             b.y = 0.5f + (float) (Math.sin(a) * r * 0.55);
             // muchas chicas y alguna grande
             b.size = (0.05f + 0.27f * (float) Math.pow(RND.nextFloat(), 1.8)) * (0.65f + 0.55f * force);
-            b.slide = 0.0002f + RND.nextFloat() * 0.0009f;
-            b.life = 90 + RND.nextInt(90);
+            b.slide = 0.0005f + RND.nextFloat() * 0.0024f;
+            // igual que lo del piso: a los dos segundos ya no queda nada
+            b.life = 26 + RND.nextInt(14);
             b.cell = RND.nextInt(8);
             b.turn = (RND.nextFloat() - 0.5f) * 0.7f;
             b.rgb = kind.fresh;
@@ -56,7 +57,7 @@ public final class ScreenBlood {
 
     public static void render(GuiGraphics g, float pt, int width, int height) {
         for (Blot b : BLOTS) {
-            float t = b.age + pt, in = Mth.clamp(t / 1.5f, 0f, 1f), out = Mth.clamp((b.life - t) / 55f, 0f, 1f);
+            float t = b.age + pt, in = Mth.clamp(t / 1.5f, 0f, 1f), out = Mth.clamp((b.life - t) / 14f, 0f, 1f);
             int s = Math.round(b.size * height * 2f * (0.7f + 0.3f * in));
             g.pose().pushPose();
             g.pose().translate(b.x * width, (b.y + b.slide * pt) * height, 0);

@@ -4,13 +4,13 @@ license="MIT"
 
 [[mods]]
 modId="telequinesis"
-version="2.1.0"
+version="3.0.0"
 displayName="Telequinesis"
 authors="Hecho con Claude"
 logoFile="logo.png"
 description='''
-Telequinesis brutal: agarra a un mob con R, abrelo a la mitad con clic izquierdo o estrellalo con clic derecho.
-Cada poder tiene su letra en un cuadro transparente, y con doble salto vuelas.
+Telequinesis y magnetismo brutales: agarra a un mob con R y abrelo a la mitad, o saca 30 cuchillas del piso, junta un meteoro de hierro y deja caer una lluvia de metal.
+Cada poder tiene su letra en un cuadro transparente, con M cambias de apartado y con doble salto vuelas.
 Abre tu inventario y toca la pestana de Poderes para empezar. Tiene sangre: se puede apagar en config/telequinesis-common.toml
 '''
 

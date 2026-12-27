@@ -42,12 +42,16 @@ public final class MinecraftCanvas extends FxCanvas {
     private static final ResourceLocation ATLAS = Telequinesis.id("textures/fx/atlas.png");
 
     private final BufferBuilder core = new BufferBuilder(1 << 13);
-    private final BufferBuilder pebbles = new BufferBuilder(1 << 14);
+    private final BufferBuilder pebbles = new BufferBuilder(1 << 17);
     private final BufferBuilder smoke = new BufferBuilder(1 << 13);
     private final BufferBuilder solid = new BufferBuilder(1 << 12);
     private final BufferBuilder glow = new BufferBuilder(1 << 17);
     private final BufferBuilder sprite = new BufferBuilder(1 << 15);
     private final Lens lens = new Lens();
+
+    /** Dónde quedó cada textura de metal dentro de la hoja grande de bloques: esquina y tamaño. */
+    private static final ResourceLocation[] SHEET = {Telequinesis.id("block/acero"), Telequinesis.id("block/filo"), Telequinesis.id("block/placa"), Telequinesis.id("block/escoria")};
+    private final float[] u0 = new float[4], du = new float[4], v0 = new float[4], dv = new float[4];
 
     private PoseStack stack;
     private Matrix4f pose;
@@ -65,6 +69,13 @@ public final class MinecraftCanvas extends FxCanvas {
         right = v(camera.getLeftVector()).mul(-1);
         blocks = Minecraft.getInstance().renderBuffers().bufferSource();
         anyBlock = false;
+        for (int i = 0; i < SHEET.length; i++) {
+            TextureAtlasSprite s = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(SHEET[i]);
+            u0[i] = s.getU0();
+            v0[i] = s.getV0();
+            du[i] = s.getU1() - s.getU0();
+            dv[i] = s.getV1() - s.getV0();
+        }
         lens.begin();
         core.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         pebbles.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -146,6 +157,11 @@ public final class MinecraftCanvas extends FxCanvas {
 
     @Override
     public void sprite(double x, double y, double z, float u, float v, int rgb, float a) { tex(sprite, x, y, z, u, v, rgb, a); }
+
+    @Override
+    public void metal(double x, double y, double z, float u, float v, int sheet, int rgb, float a) {
+        tex(pebbles, x, y, z, u0[sheet] + du[sheet] * u, v0[sheet] + dv[sheet] * v, rgb, a);
+    }
 
     @Override
     public void lens(V3 p, V3 q, float a) {

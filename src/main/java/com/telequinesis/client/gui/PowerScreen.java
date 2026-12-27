@@ -1,38 +1,88 @@
 package com.telequinesis.client.gui;
 
+import com.telequinesis.ModRegistry;
 import com.telequinesis.client.Keys;
+import com.telequinesis.client.PsiVisual;
+import com.telequinesis.client.Visuals;
 import com.telequinesis.core.Ability;
+import com.telequinesis.core.Sect;
 import com.telequinesis.menu.PowerMenu;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Apartado de poderes, todo de vidrio: aquí se agarra el núcleo, se equipa y se ve la lista completa con sus letras. */
 public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
-    /** Orden de la lista: agarrar y lo que se hace con quien está agarrado van juntos. */
-    private static final Ability[] ORDER = {
-            Ability.GRAB, Ability.TEAR, Ability.HURL, Ability.HEAD, Ability.CRUSH, Ability.SLAM,
-            Ability.HEART, Ability.WAVE, Ability.SPIKES, Ability.SLICE, Ability.BLENDER, Ability.FLIGHT};
+    /** Un renglón: el nombre de lo que hace, y la letra o el botón del ratón (1 izquierdo, 2 derecho) con que se usa. */
+    private record Cell(String id, Ability key, int mouse) {
+        Cell(Ability a) {
+            this(a.id, a, 0);
+        }
+
+        String name() {
+            return "ability.telequinesis." + id;
+        }
+    }
+
+    private static Cell click(Ability a, int mouse) {
+        return new Cell(a.id, a, mouse);
+    }
+
+    /** Una hoja por apartado; lo que se hace con clics va junto a lo que lo prepara. */
+    private static final Cell[][] PAGES = {
+            {new Cell(Ability.GRAB), click(Ability.TEAR, 1), click(Ability.HURL, 2), new Cell(Ability.HEAD), new Cell(Ability.CRUSH), new Cell(Ability.SLAM),
+                    new Cell(Ability.HEART), new Cell(Ability.WAVE), new Cell(Ability.SPIKES), new Cell(Ability.SLICE), new Cell(Ability.BLENDER), new Cell(Ability.FLIGHT)},
+            {new Cell(Ability.BLADES), new Cell("tirar", Ability.BLADES, 1), click(Ability.GATHER, 2), new Cell(Ability.SHIELD), new Cell(Ability.RAIN), new Cell(Ability.CAGE),
+                    new Cell(Ability.FORGE), new Cell(Ability.UPROOT), new Cell(Ability.FLIGHT)},
+            {new Cell(Ability.STRIP), new Cell("quitar", Ability.STRIP, 1), new Cell(Ability.METEOR), new Cell("caer", Ability.METEOR, 1), new Cell(Ability.WALL), new Cell(Ability.DOME),
+                    new Cell(Ability.BURY), new Cell(Ability.FLIGHT)},
+            {new Cell("soltar", Ability.GRAB, 0), new Cell("lata", Ability.CRUSH, 0), new Cell(Ability.SPLINTER), new Cell(Ability.BALL), new Cell(Ability.DISMANTLE)}};
+    private static final int TAB_W = 38, TAB_H = 12, TAB_Y = 5;
     private static final int LIST_X = 97, LIST_Y = 19, CELL_W = 76, CELL_H = 14, ROWS = 6;
 
-    private int hover = -1;
+    private int hover = -1, page;
+
+    private Cell[] cells() {
+        return PAGES[page];
+    }
+
+    private Sect sect() {
+        return Sect.byId(page);
+    }
 
     public PowerScreen(PowerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = PowerMenu.WIDTH;
         imageHeight = PowerMenu.HEIGHT;
+        PsiVisual v = Visuals.local();
+        if (v != null) page = v.sect().ordinal();
+    }
+
+    private int tabAt(double mx, double my) {
+        double x = mx - leftPos - LIST_X, y = my - topPos - TAB_Y;
+        return x < 0 || y < 0 || x >= TAB_W * PAGES.length || y >= TAB_H ? -1 : (int) (x / TAB_W);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        int t = tabAt(mx, my);
+        if (t < 0) return super.mouseClicked(mx, my, button);
+        if (t != page && minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModRegistry.S_TICK.get(), 1.1f));
+        page = t;
+        return true;
     }
 
     private int cellAt(double mx, double my) {
         double x = mx - leftPos - LIST_X, y = my - topPos - LIST_Y;
         if (x < 0 || y < 0 || x >= CELL_W * 2 || y >= CELL_H * ROWS) return -1;
         int i = (int) (x / CELL_W) * ROWS + (int) (y / CELL_H);
-        return i < ORDER.length ? i : -1;
+        return i < cells().length ? i : -1;
     }
 
     @Override
@@ -70,19 +120,32 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
 
         // lista de poderes
         Draw2D.glass(g, x + LIST_X - 2, y + LIST_Y - 1, CELL_W * 2 + 4, CELL_H * ROWS + 3, 0.8f);
-        for (int i = 0; i < ORDER.length; i++) {
-            Ability a = ORDER[i];
+        for (int i = 0; i < PAGES.length; i++) {
+            int tx = x + LIST_X - 1 + i * TAB_W, ty = y + TAB_Y;
+            boolean here = i == page, hot = tabAt(mx, my) == i;
+            Draw2D.glass(g, tx, ty, TAB_W - 1, TAB_H, here ? 1f : 0.5f);
+            if (here || hot) g.fill(tx + 1, ty + 1, tx + TAB_W - 2, ty + TAB_H - 1, Draw2D.argb(here ? 0.22f : 0.12f, 0xFFFFFF));
+            String s = Component.translatable("screen.telequinesis.page" + i).getString();
+            float k = Math.min(0.75f, (TAB_W - 5) / (float) Math.max(1, font.width(s)));
+            g.pose().pushPose();
+            g.pose().translate(tx + (TAB_W - 1) / 2f, ty + TAB_H / 2f - 4 * k + 0.5f, 0);
+            g.pose().scale(k, k, 1f);
+            g.drawString(font, s, -font.width(s) / 2, 0, Draw2D.argb(here ? 1f : 0.7f, 0xFFFFFF), false);
+            g.pose().popPose();
+        }
+        for (int i = 0; i < cells().length; i++) {
+            Cell a = cells()[i];
             int cx = x + LIST_X + i / ROWS * CELL_W, cy = y + LIST_Y + i % ROWS * CELL_H;
             float dim = on ? 1f : 0.55f;
             if (i == hover) g.fill(cx, cy + 1, cx + CELL_W, cy + CELL_H, 0x2EFFFFFF);
             int kw;
-            if (a == Ability.TEAR || a == Ability.HURL) {
-                Draw2D.mouse(g, cx + 4, cy + 2, a == Ability.HURL, i == hover ? 1f : 0.4f, dim);
+            if (a.mouse() > 0) {
+                Draw2D.mouse(g, cx + 4, cy + 2, a.mouse() == 2, i == hover ? 1f : 0.4f, dim);
                 kw = 13;
             } else {
-                kw = Draw2D.keycap(g, font, Keys.label(a), cx + 2, cy + 2, i == hover ? 1f : 0.15f, dim);
+                kw = Draw2D.keycap(g, font, Keys.label(sect(), a.key()), cx + 2, cy + 2, i == hover ? 1f : 0.15f, dim);
             }
-            fit(g, Component.translatable(a.nameKey()).getString(), cx + kw + 5, cy + 4, CELL_W - kw - 7, Draw2D.argb((i == hover ? 1f : 0.88f) * dim, 0xFFFFFF));
+            fit(g, Component.translatable(a.name()).getString(), cx + kw + 5, cy + 4, CELL_W - kw - 7, Draw2D.argb((i == hover ? 1f : 0.88f) * dim, 0xFFFFFF));
         }
         // explicación
         Draw2D.glass(g, x + LIST_X - 2, y + 107, CELL_W * 2 + 4, 36, 0.8f);
@@ -105,8 +168,9 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         small(g, Component.translatable("screen.telequinesis.altar"), PowerMenu.ALTAR_X + 8, 133, 0xB0FFFFFF, true);
         small(g, Component.translatable("screen.telequinesis.socket"), PowerMenu.SOCKET_X + 8, 133, on ? 0xFFFFFFFF : 0xB0FFFFFF, true);
         Component text;
-        if (hover >= 0) text = Component.translatable(ORDER[hover].descKey());
-        else if (on) text = Component.translatable("screen.telequinesis.hint_on", Keys.text(Keys.POWER));
+        if (hover >= 0) text = Component.translatable(cells()[hover].name() + ".desc");
+        else if (on && sect() == Sect.GOLEM) text = Component.translatable("screen.telequinesis.hint_golem");
+        else if (on) text = Component.translatable(page == 0 ? "screen.telequinesis.hint_on" : "screen.telequinesis.hint_metal", Keys.text(page == 0 ? Keys.POWER : Keys.NEXT));
         else text = Component.translatable(menu.altarFull() ? "screen.telequinesis.hint_take" : "screen.telequinesis.hint_empty");
         lines(g, text, LIST_X + 3, 111, CELL_W * 2 - 6, 0xE6FFFFFF, 4);
     }

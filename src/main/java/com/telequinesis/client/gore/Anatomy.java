@@ -13,7 +13,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 /** Pasa a la criatura, tal como se ve en este instante, a cajas que se pueden cortar. */
@@ -51,6 +53,26 @@ final class Anatomy {
         List<Part> parts = boxes(all, head);
         classify(parts, Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot));
         return parts;
+    }
+
+    /** Las cajas de una pieza de armadura: lo que deja de dibujarse al quitársela. Se la quita también a la copia de este cliente. */
+    static List<Part> armor(LivingEntity e, EquipmentSlot slot, float pt, PoseStack base) {
+        if (e.getItemBySlot(slot).isEmpty()) return new ArrayList<>();
+        EntityRenderer<? super LivingEntity> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e);
+        boolean before = copying;
+        copying = true;
+        try {
+            List<Poly> all = copy(r, e, pt, base), mine = new ArrayList<>();
+            e.setItemSlot(slot, ItemStack.EMPTY);
+            boolean[] gone = missing(all, copy(r, e, pt, base));
+            if (gone == null) return new ArrayList<>();
+            for (int i = 0; i < gone.length; i++) if (gone[i]) mine.add(all.get(i));
+            return boxes(mine, null);
+        } catch (RuntimeException ex) {
+            return new ArrayList<>();
+        } finally {
+            copying = before;
+        }
     }
 
     private static List<Poly> copy(EntityRenderer<? super LivingEntity> r, LivingEntity e, float pt, PoseStack base) {

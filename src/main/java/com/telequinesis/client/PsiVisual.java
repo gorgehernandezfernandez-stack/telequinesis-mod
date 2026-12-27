@@ -9,6 +9,7 @@ import com.telequinesis.anim.Effort;
 import com.telequinesis.anim.Rig;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.core.Mass;
+import com.telequinesis.core.Sect;
 import com.telequinesis.fx.Scenes;
 import com.telequinesis.fx.V3;
 import com.telequinesis.net.S2CState;
@@ -29,6 +30,7 @@ public final class PsiVisual {
     private final Smooth power = new Smooth(), vanilla = new Smooth(), using = new Smooth();
     private final Smooth walk = new Smooth(), run = new Smooth(), idle = new Smooth(), air = new Smooth(), crouch = new Smooth();
     private final Smooth fly = new Smooth(), fwd = new Smooth(), side = new Smooth(), up = new Smooth(), turbo = new Smooth(), bank = new Smooth();
+    private final Smooth magnet = new Smooth(), juggle = new Smooth(), carry = new Smooth(), both = new Smooth(), guard = new Smooth(), dome = new Smooth(), board = new Smooth();
     private final Smooth hold = new Smooth(), strain = new Smooth(), force = new Smooth(), vertical = new Smooth();
     /** Lo que está haciendo a la fuerza; se conserva un momento mientras la postura se deshace. */
     private Effort effort;
@@ -72,6 +74,26 @@ public final class PsiVisual {
     public boolean turboOn() { return flying() && flag(S2CState.TURBO); }
     public boolean exhausted() { return flag(S2CState.EXHAUSTED); }
     public int held() { return active() ? state.held() : -1; }
+    /** El apartado que le toca ver ahora. */
+    public Sect sect() { return state == null ? Sect.TELE : Sect.byId(state.sect()); }
+    /** Cuántas piezas trae flotando. */
+    public int ammo() { return active() ? state.ammo() : 0; }
+    public boolean magnetic() { return active() && flag(S2CState.MAGNET); }
+    public boolean shielded() { return active() && flag(S2CState.SHIELD); }
+    public boolean domed() { return active() && flag(S2CState.DOME); }
+    public boolean lance() { return active() && flag(S2CState.LANCE); }
+    public boolean meteor() { return active() && flag(S2CState.METEOR); }
+    public boolean clod() { return active() && flag(S2CState.CLOD); }
+    public boolean strips() { return active() && flag(S2CState.STRIP); }
+    /** Tiene algo listo para aventar con un clic. */
+    public boolean armed() { return ammo() > 0 || lance() || meteor() || clod(); }
+
+    public float shieldAmount(float pt) { return guard.get(pt); }
+    public float domeAmount(float pt) { return dome.get(pt); }
+    public float boardAmount(float pt) { return board.get(pt); }
+    public float juggleAmount(float pt) { return juggle.get(pt); }
+    /** Cuánto metal está moviendo, para el zumbido. */
+    public float hum() { return Math.min(1f, 0.35f * juggle.now() + 0.5f * carry.now() + 0.8f * both.now() + 0.4f * guard.now() + 0.5f * board.now()); }
 
     /** Segundos de espera ya descontados localmente, en ticks. */
     public int cooldown(int ability) {
@@ -91,7 +113,7 @@ public final class PsiVisual {
 
     /** Está usando las manos para algo del poder. */
     public boolean busy() {
-        return held() >= 0 || force.now() > 0.02f || clip != null && clip != ClipId.LAND && clip != ClipId.RELEASE;
+        return held() >= 0 || force.now() > 0.02f || juggle.now() > 0.3f || carry.now() > 0.3f || both.now() > 0.3f || dome.now() > 0.05f || clip != null && clip != ClipId.LAND && clip != ClipId.RELEASE;
     }
 
     public boolean finished() {
@@ -165,12 +187,26 @@ public final class PsiVisual {
         if (held() >= 0) strain.to(Mass.strain(state.mass()), 0.35f);
         else strain.to(strain.now(), 1f);
         act = on ? Victims.of(p.getId()) : null;
+        magnet.to(magnetic() ? 1f : 0f, 0.22f);
+        juggle.to(ammo() > 0 && !lance() && held() < 0 ? 1f : 0f, 0.20f);
+        carry.to(lance() && held() < 0 ? 1f : 0f, 0.26f);
+        both.to((meteor() || clod()) && held() < 0 ? 1f : 0f, 0.26f);
+        guard.to(shielded() ? 1f : 0f, 0.24f);
+        dome.to(domed() ? 1f : 0f, 0.26f, 0.22f);
+        board.to(flying && magnetic() ? 1f : 0f, 0.24f);
         Effort now = act == null ? null : switch (act.ability) {
             case TEAR -> Effort.TEAR;
             case HURL -> Effort.HURL;
             case HEAD -> Effort.HEAD;
             case CRUSH -> Effort.CRUSH;
             case SLAM -> Effort.FLAIL;
+            case BLADES, UPROOT -> Effort.LIFT;
+            case GATHER -> Effort.GATHER;
+            case METEOR -> Effort.METEOR;
+            case STRIP -> Effort.STRIP;
+            case BURY -> Effort.BURY;
+            case SPLINTER, DISMANTLE -> Effort.TEAR;
+            case BALL -> Effort.CRUSH;
             default -> null;
         };
         if (now != null) {
@@ -216,6 +252,12 @@ public final class PsiVisual {
         in.effortAmount = force.get(pt);
         in.effortT = effortProgress(pt);
         in.effortTicks = act == null ? effortTicks : act.ticks(pt);
+        in.magnet = magnet.get(pt);
+        in.juggle = juggle.get(pt);
+        in.carry = carry.get(pt);
+        in.carryBoth = both.get(pt);
+        in.guard = guard.get(pt);
+        in.dome = dome.get(pt);
         in.swing = p.getAttackAnim(pt);
         in.clip = clip;
         in.clipTime = clip == null ? 0f : (age + pt - clipStart) * clip.speed;

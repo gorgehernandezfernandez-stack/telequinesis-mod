@@ -1,11 +1,15 @@
-TELEQUINESIS 2 - Mod para Minecraft Java 1.20.1 (Forge 47)
+TELEQUINESIS 3 - Mod para Minecraft Java 1.20.1 (Forge 47)
 ==========================================================
 
 COMO CONSEGUIR EL PODER
   1. Abre tu inventario (E) y toca la pestana de la esfera de vidrio (o presiona K).
   2. Agarra el Nucleo y ponlo en "Equipado" (o shift + clic).
   3. Presiona V para encender el poder. Sale el cuadro con la lista y sus letras.
+  4. Con M pasas de un apartado a otro: Telequinesis, Magnetismo 1 y Magnetismo 2.
+  Con el Nucleo equipado tienes 500 de vida, como un Warden.
   Tambien esta en la pestana "Telequinesis" del modo creativo, y se puede fabricar.
+
+------------------------- TELEQUINESIS -------------------------
 
 AGARRAR
   R                 agarra al mob al que apuntas (otra vez R lo suelta)
@@ -25,6 +29,34 @@ LOS DEMAS PODERES, CADA UNO CON SU LETRA
   J   Licuadora
   Clic izquierdo con la mano vacia: punetazos
 
+------------------------- MAGNETISMO 1 -------------------------
+  R   Cuchillas          batallas con las manos y salen 30 del piso
+        clic izquierdo   avienta una; apretado, todas
+        clic derecho     las junta en un pico gigante; otro clic lo avienta
+  Z   Escudo magnetico   no pasan mobs, flechas ni nada (otra vez Z lo quita)
+  X   Lluvia de metal    sube 20 bloques y cae a 15 bloques a la redonda
+  C   Prision magnetica  encierra a un mob (otra vez C lo suelta)
+  G   Hierro a cuchilla  lo que sea de metal se vuelve una cuchilla
+  B   Arrancar piso      sale una rueda en el piso
+        rueda del raton o B    cambia el tamano
+        clic izquierdo         lo arranca
+        clic derecho           lo avienta
+
+------------------------- MAGNETISMO 2 -------------------------
+  R   Agarrar por la armadura (hierro, oro, cobre, malla o netherite)
+        clic izquierdo   se la quita pieza por pieza
+  Z   Meteoro de hierro  se forma a 15 bloques; un clic lo avienta
+  X   Muro de hierro     5 de ancho por 4 de alto (miralo y X para bajarlo)
+  C   Blindaje           mientras la dejes apretada, 3 laminas te cubren
+  G   Sepultar           3 laminas aplastan a un mob y se lo llevan abajo
+
+-------------------- CON UN GOLEM AGARRADO ----------------------
+  El cuadro cambia solo cuando agarras a un golem de hierro.
+  Z   Aplastarlo como lata
+  X   Volverlo 30 picos  (clic izquierdo los avienta, derecho los junta)
+  C   Hacerlo bola       (un clic la avienta)
+  G   Separar sus piezas
+
 VOLAR
   Doble salto       despega (otra vez doble salto para dejar de volar)
   Espacio / Shift   sube / baja
@@ -39,6 +71,7 @@ AJUSTES: config/telequinesis-common.toml
   segundosEnElPiso         cuanto duran la sangre y los pedazos ya en el piso (2)
   mostrarCuadro, cuadroALaIzquierda, tamanoDelCuadro
   deformarElAire           apagalo si ves cosas raras con shaders
+  vida                     500 = Warden, 20 = la normal
   cuerpoResistente, dano, gastoDeEnergia, velocidadDeVuelo, romperBloques,
   agarrarJugadores, temblorDeCamara, brazosPrimeraPersona
 

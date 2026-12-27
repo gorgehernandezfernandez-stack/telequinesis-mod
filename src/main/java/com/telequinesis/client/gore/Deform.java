@@ -214,13 +214,13 @@ final class Deform {
 
     // ------------------------------------------------------------------ triturar
 
-    static List<Part> crumple(List<Part> parts, float p, float time, long seed, int flesh) {
+    /** @param size de qué tamaño queda la bola, en bloques */
+    static List<Part> crumple(List<Part> parts, float p, float time, long seed, int flesh, float size) {
         float[] b = bounds(parts);
         float cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2;
         float g = pulls(p, 4);
         float big = Math.max(b[4] - b[1], Math.max(b[3] - b[0], b[5] - b[2]));
-        // al final todo cabe en una bola de unos 45 centímetros
-        float end = Math.min(0.6f, 0.46f / Math.max(0.3f, big));
+        float end = Math.min(0.6f, size / Math.max(0.3f, big));
         float sy = lerp(1, end, smooth(g * 1.25f)), sx = lerp(1, end * 1.5f, smooth(g * 1.1f)), sz = lerp(1, end * 1.5f, smooth((g - 0.1f) * 1.2f));
         float n = 0.16f * g * big, turn = g * 2.6f, c = (float) Math.cos(turn), s = (float) Math.sin(turn);
         float j = 0.03f * p, jx = (float) Math.sin(time * 6.1) * j, jy = (float) Math.sin(time * 7.7) * j;
@@ -238,6 +238,63 @@ final class Deform {
                 v[1] = cy + y + jy;
                 v[2] = cz + x * s + z * c;
             }, tint));
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ gólem
+
+    /** Se le van levantando las caras, cada una por su lado, como lámina que se despega. */
+    static List<Part> bristle(List<Part> parts, float p, float time, long seed) {
+        float g = pulls(p, 4), j = 0.02f + 0.05f * p;
+        Random r = new Random(seed);
+        List<Part> out = new ArrayList<>();
+        for (Part q : parts) {
+            List<Poly> f = new ArrayList<>(q.faces.size());
+            for (Poly o : q.faces) {
+                float k = g * g * (0.06f + 0.46f * r.nextFloat()), s = r.nextFloat() * 6.28f;
+                float dx = o.nx * k + (float) Math.sin(time * 5.3 + s) * j * 0.5f, dy = o.ny * k + (float) Math.sin(time * 6.1 + s * 2) * j * 0.5f + 0.10f * k, dz = o.nz * k + (float) Math.cos(time * 5.7 + s) * j * 0.5f;
+                float[] v = o.v.clone();
+                for (int i = 0; i < v.length; i += 5) {
+                    v[i] += dx;
+                    v[i + 1] += dy;
+                    v[i + 2] += dz;
+                }
+                f.add(o.with(v, o.nx, o.ny, o.nz, o.rgb));
+            }
+            out.add(new Part(f, q));
+        }
+        return out;
+    }
+
+    /** Cabeza, brazos y piernas se van separando del torso a jalones. */
+    static List<Part> apart(List<Part> parts, float p, float time) {
+        float[] b = bounds(parts);
+        float cx = (b[0] + b[3]) / 2, cy = b[1] + (b[4] - b[1]) * 0.60f, cz = (b[2] + b[5]) / 2, big = b[4] - b[1];
+        float g = pulls(p, 5), gap = 0.26f * big * g, j = 0.010f + 0.030f * p;
+        java.util.Map<Integer, float[]> mid = new java.util.HashMap<>();
+        for (Part q : parts) {
+            if (q.shell) continue;
+            float[] m = mid.computeIfAbsent(q.group, k -> new float[4]);
+            m[0] += q.cx * q.area;
+            m[1] += q.cy * q.area;
+            m[2] += q.cz * q.area;
+            m[3] += q.area;
+        }
+        List<Part> out = new ArrayList<>();
+        for (Part q : parts) {
+            float[] m = mid.get(q.group);
+            if (q.kind == Part.TORSO || m == null || m[3] <= 0) {
+                out.add(q);
+                continue;
+            }
+            float x = m[0] / m[3] - cx, y = m[1] / m[3] - cy, z = m[2] / m[3] - cz, l = Math.max(0.05f, (float) Math.sqrt(x * x + y * y + z * z)), s = q.group * 1.7f;
+            float dx = x / l * gap + (float) Math.sin(time * 6.3 + s) * j, dy = y / l * gap + (float) Math.sin(time * 7.1 + s) * j, dz = z / l * gap + (float) Math.cos(time * 5.9 + s) * j;
+            out.add(move(q, v -> {
+                v[0] += dx;
+                v[1] += dy;
+                v[2] += dz;
+            }, 0xFFFFFF));
         }
         return out;
     }

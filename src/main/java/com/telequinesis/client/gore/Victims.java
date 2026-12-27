@@ -10,6 +10,7 @@ import com.telequinesis.client.Visuals;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
 import com.telequinesis.core.Flail;
+import com.telequinesis.fx.MetalFx;
 import com.telequinesis.fx.V3;
 import com.telequinesis.net.S2CAct;
 import java.util.ArrayDeque;
@@ -26,6 +27,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -229,6 +231,24 @@ public final class Victims {
                     Drops.spray(c.add(d.scale(w * 0.4)).add(0, 0.15, 0), d.scale(0.8).add(0, -0.1, 0), 0.6, 0.18, 3, 0.045f, kind);
                 }
             }
+            case BALL, SPLINTER, DISMANTLE -> {
+                if (!pull(p, before, 0f, a.ability == Ability.BALL ? 4 : 5)) return;
+                CameraFx.shake(PsiVisual.v3(c), 0.4f + 0.4f * p, 6, 16);
+                GoreEngine.chips(c, 4, 0.18, kind);
+                MetalFx.sparks(com.telequinesis.client.ClientFx.INSTANCE, PsiVisual.v3(c), V3.UP, 5, 0.26);
+            }
+            case BURY -> {
+                // por las rendijas, con cada apretón
+                if (p < 0.4f || !pull(p, before, 0.4f, 3)) return;
+                CameraFx.shake(PsiVisual.v3(c), 0.7f, 7, 18);
+                for (int i = 0; i < 2; i++) {
+                    Vec3 d = Drops.ball(1).multiply(1, 0, 1).normalize();
+                    Drops.jet(c.add(d.scale(w * 0.6)), d.scale(0.17).add(0, 0.04, 0), 0.04, 4, 0.05f, kind);
+                }
+            }
+            case STRIP -> {
+                if (a.age % 6 == 0) CameraFx.shake(PsiVisual.v3(c), 0.2f, 5, 12);
+            }
             default -> { }
         }
     }
@@ -257,7 +277,15 @@ public final class Victims {
     // ------------------------------------------------------------------ dibujo
 
     private static boolean deforms(Ability a) {
-        return a == Ability.TEAR || a == Ability.HEAD || a == Ability.CRUSH || a == Ability.HEART;
+        return a == Ability.TEAR || a == Ability.HEAD || a == Ability.CRUSH || a == Ability.HEART || a == Ability.BALL || a == Ability.SPLINTER || a == Ability.DISMANTLE;
+    }
+
+    /** Copia de una pieza de su armadura, en el lugar donde se está viendo. */
+    static List<Part> armor(LivingEntity e, EquipmentSlot slot) {
+        PoseStack own = new PoseStack();
+        Act a = on(e);
+        if (posed(e, a)) pose(own, e, a, 1f);
+        return Anatomy.armor(e, slot, 1f, own);
     }
 
     public static void before(RenderLivingEvent.Pre<?, ?> event) {
@@ -318,8 +346,11 @@ public final class Victims {
                 yield out;
             }
             case HEAD -> Deform.swell(parts, p, t);
-            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L, Blood.of(e).fresh);
+            case CRUSH -> Deform.crumple(parts, p, t, e.getId() * 31L, Blood.of(e).fresh, 0.46f);
             case HEART -> Deform.chest(parts, toOwner(level, a.player, e, pt), p, t, row);
+            case BALL -> Deform.crumple(parts, p, t, e.getId() * 31L, 0xB4B0AA, 1.02f);
+            case SPLINTER -> Deform.bristle(parts, p, t, e.getId() * 31L);
+            case DISMANTLE -> Deform.apart(parts, p, t);
             default -> parts;
         };
     }
@@ -378,8 +409,14 @@ public final class Victims {
         ps.mulPose(Axis.XP.rotationDegrees((Mth.sin(t * 0.083f + k) * 13f * calm + Mth.clamp(dz * lean, -38f, 38f)) * w));
         ps.mulPose(Axis.ZP.rotationDegrees((Mth.cos(t * 0.067f + k * 2f) * 15f * calm - Mth.clamp(dx * lean, -38f, 38f)) * w));
         ps.mulPose(Axis.YP.rotationDegrees(Mth.sin(t * 0.041f + k) * 22f * w * calm));
-        if (a != null && a.ability == Ability.HURL) {
-            float j = 0.05f * p;
+        if (a != null && a.ability == Ability.BURY) {
+            // las láminas lo van aplastando: cabe cada vez en menos espacio
+            float q = Mth.clamp((p - 0.38f) / 0.62f, 0f, 1f), thin = 1f - 0.46f * q;
+            ps.translate(0f, -mid * 0.32f * q, 0f);
+            ps.scale(thin, 1f - 0.34f * q, thin);
+        }
+        if (a != null && (a.ability == Ability.HURL || a.ability == Ability.STRIP)) {
+            float j = (a.ability == Ability.STRIP ? 0.03f : 0.05f) * p;
             ps.translate(Mth.sin(t * 9.1f) * j, Mth.sin(t * 7.7f) * j, Mth.cos(t * 8.3f) * j);
         }
         ps.translate(0f, -mid, 0f);

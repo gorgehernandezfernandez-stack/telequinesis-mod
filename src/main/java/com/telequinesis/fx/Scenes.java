@@ -304,4 +304,32 @@ public final class Scenes {
         }
         if (r.nextInt(3) == 0) chunks(w, new V3(at.x, g, at.z), 2, 0.6, 0.2 * k, 0.12, 0.045f, 40);
     }
+
+    /** El suelo se abre para dejar salir metal. */
+    public static void breach(FxWorld w, V3 feet, float size) {
+        double g = w.groundY(feet.x, feet.y + 0.5, feet.z);
+        if (feet.y - g > 4) return;
+        V3 f = new V3(feet.x, g, feet.z);
+        w.add(new Air.Wave(18, f.add(0, 0.06, 0), V3.UP, 0.3f, 4.5f * size, 1.3f, 0.5f, 0.10f));
+        dustRing(w, f, (int) (9 + 5 * size), 0.18 * size, 0.7, 0.45f, 0.40f);
+        chunks(w, f, (int) (6 + 8 * size), 2.0 * size, 0.26, 0.10, 0.055f, 50);
+        w.crack(f.x, f.y - 0.5, f.z, 1.6 * size, 0.7f);
+    }
+
+    /** Un pedazo de terreno se deshace contra lo que sea. {@code from}: de qué bloques estaba hecho. */
+    public static void smash(FxWorld w, V3 at, V3 vel, float radius, int[] from) {
+        Random r = w.random();
+        V3 n = vel.len() < 0.05 ? new V3(0, -1, 0) : vel.norm();
+        w.add(new Air.Shock(14, at, 0.4f, radius * 1.9f, 1.1f, 0.24f));
+        w.add(new Air.Wave(18, at.add(0, 0.1, 0), V3.UP, 0.3f, radius * 1.8f, 1.6f, 0.7f, 0.14f));
+        dust(w, at, (int) (12 + 6 * radius), radius * 0.6, 0.30, 0.85f, 0.48f);
+        double fy = w.groundY(at.x, at.y + 0.6, at.z);
+        float l = w.light(at.x, at.y + 1, at.z);
+        for (int i = 0; i < Math.min(46, 10 + 8 * radius) && from.length > 0; i++) {
+            V3 d = dir(r), v = d.mul(0.10 + 0.30 * r.nextDouble()).mad(n, 0.16).add(0, 0.16 + 0.2 * r.nextDouble(), 0);
+            // unos cuantos grandes y muchos chicos
+            w.add(new Shapes.Chunk(70, at.mad(d, r.nextDouble() * radius * 0.6).add(0, 0.4, 0), v, i % 5 == 0 ? rnd(r, 0.16, 0.30) : rnd(r, 0.05, 0.13), from[r.nextInt(from.length)], l, fy, r));
+        }
+        w.crack(at.x, at.y - 0.5, at.z, Math.min(5.5, radius + 1), 1f);
+    }
 }

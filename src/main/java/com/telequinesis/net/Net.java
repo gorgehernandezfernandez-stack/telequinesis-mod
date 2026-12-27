@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Comunicación cliente-servidor. */
 public final class Net {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Telequinesis.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -30,6 +30,7 @@ public final class Net {
         CHANNEL.registerMessage(id++, S2CFx.class, S2CFx::write, S2CFx::read, S2CFx::handle);
         CHANNEL.registerMessage(id++, S2CAct.class, S2CAct::write, S2CAct::read, S2CAct::handle);
         CHANNEL.registerMessage(id++, S2CGore.class, S2CGore::write, S2CGore::read, S2CGore::handle);
+        CHANNEL.registerMessage(id++, S2CMetal.class, S2CMetal::write, S2CMetal::read, S2CMetal::handle);
     }
 
     /** Del cliente al servidor. */
@@ -72,10 +73,15 @@ public final class Net {
         fx(p.serverLevel(), type, p.getId(), at, dir, size);
     }
 
+    /** Algo que pasa en un punto del mundo, para todos los que estén cerca. */
+    public static void metal(ServerLevel level, Vec3 at, S2CMetal m) {
+        CHANNEL.send(near(level, at), m);
+    }
+
     /** Tiene que salir antes de que el servidor quite a la criatura: el cliente necesita verla para partirla. */
-    public static void gore(ServerLevel level, Gore how, LivingEntity v, ServerPlayer owner, Vec3 dir, float power) {
+    public static void gore(ServerLevel level, Gore how, LivingEntity v, ServerPlayer owner, Vec3 dir, float power, boolean dry) {
         Vec3 at = v.position();
         CHANNEL.send(near(level, at), new S2CGore(how, v.getId(), owner.getId(), at.x, at.y, at.z,
-                (float) dir.x, (float) dir.y, (float) dir.z, power, level.getRandom().nextInt()));
+                (float) dir.x, (float) dir.y, (float) dir.z, power, level.getRandom().nextInt(), dry));
     }
 }

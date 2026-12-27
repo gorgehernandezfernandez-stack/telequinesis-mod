@@ -33,6 +33,57 @@ public abstract class FxCanvas {
     public abstract void lens(V3 p, V3 q, float a);
     /** Cubo con la textura de un bloque real. {@code half}: media arista. */
     public abstract void cube(V3 p, float half, float ax, float ay, float az, int material, float light);
+    /** Esquina de una pieza de metal; {@code sheet}: cuál textura de {@link Metal}. */
+    public abstract void metal(double x, double y, double z, float u, float v, int sheet, int rgb, float a);
+
+    // ------------------------------------------------------------------ metal
+
+    private static final double SX = -0.446, SY = 0.793, SZ = 0.347;
+
+    /** Pieza del mismo tamaño en los tres ejes, apuntando hacia {@code z} y con lo de arriba hacia {@code y}. */
+    public void mesh(Mesh m, V3 o, V3 x, V3 y, V3 z, double size, int tint, float light) {
+        mesh(m, o, x.mul(size), y.mul(size), z.mul(size), tint, light, 1f);
+    }
+
+    /**
+     * Dibuja una pieza de metal. {@code x y z}: hacia dónde queda cada uno de sus ejes, ya con su tamaño.
+     * Cada cara brilla según lo que reflejaría: cielo claro, suelo oscuro y el destello del sol.
+     */
+    public void mesh(Mesh m, V3 o, V3 x, V3 y, V3 z, int tint, float light, float alpha) {
+        double kx = 1 / Math.max(1e-9, x.dot(x)), ky = 1 / Math.max(1e-9, y.dot(y)), kz = 1 / Math.max(1e-9, z.dot(z));
+        int tr = tint >> 16 & 255, tg = tint >> 8 & 255, tb = tint & 255;
+        for (int f = 0; f < m.faces; f++) {
+            int i = f * 6;
+            double a = m.n[i] * kx, b = m.n[i + 1] * ky, c = m.n[i + 2] * kz;
+            double nx = a * x.x + b * y.x + c * z.x, ny = a * x.y + b * y.y + c * z.y, nz = a * x.z + b * y.z + c * z.z;
+            a = m.n[i + 3];
+            b = m.n[i + 4];
+            c = m.n[i + 5];
+            double ex = cam.x - (o.x + a * x.x + b * y.x + c * z.x), ey = cam.y - (o.y + a * x.y + b * y.y + c * z.y), ez = cam.z - (o.z + a * x.z + b * y.z + c * z.z);
+            double d = (nx * ex + ny * ey + nz * ez) / Math.sqrt((nx * nx + ny * ny + nz * nz) * (ex * ex + ey * ey + ez * ez) + 1e-18);
+            if (d <= 0 && m.closed) continue;
+            double nl = (d < 0 ? -1 : 1) / Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-18), el = 1 / Math.sqrt(ex * ex + ey * ey + ez * ez + 1e-18);
+            d = Math.abs(d);
+            nx *= nl;
+            ny *= nl;
+            nz *= nl;
+            double rx = 2 * d * nx - ex * el, ry = 2 * d * ny - ey * el, rz = 2 * d * nz - ez * el;
+            double sky = (ry + 0.32) / 0.80;
+            sky = sky < 0 ? 0 : sky > 1 ? 1 : sky * sky * (3 - 2 * sky);
+            double hit = rx * SX + ry * SY + rz * SZ, day = nx * SX + ny * SY + nz * SZ;
+            float shade = light * (float) (0.38 + 0.56 * sky + 0.18 * Math.max(0, day));
+            float spark = hit <= 0.6 ? 0f : light * 190f * (float) Math.pow(hit, 20);
+            int rgb = tone(tr * shade + spark) << 16 | tone(tg * shade + spark) << 8 | tone(tb * shade + spark);
+            for (int k = f * 20, e = k + 20; k < e; k += 5) {
+                double px = m.v[k], py = m.v[k + 1], pz = m.v[k + 2];
+                metal(o.x + px * x.x + py * y.x + pz * z.x, o.y + px * x.y + py * y.y + pz * z.y, o.z + px * x.z + py * y.z + pz * z.z, m.v[k + 3], m.v[k + 4], m.sheet[f], rgb, alpha);
+            }
+        }
+    }
+
+    private static int tone(float v) {
+        return v <= 0 ? 0 : v >= 255 ? 255 : (int) v;
+    }
 
     // ------------------------------------------------------------------ ayudas
 

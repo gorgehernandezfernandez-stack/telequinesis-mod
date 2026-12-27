@@ -23,9 +23,24 @@ public enum Gore {
     /** Muerto en la estaca. */
     IMPALE,
     /** Molido. */
-    SHRED;
+    SHRED,
+    /** Atravesado por metal: cae entero y casi no sangra. */
+    STAB,
+    /** Prensado entre las láminas y llevado bajo tierra. */
+    BURY,
+    /** El gólem se vuelve picos. */
+    SPLINTER,
+    /** El gólem se vuelve una bola. */
+    BALL,
+    /** El gólem, desarmado pieza por pieza. */
+    DISMANTLE;
 
     private static final Gore[] VALUES = values();
+
+    /** Las del metal ensucian poco. */
+    public boolean dry() {
+        return ordinal() >= STAB.ordinal();
+    }
 
     public static Gore byId(int id) {
         return VALUES[Math.floorMod(id, VALUES.length)];
