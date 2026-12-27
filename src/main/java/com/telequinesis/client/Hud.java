@@ -243,9 +243,10 @@ public class Hud implements IGuiOverlay {
         prompt(g, font, l, xl, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
         if (r != null) prompt(g, font, r, xr, yr, true, show, FLASH.getOrDefault(Ability.HURL, 0) / 8f);
         if (extra != null) {
-            int w = font.width(extra) + 12;
-            Draw2D.glass(g, cx - w / 2, cy - 36, w, 14, show * 0.85f);
-            g.drawString(font, extra, cx - w / 2 + 6, cy - 33, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
+            int w = font.width(extra) + 12, x = cx - w / 2;
+            x += covers(v, x, x + w, cy - 36, cy - 22, width, height);
+            Draw2D.glass(g, x, cy - 36, w, 14, show * 0.85f);
+            g.drawString(font, extra, x + 6, cy - 33, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
         }
     }
 
