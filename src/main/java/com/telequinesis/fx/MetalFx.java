@@ -126,10 +126,11 @@ public final class MetalFx {
 
         /** Dónde va la punta (o el centro, si es el meteoro). */
         private V3 tip(float pt) {
-            double t = Math.max(0, age + pt);
-            V3 p = from.mad(dir, Math.min(len, MetalPath.travelled(shape, t)));
-            float k = ease(t / 5.0);
-            return k >= 1 ? p : start.mad(dir, Math.min(len, MetalPath.travelled(shape, t))).lerp(p, k);
+            double s = Math.min(len, MetalPath.travelled(shape, Math.max(0, age + pt)));
+            // sale de donde se estaba viendo y, antes de llegar, ya va por el camino que calculó el servidor
+            float k = ease(s / Math.max(0.1, Math.min(len, 9)));
+            V3 p = from.mad(dir, s);
+            return k >= 1 ? p : start.mad(dir, s).lerp(p, k);
         }
 
         private boolean gone;

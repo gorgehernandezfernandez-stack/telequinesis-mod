@@ -7,6 +7,7 @@ import com.telequinesis.client.ClientFx;
 import com.telequinesis.client.PsiVisual;
 import com.telequinesis.client.Visuals;
 import com.telequinesis.client.gore.GoreEngine;
+import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.core.PsiData;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -28,7 +29,7 @@ import org.lwjgl.glfw.GLFW;
 /** Lo que se prueba, en orden. */
 final class Guion {
     private final Director d;
-    private final Medidor floor;
+    final Medidor floor;
 
     Guion(Director d) throws ReflectiveOperationException {
         this.d = d;
@@ -36,46 +37,46 @@ final class Guion {
         d.each = floor::tick;
     }
 
-    private static boolean spotless() {
+    static boolean spotless() {
         int[] c = GoreEngine.counts();
-        return c[0] == 0 && c[1] == 0 && c[2] == 0 && ClientFx.INSTANCE.crackCount() == 0;
+        return c[0] == 0 && c[1] == 0 && c[2] == 0 && ClientFx.INSTANCE.crackCount() == 0 && Magnets.counts()[1] == 0 && Magnets.counts()[3] == 0;
     }
 
     /** Todo se tiene que ir solo, poco después de caer. */
-    private void tidy(String what) {
+    void tidy(String what) {
         d.until(what + ": el piso queda limpio", 200, Guion::spotless);
         d.shot(what + "-limpio");
         d.shots();
     }
 
-    private static PsiVisual me() {
+    static PsiVisual me() {
         return Visuals.local();
     }
 
     /** Cuántas criaturas vivas quedan cerca. */
-    private int alive() {
+    int alive() {
         ServerPlayer p = d.serverPlayer();
         return p == null ? -1 : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> !(e instanceof Player) && e.isAlive() && e.getTags().contains("prueba")).size();
     }
 
-    private void clean(float yaw, float pitch) {
+    void clean(float yaw, float pitch) {
         d.command("kill @e[type=!player]", "tp @p 0.5 -60 0.5 " + yaw + " " + pitch);
         d.look(yaw, pitch);
         d.pause(12);
         d.run("limpia", GoreEngine::clear);
     }
 
-    private void mob(String type, double x, double z, String extra) {
+    void mob(String type, double x, double z, String extra) {
         d.command("summon " + type + " " + x + " -60 " + z + " {Tags:[\"prueba\"],PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f]" + extra + "}");
     }
 
-    private void grab() {
+    void grab() {
         d.tap(GLFW.GLFW_KEY_R);
         d.until("agarra", 30, () -> me().held() >= 0);
         d.pause(14);
     }
 
-    private void result(String what, int left) {
+    void result(String what, int left) {
         d.until(what + ": murieron", 60, () -> alive() <= left);
         d.note("  pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
         d.shots();
@@ -473,7 +474,7 @@ final class Guion {
         }
     }
 
-    private void doubleJump() {
+    void doubleJump() {
         d.tap(GLFW.GLFW_KEY_SPACE);
         d.pause(2);
         d.tap(GLFW.GLFW_KEY_SPACE);

@@ -201,6 +201,21 @@ public final class Director {
         throw new NoSuchMethodException(c + java.util.Arrays.toString(types));
     }
 
+    /** Una vuelta de la rueda del ratón. */
+    void wheel(int times, double way) {
+        run("rueda", () -> {
+            for (int i = 0; i < times; i++) net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.InputEvent.MouseScrollingEvent(way, false, false, false, 0, 0));
+        });
+    }
+
+    /** Aprieta o suelta un botón del ratón y ahí lo deja. */
+    void button(int button, boolean down) {
+        steps.add(() -> {
+            mouse(button, down);
+            return true;
+        });
+    }
+
     void look(float yaw, float pitch) {
         steps.add(() -> {
             aim(yaw, pitch);
@@ -327,7 +342,7 @@ public final class Director {
         if (event.phase != TickEvent.Phase.START || finished) return;
         ticks++;
         mc.setWindowActive(true);
-        if (System.currentTimeMillis() - born > 15 * 60 * 1000L) {
+        if (System.currentTimeMillis() - born > 19 * 60 * 1000L) {
             log("MAL  se acabo el tiempo");
             finish();
             return;
@@ -340,7 +355,7 @@ public final class Director {
             started = true;
             log("menu principal listo en " + (System.currentTimeMillis() - born) / 1000 + " s");
             if (!mode.equals("abrir")) {
-                createWorld(mode.equals("completo") ? "prueba" : Mundos.NAME);
+                createWorld(mode.equals("sembrar") ? Mundos.NAME : "prueba_" + mode);
                 until("el mundo cargo", 2400, () -> mc.level != null && mc.player != null && mc.screen == null && serverPlayer() != null);
                 pause(40);
             }
@@ -348,6 +363,7 @@ public final class Director {
                 switch (mode) {
                     case "sembrar" -> new Mundos(this).sembrar();
                     case "abrir" -> new Mundos(this).abrir();
+                    case "metal" -> new GuionMetal(this).escribir();
                     default -> new Guion(this).escribir();
                 }
             } catch (Throwable t) {
