@@ -114,7 +114,8 @@ public final class CommonEvents {
         if (data != null) event.setAmount(data.server(sp).soften(event.getAmount()));
     }
 
-    /** Las flechas rebotan en el aire antes de tocarlo. */
+    /** Las flechas rebotan en el aire antes de tocarlo. (Se cancela así para que sirva en cualquier Forge 47.) */
+    @SuppressWarnings("removal")
     @SubscribeEvent
     public static void projectile(ProjectileImpactEvent event) {
         if (!event.isCancelable() || !(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ServerPlayer sp)) return;

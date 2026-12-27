@@ -68,7 +68,7 @@ public final class Aim {
         AABB area = new AABB(eye, eye.add(look.scale(limit))).inflate(2.0);
         Entity best = null;
         double bestScore = Double.MAX_VALUE;
-        for (Entity e : p.level().getEntities(p, area, x -> movable(x, p) && !x.isPassengerOfSameVehicle(p) && !(x instanceof DebrisEntity d && d.isOrbiting(p)))) {
+        for (Entity e : p.level().getEntities(p, area, x -> movable(x, p) && !x.isPassengerOfSameVehicle(p))) {
             Vec3 to = center(e).subtract(eye);
             double along = to.dot(look);
             if (along < 0.2 || along > limit + e.getBbWidth()) continue;
