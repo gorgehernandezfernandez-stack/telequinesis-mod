@@ -13,6 +13,21 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// Pruebas dentro del juego: ./gradlew runClient -Pprueba   (no van dentro del .jar)
+def conPrueba = project.hasProperty('prueba')
+
+sourceSets {
+    prueba {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    pruebaImplementation.extendsFrom implementation
+    pruebaRuntimeOnly.extendsFrom runtimeOnly
+}
+
 minecraft {
     mappings channel: 'official', version: '1.20.1'
     copyIdeResources = true
@@ -26,10 +41,18 @@ minecraft {
                 telequinesis {
                     source sourceSets.main
                 }
+                if (conPrueba) {
+                    telequinesis_prueba {
+                        source sourceSets.prueba
+                    }
+                }
             }
         }
 
         client {
+            if (conPrueba) {
+                args '--username', 'Prueba', '--width', '854', '--height', '480'
+            }
         }
 
         server {
