@@ -37,4 +37,4 @@ jobs:
         run: |
           cp "$(ls salida/*.jar | head -n 1)" telequinesis.jar
           gh release delete ultimo --yes --cleanup-tag || true
-          gh release create ultimo telequinesis.jar --target "$GITHUB_SHA" --title "Telequinesis 2 para Minecraft 1.20.1 (Forge)" --notes "Baja telequinesis.jar, borra el anterior de tu carpeta mods y pon este."
+          gh release create ultimo telequinesis.jar --target "$GITHUB_SHA" --title "Telequinesis 3 para Minecraft 1.20.1 (Forge)" --notes "Baja telequinesis.jar, borra el anterior de tu carpeta mods y pon este."
