@@ -162,5 +162,7 @@
   "subtitles.telequinesis.metal_junta": "El metal se junta",
   "subtitles.telequinesis.iman": "Zumbido magnético",
   "subtitles.telequinesis.meteoro": "Algo enorme cae",
-  "subtitles.telequinesis.meteoro_cae": "Impacto del meteoro"
+  "subtitles.telequinesis.meteoro_cae": "Impacto del meteoro",
+  "ability.telequinesis.lata": "Aplastar como lata",
+  "ability.telequinesis.lata.desc": "Lo aprietas por todos lados, tronando, hasta que ya no queda gólem."
 }

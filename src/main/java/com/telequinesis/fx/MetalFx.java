@@ -467,7 +467,7 @@ public final class MetalFx {
         public void render(FxCanvas c, float pt) {
             float k = aO + (a - aO) * pt, up = ease(k * 1.35), shut = ease((k - 0.6) / 0.4), t = age + pt;
             if (k <= 0) return;
-            double r = b.wide() * 0.5 + 0.42, h = b.tall() * 0.5 + 0.34;
+            double r = Math.max(b.wide() * 0.5 + 0.42, b.tall() * 0.40), h = b.tall() * 0.5 + 0.34;
             V3 o = (b.here() ? b.feet(pt) : last).add(0, b.tall() * 0.5, 0), low = o.add(0, -(1 - up) * (2 * h + 0.3), 0);
             double turn = t * 0.012;
             V3 x = flat(turn + Math.PI / 2), z = flat(turn);
@@ -518,7 +518,7 @@ public final class MetalFx {
             this.b = b;
             this.foot = foot;
             this.w = w;
-            r0 = b.wide() * 0.5 + 0.62;
+            r0 = Math.max(b.wide() * 0.5 + 0.62, b.tall() * 0.46);
             h0 = b.tall() + 0.75;
             turn = w.random().nextFloat() * 6.28f;
             light = w.light(foot.x, foot.y + 0.8, foot.z);

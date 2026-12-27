@@ -14,7 +14,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -46,29 +45,21 @@ final class Crater {
     private static void dig(ServerPlayer owner, ServerLevel level, Vec3 at) {
         int r = (int) Math.ceil(HOLE) + 1;
         BlockPos o = BlockPos.containing(at);
-        List<BlockPos> rim = new ArrayList<>();
+        List<BlockPos> edge = new ArrayList<>();
         for (BlockPos q : BlockPos.betweenClosed(o.offset(-r, -r, -r), o.offset(r, r, r))) {
             // la orilla queda dispareja
             double d = Vec3.atCenterOf(q).distanceTo(at) + (q.hashCode() * 31 >>> 4 & 7) * 0.11;
-            if (d > HOLE + 1.6 || !level.isLoaded(q)) continue;
+            if (d > HOLE || !level.isLoaded(q)) continue;
             BlockState s = level.getBlockState(q);
             if (s.isAir() || !s.getFluidState().isEmpty()) continue;
             BlockPos p = q.immutable();
-            if (d > HOLE) {
-                rim.add(p);
-                continue;
-            }
             float h = s.getDestroySpeed(level, p);
             if (h < 0f || h >= 50f || !Terrain.allowed(owner, p)) continue;
             // cofres y hornos sueltan lo que traen; lo demás solo desaparece, para no llenar el piso de objetos
             if (s.hasBlockEntity()) level.destroyBlock(p, true, owner);
             else level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (d > HOLE - 1.9) edge.add(p);
         }
-        for (BlockPos p : rim) {
-            BlockState s = level.getBlockState(p);
-            if (s.isAir()) continue;
-            if (!s.canSurvive(level, p)) level.destroyBlock(p, false, owner);
-            else if (s.getBlock() instanceof FallingBlock) level.scheduleTick(p, s.getBlock(), 2);
-        }
+        for (BlockPos p : edge) Terrain.settle(owner, p);
     }
 }

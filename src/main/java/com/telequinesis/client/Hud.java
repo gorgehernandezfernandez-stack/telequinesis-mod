@@ -155,7 +155,7 @@ public class Hud implements IGuiOverlay {
         // lo que se dice del lado derecho: velocidad, cuántas piezas quedan o cuánto falta
         String note = speed ? Math.round(FlightController.speed() * 72) + " km/h" : a == Ability.BLADES && v.ammo() > 0 ? String.valueOf(v.ammo()) : wait > 8 ? String.format(java.util.Locale.ROOT, "%.1f", wait / 20f) : "";
         int nw = note.isEmpty() ? 0 : font.width(note) + 3;
-        if (!speed) text(g, font, Component.translatable(held ? "ability.telequinesis.soltar" : a.nameKey()).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - nw, Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
+        if (!speed) text(g, font, Component.translatable(held ? "ability.telequinesis.soltar" : sect == Sect.GOLEM && a == Ability.CRUSH ? "ability.telequinesis.lata" : a.nameKey()).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - nw, Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
         if (!note.isEmpty()) g.drawString(font, note, WIDTH - 6 - font.width(note), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
     }
 

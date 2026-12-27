@@ -69,6 +69,7 @@ final class Mundos {
         enter("abre el mundo de la version anterior");
         // el tiempo largo que dejó guardado la versión anterior no debe seguir mandando
         d.check("2 segundos en el piso, aunque ya hubiera ajustes guardados", () -> com.telequinesis.Config.floorTicks() == 40);
+        d.check("con la version nueva tiene 500 de vida", () -> d.mc.player.getMaxHealth() == 500f && d.mc.player.getHealth() == 500f);
         d.check("conserva el nucleo equipado", () -> data().items.getStackInSlot(PsiData.SOCKET).is(ModRegistry.CORE.get()));
         d.check("conserva los fragmentos", () -> d.serverPlayer().getInventory().countItem(ModRegistry.SHARD.get()) == 3);
         d.command("kill @e[type=!player]", "tp @p 0.5 -60 0.5 0 0", "summon zombie 0.5 -60 5.5 {Tags:[\"prueba\"],PersistenceRequired:1b,Silent:1b,IsBaby:0b,ArmorItems:[{},{},{},{id:\"iron_helmet\",Count:1b}]}");

@@ -162,5 +162,7 @@
   "subtitles.telequinesis.metal_junta": "Metal gathers",
   "subtitles.telequinesis.iman": "Magnetic hum",
   "subtitles.telequinesis.meteoro": "Something huge falls",
-  "subtitles.telequinesis.meteoro_cae": "Meteor impact"
+  "subtitles.telequinesis.meteoro_cae": "Meteor impact",
+  "ability.telequinesis.lata": "Crush like a can",
+  "ability.telequinesis.lata.desc": "Squeezes it from every side, crunching, until nothing is left of the golem."
 }

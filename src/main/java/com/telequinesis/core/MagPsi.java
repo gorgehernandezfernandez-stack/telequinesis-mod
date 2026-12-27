@@ -762,6 +762,7 @@ final class MagPsi {
                 got.add(q);
             }
             if (got.isEmpty()) return;
+            if (Config.BREAK_BLOCKS.get()) for (ClodEntity.Cell q : got) Terrain.settle(player, c.offset(q.x(), q.y(), q.z()));
             e.setup(player, got, (float) r);
             e.setPos(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
             level.addFreshEntity(e);
@@ -860,7 +861,9 @@ final class MagPsi {
         Net.metal(level, v.position(), S2CMetal.of(S2CMetal.Kind.ARMOR, player.getId(), v.getId(), slot.ordinal(), m.ordinal(), Aim.center(v), player.getLookAngle(), 0f, 0f));
         v.setItemSlot(slot, ItemStack.EMPTY);
         double a = rnd().nextDouble() * 6.28;
-        level.addFreshEntity(new ItemEntity(level, v.getX(), v.getY() + v.getBbHeight() * 0.6, v.getZ(), s, Math.cos(a) * 0.22, 0.25, Math.sin(a) * 0.22));
+        ItemEntity it = new ItemEntity(level, v.getX(), v.getY() + v.getBbHeight() * 0.6, v.getZ(), s, Math.cos(a) * 0.22, 0.25, Math.sin(a) * 0.22);
+        it.setDefaultPickUpDelay();
+        level.addFreshEntity(it);
         psi.soundAt(v.position(), ModRegistry.S_CLANG.get(), 1.1f, 1.0f + rnd().nextFloat() * 0.3f);
         psi.soundAt(v.position(), ModRegistry.S_BEND.get(), 1.0f, 0.9f);
         psi.scream(v);

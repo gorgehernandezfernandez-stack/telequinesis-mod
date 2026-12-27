@@ -42,7 +42,7 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
                     new Cell(Ability.FORGE), new Cell(Ability.UPROOT), new Cell(Ability.FLIGHT)},
             {new Cell(Ability.STRIP), new Cell("quitar", Ability.STRIP, 1), new Cell(Ability.METEOR), new Cell("caer", Ability.METEOR, 1), new Cell(Ability.WALL), new Cell(Ability.DOME),
                     new Cell(Ability.BURY), new Cell(Ability.FLIGHT)},
-            {new Cell("soltar", Ability.GRAB, 0), new Cell(Ability.CRUSH), new Cell(Ability.SPLINTER), new Cell(Ability.BALL), new Cell(Ability.DISMANTLE)}};
+            {new Cell("soltar", Ability.GRAB, 0), new Cell("lata", Ability.CRUSH, 0), new Cell(Ability.SPLINTER), new Cell(Ability.BALL), new Cell(Ability.DISMANTLE)}};
     private static final int TAB_W = 38, TAB_H = 12, TAB_Y = 5;
     private static final int LIST_X = 97, LIST_Y = 19, CELL_W = 76, CELL_H = 14, ROWS = 6;
 

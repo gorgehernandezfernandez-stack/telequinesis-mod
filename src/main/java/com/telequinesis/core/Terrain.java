@@ -9,7 +9,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.level.BlockEvent;
@@ -59,6 +61,23 @@ public final class Terrain {
         if (remove) level.removeBlock(pos, false);
         level.addFreshEntity(d);
         return d;
+    }
+
+    /**
+     * Los hoyos grandes se hacen sin avisarle al juego bloque por bloque, para que no se trabe.
+     * Aquí se le avisa solo a lo que importa: el agua de al lado corre, la arena de arriba cae y lo que se quedó sin apoyo se rompe.
+     */
+    public static void settle(ServerPlayer p, BlockPos hole) {
+        ServerLevel level = p.serverLevel();
+        for (Direction d : Direction.values()) {
+            BlockPos q = hole.relative(d);
+            BlockState s = level.getBlockState(q);
+            if (s.isAir()) continue;
+            FluidState f = s.getFluidState();
+            if (!f.isEmpty()) level.scheduleTick(q, f.getType(), f.getType().getTickDelay(level));
+            if (s.getBlock() instanceof FallingBlock) level.scheduleTick(q, s.getBlock(), 2);
+            else if (!s.canSurvive(level, q)) level.destroyBlock(q, true, p);
+        }
     }
 
     /** Rompe cosas frágiles (vidrio, hojas, plantas) alrededor de un punto. Devuelve cuántas. */
