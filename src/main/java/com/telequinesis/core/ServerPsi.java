@@ -653,9 +653,9 @@ public final class ServerPsi {
             sound(ModRegistry.S_BLADE.get(), 1.2f, 0.95f + player.getRandom().nextFloat() * 0.15f);
             Vec3 eye = player.getEyePosition();
             for (Entity e : Aim.cone(player, 18, 0.60, x -> x instanceof LivingEntity && Aim.movable(x, player))) {
-                // solo a quien de verdad cruza el plano
+                // solo a quien cruza el plano, con holgura para los bajitos
                 double off = Math.abs(Aim.center(e).subtract(eye).dot(n));
-                if (off > e.getBbHeight() * 0.62 + 0.4) continue;
+                if (off > e.getBbHeight() * 0.62 + 1.1) continue;
                 later((int) (e.distanceTo(player) / 6.0), () -> {
                     if (e.isRemoved()) return;
                     if (!Carnage.hit(player, (LivingEntity) e, Gore.SLICE, 60, n, 1f)) shove(e, look.scale(0.5).add(0, 0.2, 0), false);
@@ -734,7 +734,7 @@ public final class ServerPsi {
             if (!data.active) return;
             spend(heavy ? 1.6 : 0.8);
             double speed = player.getDeltaMovement().length();
-            double base = (heavy ? 20 : 11) + Math.min(14, flying && turbo ? 12 : speed * 8);
+            double base = (heavy ? 34 : 21) + Math.min(16, flying && turbo ? 16 : speed * 8);
             Vec3 look = player.getLookAngle();
             Vec3 at = player.getEyePosition().add(look.scale(1.7)).add(0, -0.25, 0);
             Vec3 way = clip == ClipId.UPPERCUT ? new Vec3(look.x * 0.4, 1, look.z * 0.4).normalize() : look;

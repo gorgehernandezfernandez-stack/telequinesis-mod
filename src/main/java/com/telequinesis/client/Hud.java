@@ -60,10 +60,6 @@ public class Hud implements IGuiOverlay {
         if (off > 0.02f && show < 0.3f && Config.LIST.get()) hint(g, mc.font, off, width, height);
         if (show <= 0.02f) return;
         if (HOLD.get(pt) > 0.02f) target(g, mc, v, pt, HOLD.get(pt), width, height);
-        else if (v.flying()) {
-            String kmh = Math.round(FlightController.speed() * 72) + " km/h";
-            g.drawString(mc.font, kmh, width / 2 - mc.font.width(kmh) / 2, height / 2 + 16, Draw2D.argb(0.70f, 0xFFFFFF), true);
-        }
     }
 
     // ------------------------------------------------------------------ la lista
@@ -108,8 +104,8 @@ public class Hud implements IGuiOverlay {
             int kw = Draw2D.keycap(g, font, Keys.label(a), 5, y + 1, bright, show * dim);
             String key = a == Ability.GRAB && using ? "ability.telequinesis.soltar" : a.nameKey();
             text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 12 - Math.max(kw, 14) - (wait > 8 ? 18 : 0), Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
-            if (wait > 8) {
-                String s = String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
+            if (wait > 8 || a == Ability.FLIGHT && using) {
+                String s = a == Ability.FLIGHT ? Math.round(FlightController.speed() * 72) + " km/h" : String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
                 g.drawString(font, s, WIDTH - 6 - font.width(s), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
             }
         }

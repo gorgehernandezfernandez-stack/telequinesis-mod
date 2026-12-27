@@ -2,6 +2,7 @@ package com.telequinesis.client;
 
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.render.MinecraftCanvas;
+import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
 import com.telequinesis.core.ServerPsi;
 import com.telequinesis.fx.Live;
@@ -106,6 +107,7 @@ public final class LevelFx {
                 Entity x = level.getEntity(e.getKey());
                 if (x == null) continue;
                 Victims.Act a = Victims.on(x);
+                if (a != null && a.ability == Ability.SLAM) continue;
                 float strain = a == null ? 0f : a.progress(pt);
                 Live.cocoon(CANVAS, center(x, pt), x.getBbWidth() * 0.72 + 0.25, x.getBbHeight() * 0.60 + 0.18, Mth.clamp(e.getValue().amount(pt), 0, 1), strain);
             }

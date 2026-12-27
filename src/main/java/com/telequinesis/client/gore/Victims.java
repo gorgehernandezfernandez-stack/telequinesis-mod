@@ -332,8 +332,9 @@ public final class Victims {
     public static V3 center(LivingEntity e, float pt) {
         Act a = on(e);
         if (a != null && a.ability == Ability.SLAM && e.level().getEntity(a.player) instanceof LivingEntity owner) {
-            Vec3 p = Flail.at(owner.getPosition(pt), Mth.rotLerp(pt, owner.yRotO, owner.getYRot()), a.ticks(pt), a.at);
-            return new V3(p.x, p.y + e.getBbHeight() * 0.5, p.z);
+            float t = a.ticks(pt), turn = (float) Math.toRadians(90 - Whip.angle(t));
+            Vec3 p = Flail.at(owner.getPosition(pt), Mth.rotLerp(pt, owner.yRotO, owner.getYRot()), t, a.at);
+            return new V3(p.x, Math.max(p.y, owner.getY() + 0.02) + Math.abs(Mth.cos(turn)) * e.getBbHeight() * 0.5 + Math.abs(Mth.sin(turn)) * e.getBbWidth() * 0.5, p.z);
         }
         Vec3 p = e.getPosition(pt);
         return new V3(p.x, p.y + e.getBbHeight() * 0.5, p.z);

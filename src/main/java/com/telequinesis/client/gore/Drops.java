@@ -201,7 +201,7 @@ final class Drops {
                     linked[i] = false;
                 } else {
                     // mientras más se estira, más se adelgaza
-                    float thin = 1f / (1f + gap * 2.2f);
+                    float thin = 1.7f / (1f + gap * 1.9f);
                     ribbon(b, m, px, py, pz, s * thin, qx, qy, qz, size[i - 1] * thin * Math.min(1f, left[i - 1] / 8f), uc, vc, r, g, l, lt);
                     s *= 0.8f;
                 }

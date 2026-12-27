@@ -94,13 +94,15 @@ public final class Animator {
             effort(a, in);
             // desde los ojos: un poco más altas y juntas para que se vean las dos manos
             if (in.effort == Effort.TEAR) {
-                a.v[Pose.RAX] += 6f;
-                a.v[Pose.LAX] += 6f;
+                a.v[Pose.RAX] += 1.5f;
+                a.v[Pose.LAX] += 1.5f;
                 a.v[Pose.RAY] = a.v[Pose.RAY] * 0.72f + 5f;
                 a.v[Pose.LAY] = a.v[Pose.LAY] * 0.72f + 5f;
             } else if (in.effort == Effort.HURL) {
-                a.v[Pose.RAX] = Math.max(a.v[Pose.RAX], -128f);
-                a.v[Pose.LAX] = Math.max(a.v[Pose.LAX], -122f);
+                // la derecha se va hacia atrás, fuera de la vista; la izquierda apunta
+                float g = smooth(in.effortT), n = noise(t * 2.6f, 1f) * (0.6f + 2.6f * g);
+                a.rArm(lerp(-88f, -58f, g) + n, lerp(7f, -44f, g), lerp(2f, 26f, g), 6, lerp(10f, 104f, g), 1);
+                a.lArm(lerp(-60f, -83f, g) - n, lerp(14f, 9f, g), 4, 8, lerp(34f, 12f, g), 1);
             } else if (in.effort == Effort.CRUSH) {
                 a.v[Pose.RAX] += 5f;
                 a.v[Pose.LAX] += 5f;

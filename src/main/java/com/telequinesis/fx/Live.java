@@ -117,11 +117,11 @@ public final class Live {
         if (power <= 0.02f) return;
         double t = c.time;
         double top = 7.5 * power;
-        for (int i = 0; i < 96; i++) {
+        for (int i = 0; i < 150; i++) {
             double h = (i * 0.618034 + t * 0.010 * (1 + i % 3 * 0.35)) % 1.0;
-            double r = 0.55 + 2.5 * h * h + 0.35 * noise(t * 0.12, i), a = i * 2.399 + t * (0.62 - 0.30 * h);
+            double r = 0.62 + 2.7 * h * h + 0.22 * noise(t * 0.12, i), a = i * 2.399 + t * (0.62 - 0.30 * h);
             V3 p = o.add(Math.cos(a) * r, 0.1 + h * top, Math.sin(a) * r);
-            float al = power * 0.34f * (float) Math.min(1, Math.min(h * 9, (1 - h) * 3.2));
+            float al = power * 0.46f * (float) Math.min(1, Math.min(h * 9, (1 - h) * 3.2));
             // más rojo mientras más cerca del centro
             float k = Math.min(1f, red * (1.25f - (float) h * 0.6f));
             c.puff((i & 1) == 0 ? FxCanvas.SMOKE : FxCanvas.DUST, p, 0.38 + 0.75 * h, a * 1.3, Palette.mix(dust, blood, k), al * (0.75f + 0.5f * k));
@@ -143,6 +143,11 @@ public final class Live {
                 a[i] = power * (float) Math.sin(Math.PI * h);
             }
             Air.haze(c, p, w, a, n, 0.20);
+            for (int i = 0; i < n; i++) {
+                w[i] = 0.10f + 0.16f * i / n;
+                a[i] *= 0.30f;
+            }
+            c.ribbon(p, w, a, n, Palette.VAPOR, Palette.LIGHT);
         }
     }
 }

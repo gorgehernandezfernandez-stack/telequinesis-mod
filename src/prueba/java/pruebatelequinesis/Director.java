@@ -26,12 +26,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -49,6 +52,8 @@ public final class Director {
     private long fpsFrom = System.currentTimeMillis();
     float lookYaw, lookPitch;
     boolean lockLook;
+    /** Sigue con la mira al mob de prueba más cercano. */
+    boolean chase;
 
     interface Paso {
         /** @return true cuando terminó. */
@@ -206,6 +211,15 @@ public final class Director {
 
     private void applyLook() {
         if (mc.player == null || !lockLook) return;
+        if (chase && mc.level != null) {
+            Entity best = null;
+            for (Entity e : mc.level.entitiesForRendering()) if (e instanceof LivingEntity l && e != mc.player && l.isAlive() && (best == null || e.distanceTo(mc.player) < best.distanceTo(mc.player))) best = e;
+            if (best != null) {
+                Vec3 v = best.position().add(0, best.getBbHeight() * 0.6, 0).subtract(mc.player.getEyePosition());
+                lookYaw = (float) Math.toDegrees(Math.atan2(-v.x, v.z));
+                lookPitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
+            }
+        }
         mc.player.setYRot(lookYaw);
         mc.player.setXRot(lookPitch);
         mc.player.yRotO = lookYaw;
@@ -322,6 +336,7 @@ public final class Director {
             return;
         }
         applyLook();
+        mc.getToasts().clear();
         for (int k = 0; k < 50; k++) {
             Paso s = steps.peek();
             if (s == null) {

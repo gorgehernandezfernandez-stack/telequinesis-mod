@@ -113,7 +113,14 @@ public final class GoreEngine {
         Vec3 dir = new Vec3(m.dx(), m.dy(), m.dz());
         Blood kind = Blood.of(v);
         V3 seen = Victims.center(v, 1f);
-        Vec3 c = new Vec3(seen.x, seen.y, seen.z);
+        Vec3 c = new Vec3(seen.x, seen.y, seen.z), real = new Vec3(m.x(), m.y() + v.getBbHeight() * 0.5, m.z());
+        // lo que va muy rápido aquí se ve atrasado: se pone donde de verdad estaba
+        boolean late = c.distanceTo(real) > 0.8 && Victims.on(v) == null;
+        if (late) {
+            c = real;
+            v.setPos(m.x(), m.y(), m.z());
+            v.setOldPosAndRot();
+        }
         if (m.how() == Gore.BLEED) {
             if (Config.BLOOD.get()) hurt(level, v, c, dir, m.power(), kind);
             return;

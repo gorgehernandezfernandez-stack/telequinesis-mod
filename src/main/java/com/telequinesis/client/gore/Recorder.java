@@ -29,7 +29,10 @@ final class Recorder implements MultiBufferSource {
     private static boolean useful(RenderType t) {
         if (t.format() != DefaultVertexFormat.NEW_ENTITY || t.mode() != VertexFormat.Mode.QUADS) return false;
         String s = t.toString();
-        return !s.contains("glint") && !s.contains("swirl") && !s.contains("outline") && !s.contains("textures/atlas/") && !s.contains("crumbling");
+        // la descripción completa trae la palabra "outline" en todos: para eso solo cuenta el nombre
+        int end = s.indexOf(':');
+        String name = end > 0 ? s.substring(0, end) : s;
+        return !name.contains("glint") && !name.contains("swirl") && !name.contains("outline") && !name.contains("crumbling") && !s.contains("textures/atlas/");
     }
 
     private final class Sink implements VertexConsumer {

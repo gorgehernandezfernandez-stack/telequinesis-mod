@@ -27,7 +27,7 @@ final class Guion {
     /** Cuántas criaturas vivas quedan cerca. */
     private int alive() {
         ServerPlayer p = d.serverPlayer();
-        return p == null ? -1 : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> !(e instanceof Player) && e.isAlive()).size();
+        return p == null ? -1 : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> !(e instanceof Player) && e.isAlive() && e.getTags().contains("prueba")).size();
     }
 
     private void clean(float yaw, float pitch) {
@@ -38,7 +38,7 @@ final class Guion {
     }
 
     private void mob(String type, double x, double z, String extra) {
-        d.command("summon " + type + " " + x + " -60 " + z + " {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f]" + extra + "}");
+        d.command("summon " + type + " " + x + " -60 " + z + " {Tags:[\"prueba\"],PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f]" + extra + "}");
     }
 
     private void grab() {
@@ -280,12 +280,14 @@ final class Guion {
         d.pause(6);
         doubleJump();
         d.until("vuela", 30, () -> me().flying());
-        d.look(180, 7);
-        d.pause(6);
+        d.run("apunta al mob", () -> d.chase = true);
+        d.pause(12);
         d.hold(GLFW.GLFW_KEY_W, true);
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
-        d.burst("34-atravesar", 22, 2);
+        d.pause(6);
+        d.burst("34-atravesar", 26, 1);
         d.shots();
+        d.run("ya no apunta", () -> d.chase = false);
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
         d.hold(GLFW.GLFW_KEY_W, false);
         d.note("34-atravesar: quedan", this::alive);

@@ -15,17 +15,24 @@ import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.RenderTypeHelper;
+import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -198,8 +205,9 @@ public final class MinecraftCanvas extends FxCanvas {
         BlockState state = Block.stateById(material);
         if (half > 0.4f) {
             // bloque completo: se usa su modelo real
-            float b = Math.max(0f, (light - 0.10f) / 0.90f);
-            int level = Math.max(0, Math.min(15, Math.round(15f * 4f * b / (1f + 3f * b))));
+            Minecraft mc = Minecraft.getInstance();
+            BlockPos at = BlockPos.containing(p.x, p.y, p.z);
+            int packed = mc.level == null ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(mc.level, at.above());
             stack.pushPose();
             stack.translate(p.x - cam.x, p.y - cam.y, p.z - cam.z);
             stack.mulPose(Axis.ZP.rotation(az));
@@ -208,7 +216,13 @@ public final class MinecraftCanvas extends FxCanvas {
             float s = half * 2f;
             stack.scale(s, s, s);
             stack.translate(-0.5f, -0.5f, -0.5f);
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, stack, blocks, LightTexture.pack(level, 0), OverlayTexture.NO_OVERLAY);
+            // igual que lo dibuja el juego, pero con el verde del lugar y no uno genérico
+            BakedModel model = mc.getBlockRenderer().getBlockModel(state);
+            int tone = mc.getBlockColors().getColor(state, mc.level, at, 0);
+            float r = tone == -1 ? 1f : (tone >> 16 & 255) / 255f, g = tone == -1 ? 1f : (tone >> 8 & 255) / 255f, b = tone == -1 ? 1f : (tone & 255) / 255f;
+            for (RenderType t : model.getRenderTypes(state, RandomSource.create(42L), ModelData.EMPTY)) {
+                mc.getBlockRenderer().getModelRenderer().renderModel(stack.last(), blocks.getBuffer(RenderTypeHelper.getEntityRenderType(t, false)), state, model, r, g, b, packed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, t);
+            }
             stack.popPose();
             anyBlock = true;
             return;
