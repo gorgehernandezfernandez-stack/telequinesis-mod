@@ -26,7 +26,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -60,6 +64,7 @@ public final class ServerPsi {
     private int idle = 100;
     private S2CState last;
     private int sinceSync;
+    private ServerLevel place;
 
     private record Task(int[] left, Runnable run) {}
 
@@ -72,6 +77,7 @@ public final class ServerPsi {
     ServerPsi(ServerPlayer player, PsiData data) {
         this.player = player;
         this.data = data;
+        this.place = player.serverLevel();
         this.mag = new MagPsi(this);
         this.vitality = new Vitality(player, data);
     }
@@ -89,6 +95,7 @@ public final class ServerPsi {
             return;
         }
         if (!data.active) return;
+        arrive();
         switch (action) {
             case CAST -> cast(Ability.byId(arg % 100), arg >= 100);
             case LIFT -> {
@@ -266,6 +273,26 @@ public final class ServerPsi {
         setFlying(false);
     }
 
+    /** Si cruzó un portal, lo que estaba haciendo se quedó del otro lado. Solo sigue volando. */
+    private void arrive() {
+        if (player.serverLevel() == place) return;
+        tasks.clear();
+        cancelAct();
+        letGo();
+        headKey = false;
+        stuck.clear();
+        vortex = null;
+        mag.stop();
+        place = player.serverLevel();
+        mag.arrive(place);
+    }
+
+    /** Este cuerpo ya no se va a usar: lo que traía flotando hecho cuchilla pasa al nuevo. */
+    void leave(Player now) {
+        for (ItemStack s : mag.salvage()) now.getInventory().placeItemBackInInventory(s);
+        shutdown();
+    }
+
     /** El jugador se fue o cambió de cuerpo. */
     public void shutdown() {
         stopAll();
@@ -276,6 +303,7 @@ public final class ServerPsi {
     // ------------------------------------------------------------------ cada tick
 
     public void tick() {
+        arrive();
         for (int i = 0; i < data.cooldown.length; i++) if (data.cooldown[i] > 0) data.cooldown[i]--;
         if (punchWait > 0) punchWait--;
         if (comboTimer > 0 && --comboTimer == 0) combo = 0;
@@ -666,7 +694,7 @@ public final class ServerPsi {
                 double d = Aim.center(e).distanceTo(c), k = 1 - d / (WAVE_RADIUS + 2);
                 Vec3 out = Aim.center(e).subtract(c).add(0, 0.35, 0).normalize();
                 if (e instanceof LivingEntity l && Carnage.hit(player, l, d < 5.5 ? Gore.MIST : Gore.BURST, 6 + 52 * k * k, out, (float) (0.9 + k))) continue;
-                if (e instanceof Projectile p) p.setOwner(player);
+                if (e instanceof Projectile p) claim(p);
                 shove(e, out.scale(3.0 * k + 0.5).scale(1.2 - Mass.strain(Mass.of(e)) * 0.8), true);
             }
             Terrain.shatter(player, c, 6.0, 0.35f, 110);
@@ -972,11 +1000,16 @@ public final class ServerPsi {
         Vec3 n = p.position().subtract(chest()).normalize();
         fx(FxType.RIPPLE, chest().add(n.scale(0.9)), n, 1f);
         sound(ModRegistry.S_SHIELD_HIT.get(), 0.8f, 0.9f + player.getRandom().nextFloat() * 0.3f);
-        p.setOwner(player);
+        claim(p);
         p.setDeltaMovement(n.scale(v.length() * 0.45).add(0, 0.15, 0));
         p.hurtMarked = true;
         spend(1.5);
         return true;
+    }
+
+    /** Lo que rebota ya es suyo. Las perlas y los anzuelos no: jalarían al que se cubrió. */
+    void claim(Projectile p) {
+        if (!(p instanceof ThrownEnderpearl) && !(p instanceof FishingHook)) p.setOwner(player);
     }
 
     // ------------------------------------------------------------------ ayudas

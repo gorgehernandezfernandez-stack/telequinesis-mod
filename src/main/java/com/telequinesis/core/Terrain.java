@@ -71,6 +71,7 @@ public final class Terrain {
         ServerLevel level = p.serverLevel();
         for (Direction d : Direction.values()) {
             BlockPos q = hole.relative(d);
+            if (!level.isLoaded(q)) continue;
             BlockState s = level.getBlockState(q);
             if (s.isAir()) continue;
             FluidState f = s.getFluidState();

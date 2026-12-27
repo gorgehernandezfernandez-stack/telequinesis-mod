@@ -27,7 +27,7 @@ public enum Alloy {
     public static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static final Set<String> IRON = Set.of("iron", "steel", "anvil", "chain", "chainmail", "hopper", "cauldron", "rail", "lantern", "bucket", "shears",
-            "minecart", "piston", "compass", "stonecutter", "tripwire", "smithing", "blast", "heavy", "crossbow", "shield", "spyglass");
+            "minecart", "piston", "compass", "stonecutter", "hook", "smithing", "blast", "heavy", "crossbow", "shield", "spyglass");
     private static final Set<String> GOLD = Set.of("gold", "golden", "gilded", "bell", "powered", "clock", "light");
     private static final Set<String> COPPER = Set.of("copper", "lightning");
     private static final Set<String> NETHER = Set.of("netherite", "debris", "lodestone");

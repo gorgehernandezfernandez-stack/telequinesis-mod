@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -43,6 +44,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -79,12 +82,14 @@ final class MagPsi {
 
     private static final class Meteor {
         double lift, ahead;
-        boolean ready;
+        boolean ready, going;
         int age;
     }
 
     private final List<Blade> swarm = new ArrayList<>();
     private Lance lance;
+    /** Ya está tomando vuelo para aventarlo: sigue siendo suyo hasta que sale. */
+    private boolean going;
     private boolean left;
     private int leftFor;
     private boolean flick;
@@ -101,6 +106,12 @@ final class MagPsi {
     MagPsi(ServerPsi psi) {
         this.psi = psi;
         this.player = psi.player;
+        this.level = player.serverLevel();
+    }
+
+    /** Ya está en otro mundo. */
+    void arrive(ServerLevel now) {
+        level = now;
     }
 
     static boolean isCaged(Entity e) {
@@ -148,9 +159,9 @@ final class MagPsi {
         }
         if (psi.busy() || psi.grip() != null || dome > 0) return;
         if (clod != null) throwClod();
-        else if (meteor != null && meteor.ready) throwMeteor();
-        else if (lance != null) throwLance();
-        else if (!swarm.isEmpty()) {
+        else if (meteor != null && meteor.ready && !meteor.going) throwMeteor();
+        else if (lance != null && !going) throwLance();
+        else if (lance == null && !swarm.isEmpty()) {
             if (what == 2) gather();
             else fire();
         }
@@ -159,10 +170,6 @@ final class MagPsi {
     // ------------------------------------------------------------------ cada tick
 
     void tick() {
-        if (player.serverLevel() != level) {
-            if (level != null) stop();
-            level = player.serverLevel();
-        }
         if (left && !psi.busy() && psi.grip() == null && lance == null && !swarm.isEmpty()) {
             // con el botón apretado salen todas, cada vez más seguidas
             leftFor++;
@@ -196,8 +203,8 @@ final class MagPsi {
         int f = 0;
         if (shield) f |= S2CState.SHIELD;
         if (domeKey && dome > 0) f |= S2CState.DOME;
-        if (lance != null) f |= S2CState.LANCE;
-        if (meteor != null && meteor.ready) f |= S2CState.METEOR;
+        if (lance != null && !going) f |= S2CState.LANCE;
+        if (meteor != null && meteor.ready && !meteor.going) f |= S2CState.METEOR;
         if (clod != null) f |= S2CState.CLOD;
         if (g != null && g.strip && Alloy.armored(g.target) > 0) f |= S2CState.STRIP;
         return f;
@@ -269,15 +276,25 @@ final class MagPsi {
 
     private void dropSwarm() {
         if (swarm.isEmpty() && lance == null) return;
-        for (Blade b : swarm) giveBack(b.item);
-        if (lance != null) for (ItemStack s : lance.items) giveBack(s);
-        swarm.clear();
-        lance = null;
+        for (ItemStack s : salvage()) giveBack(s);
         send(S2CMetal.Kind.DROP, 0, 0, player.position());
         psi.sound(ModRegistry.S_CLANG.get(), 0.7f, 1.2f);
     }
 
+    /** Todo deja de flotar. @return los objetos de los que salieron esas piezas */
+    List<ItemStack> salvage() {
+        List<ItemStack> out = new ArrayList<>();
+        for (Blade b : swarm) if (!b.item.isEmpty()) out.add(b.item);
+        if (lance != null) out.addAll(lance.items);
+        swarm.clear();
+        lance = null;
+        going = false;
+        return out;
+    }
+
+    /** Vuelve a su inventario; si no cabe (o ya se murió), cae a sus pies. */
     private void giveBack(ItemStack s) {
+        if (player.isAlive()) player.getInventory().add(s);
         if (!s.isEmpty()) player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY() + 0.6, player.getZ(), s));
     }
 
@@ -377,10 +394,13 @@ final class MagPsi {
 
     private void throwLance() {
         Lance l = lance;
-        lance = null;
+        going = true;
         psi.anim(ClipId.SPEAR);
         psi.sound(ModRegistry.S_HOLD_STRAIN.get(), 0.7f, 1.9f);
         after(ClipId.SPEAR.strike, () -> {
+            if (lance != l) return;
+            lance = null;
+            going = false;
             LivingEntity v = mark(64, 0.975);
             Vec3 from = player.getEyePosition().add(right().scale(0.55)).add(0, 0.55, 0).add(player.getLookAngle().scale(0.4));
             ItemStack first = l.items.isEmpty() ? ItemStack.EMPTY : l.items.get(0);
@@ -424,7 +444,8 @@ final class MagPsi {
             double d = to.length() - e.getBbWidth() * 0.45;
             Vec3 n = to.lengthSqr() < 0.01 ? player.getLookAngle() : to.normalize(), v = e.getDeltaMovement();
             if (e instanceof Projectile p) {
-                if (d > radius + v.length() || v.dot(n) >= -0.02 || p.getOwner() == player && p.tickCount < 6) continue;
+                // lo suyo pasa: si no, un tridente con lealtad nunca volvería
+                if (d > radius + v.length() || v.dot(n) >= -0.02 || p.getOwner() == player) continue;
                 bounce(p, c.add(n.scale(radius)), n, iron);
                 continue;
             }
@@ -448,7 +469,7 @@ final class MagPsi {
             return;
         }
         double speed = Math.max(0.35, p.getDeltaMovement().length() * 0.55);
-        p.setOwner(player);
+        psi.claim(p);
         p.setDeltaMovement(n.scale(speed).add((rnd().nextDouble() - 0.5) * 0.2, 0.12, (rnd().nextDouble() - 0.5) * 0.2));
         if (p instanceof AbstractHurtingProjectile h) {
             h.xPower = n.x * 0.1;
@@ -503,7 +524,8 @@ final class MagPsi {
             double high = room(c.add(0, 1.8, 0), RAIN_HIGH) - 0.6;
             Net.metal(level, c, S2CMetal.of(S2CMetal.Kind.RAIN, player.getId(), rnd().nextInt(1 << 20), 0, 0, c, Vec3.ZERO, (float) RAIN_REACH, (float) high));
             after(MetalPath.RAIN_UP + MetalPath.RAIN_HANG - ClipId.RAIN_DOWN.strike, () -> psi.anim(ClipId.RAIN_DOWN));
-            after(MetalPath.RAIN_UP + MetalPath.RAIN_HANG, () -> pour(c, high));
+            // lo que ya está arriba cae, aunque apague el poder
+            psi.later(MetalPath.RAIN_UP + MetalPath.RAIN_HANG, () -> pour(c, high));
         });
     }
 
@@ -531,14 +553,14 @@ final class MagPsi {
         int each = MetalPath.rainEach(ids.length);
         for (int i = 0; i < Math.min(MetalPath.RAIN_COUNT, ids.length * each); i++) {
             LivingEntity v = list.get(i % ids.length);
-            after(MetalPath.rainDelay(i) + MetalPath.RAIN_FALL, () -> {
+            psi.later(MetalPath.rainDelay(i) + MetalPath.RAIN_FALL, () -> {
                 if (!v.isAlive() || v.level() != level) return;
                 Carnage.hit(player, v, Gore.STAB, 42, new Vec3(0, -1, 0), 1f);
                 psi.soundAt(v.position(), ModRegistry.S_STICK.get(), 0.9f, 0.85f + rnd().nextFloat() * 0.2f);
             });
         }
         for (int i = 0; i < 5; i++) {
-            after(MetalPath.RAIN_FALL + i * 2, () -> {
+            psi.later(MetalPath.RAIN_FALL + i * 2, () -> {
                 double a = rnd().nextDouble() * 6.28, r = rnd().nextDouble() * 9;
                 psi.soundAt(c.add(Math.cos(a) * r, 0, Math.sin(a) * r), ModRegistry.S_STICK.get(), 1.3f, 0.7f + rnd().nextFloat() * 0.3f);
             });
@@ -551,6 +573,7 @@ final class MagPsi {
         LivingEntity v = psi.victim();
         if (v == null) {
             if (!cages.isEmpty()) {
+                if (!psi.cool(Ability.CAGE, 6)) return;
                 while (!cages.isEmpty()) open(cages.get(0));
                 psi.anim(ClipId.SHIELD_OFF);
                 return;
@@ -560,6 +583,7 @@ final class MagPsi {
             return;
         }
         for (Cage c : cages) if (c.v == v) {
+            if (!psi.cool(Ability.CAGE, 6)) return;
             open(c);
             psi.anim(ClipId.SHIELD_OFF);
             return;
@@ -600,8 +624,8 @@ final class MagPsi {
     private void open(Cage c) {
         cages.remove(c);
         CAGED.remove(c.v);
-        Net.metal(player.serverLevel(), c.at, S2CMetal.of(S2CMetal.Kind.CAGE, player.getId(), c.v.getId(), 0, 0, c.at, Vec3.ZERO, 0f, 0f));
-        psi.soundAt(c.at, ModRegistry.S_PLATE.get(), 0.7f, 1.5f);
+        Net.metal(level, c.at, S2CMetal.of(S2CMetal.Kind.CAGE, player.getId(), c.v.getId(), 0, 0, c.at, Vec3.ZERO, 0f, 0f));
+        level.playSound(null, c.at.x, c.at.y, c.at.z, ModRegistry.S_PLATE.get(), SoundSource.PLAYERS, 0.7f, 1.5f);
     }
 
     /** Si estaba en una prisión, sale de ella (lo van a agarrar). */
@@ -674,6 +698,11 @@ final class MagPsi {
 
     private boolean take(BlockPos p) {
         BlockState s = level.getBlockState(p);
+        // de una puerta se toma la mitad de abajo: la de arriba se va con ella y no suelta otra
+        if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            p = p.below();
+            s = level.getBlockState(p);
+        }
         Alloy m = Alloy.of(s);
         if (m == null) return false;
         boolean real = Terrain.allowed(player, p), full = s.isCollisionShapeFullBlock(level, p);
@@ -882,6 +911,8 @@ final class MagPsi {
                 psi.say("meteor");
                 return;
             }
+            // dos toques seguidos no lo cancelan
+            if (meteor.age < 12) return;
             psi.cancelAct();
             meteor = null;
             send(S2CMetal.Kind.DROP, 2, 0, player.position());
@@ -924,13 +955,18 @@ final class MagPsi {
     }
 
     private void throwMeteor() {
-        Vec3 from = meteorAt();
-        meteor = null;
+        Meteor m = meteor;
+        m.going = true;
         psi.anim(ClipId.METEOR_THROW);
         psi.sound(ModRegistry.S_HOLD_STRAIN.get(), 0.9f, 1.3f);
         after(ClipId.METEOR_THROW.strike, () -> {
+            if (meteor != m) return;
+            Vec3 from = meteorAt();
+            meteor = null;
             LivingEntity v = mark(80, 0.985);
             Vec3 to = v != null ? v.position() : Aim.point(player, 100);
+            // si mira a lo lejos y no hay nada, cae al piso de allá en vez de perderse
+            if (v == null && player.getLookAngle().y < 0.2) to = new Vec3(to.x, Aim.ground(player, to, 90), to.z);
             MetalShot.launch(player, next++, MetalPath.METEOR, Alloy.HIERRO, 1f, from, to, ItemStack.EMPTY, v);
             psi.soundAt(from, ModRegistry.S_FALL.get(), 4f, 1f);
         });

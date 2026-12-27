@@ -63,7 +63,7 @@ final class MetalShot {
     static void launch(ServerPlayer owner, int id, int shape, Alloy metal, float size, Vec3 from, Vec3 to, ItemStack item, @Nullable Entity target) {
         Vec3 d = to.subtract(from);
         d = d.lengthSqr() < 0.01 ? owner.getLookAngle() : d.normalize();
-        double range = shape == MetalPath.METEOR ? 110 : 72;
+        double range = Aim.loaded(owner.level(), from, d, shape == MetalPath.METEOR ? 110 : 72);
         BlockHitResult hit = owner.level().clip(new ClipContext(from, from.add(d.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
         boolean wall = hit.getType() == HitResult.Type.BLOCK;
         double len = wall ? hit.getLocation().distanceTo(from) : range;
@@ -77,6 +77,18 @@ final class MetalShot {
         ALL.addAll(NEW);
         NEW.clear();
         ALL.removeIf(s -> !s.tick());
+    }
+
+    /** Suelta de una vez todos los objetos que siguen en el aire o clavados. */
+    static void flush() {
+        ALL.addAll(NEW);
+        NEW.clear();
+        for (MetalShot s : ALL) {
+            if (s.item.isEmpty()) continue;
+            if (s.end == null) s.end = s.from.add(s.dir.scale(Math.min(s.len, MetalPath.travelled(s.shape, s.age))));
+            s.give();
+        }
+        ALL.clear();
     }
 
     static void clear() {

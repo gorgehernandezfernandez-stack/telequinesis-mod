@@ -73,6 +73,12 @@ public class PsiData {
         return server;
     }
 
+    /** Al cambiar de cuerpo sin morir (volver del End): el de antes suelta todo. */
+    void leave(Player now) {
+        if (server != null) server.leave(now);
+        server = null;
+    }
+
     public void save(CompoundTag tag) {
         tag.put("Items", items.serializeNBT());
         tag.putBoolean("Claimed", claimed);

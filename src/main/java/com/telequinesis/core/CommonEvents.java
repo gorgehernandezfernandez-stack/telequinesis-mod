@@ -19,6 +19,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -43,6 +44,7 @@ public final class CommonEvents {
         PsiData old = PsiData.of(event.getOriginal());
         PsiData now = PsiData.of(event.getEntity());
         if (old != null && now != null) {
+            old.leave(event.getEntity());
             now.copyFrom(old);
             // al revivir se empieza con la vida llena
             if (event.isWasDeath()) now.life = 1f;
@@ -62,6 +64,12 @@ public final class CommonEvents {
         if (event.phase != TickEvent.Phase.END) return;
         Thrown.tickAll();
         MetalShot.tickAll();
+    }
+
+    /** Antes de guardar: lo que venga de un objeto y siga en el aire cae ya, para que no se pierda. */
+    @SubscribeEvent
+    public static void stopping(ServerStoppingEvent event) {
+        MetalShot.flush();
     }
 
     @SubscribeEvent

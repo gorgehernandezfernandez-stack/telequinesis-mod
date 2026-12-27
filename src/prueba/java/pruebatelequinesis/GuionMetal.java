@@ -4,6 +4,7 @@ import com.telequinesis.ModRegistry;
 import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.client.mag.Uproot;
+import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
 import com.telequinesis.core.Sect;
 import com.telequinesis.entity.ClodEntity;
@@ -16,7 +17,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
@@ -77,7 +81,7 @@ final class GuionMetal {
         d.pause(2);
         d.tap(GLFW.GLFW_KEY_V);
         d.until("prendido otra vez", 20, () -> me().active());
-        d.command("kill @e[type=!player]", "fill -14 -64 -14 14 -61 14 dirt", "fill -14 -61 -14 14 -61 14 grass_block", "fill -14 -60 -14 14 -50 14 air",
+        d.command("clear @p", "kill @e[type=!player]", "fill -14 -64 -14 14 -61 14 dirt", "fill -14 -61 -14 14 -61 14 grass_block", "fill -14 -60 -14 14 -50 14 air",
                 "fill -14 -64 14 14 -61 34 dirt", "fill -14 -61 14 14 -61 34 grass_block", "fill -14 -60 14 14 -50 34 air", "tp @p 0.5 -60 0.5 " + yaw + " " + pitch);
         d.look(yaw, pitch);
         d.pause(14);
@@ -144,6 +148,7 @@ final class GuionMetal {
         dome();
         bury();
         golem();
+        portal();
         rest();
         d.note("en el piso", g.floor::toString);
         d.check("nada dura mas de 2 segundos en el piso", () -> g.floor.topPiece <= 41 && g.floor.topStain <= 41);
@@ -384,6 +389,93 @@ final class GuionMetal {
         d.check("en el pasto no hay metal", () -> me().ammo() <= 1);
         d.tap(R);
         d.pause(10);
+
+        // una puerta es una sola pieza, aunque se le apunte a la mitad de arriba
+        stage(0, 1);
+        d.command("setblock 0 -60 5 iron_door[half=lower]", "setblock 0 -59 5 iron_door[half=upper]");
+        d.pause(6);
+        d.tap(G);
+        d.until("puerta de hierro: una cuchilla", 40, () -> me().ammo() == 1 && block(0, -60, 5).isAir() && block(0, -59, 5).isAir());
+        d.pause(8);
+        d.check("y no suelta otra puerta", () -> near(ItemEntity.class, 40).isEmpty());
+        off();
+        d.until("al apagar vuelve a su inventario", 40, () -> has(Items.IRON_DOOR) == 1 && near(ItemEntity.class, 40).isEmpty());
+
+        // aventar el pico y apagar el poder al mismo tiempo: los lingotes no se pierden
+        stage(0, 14);
+        d.command("summon item 0.5 -59.5 5.5 {Item:{id:\"minecraft:gold_ingot\",Count:4b},PickupDelay:200}");
+        d.pause(12);
+        d.tap(G);
+        d.until("4 lingotes: 4 cuchillas", 40, () -> me().ammo() == 4);
+        d.pause(8);
+        d.click(1);
+        d.until("un pico de oro", 60, () -> me().lance());
+        d.pause(6);
+        d.button(0, true);
+        d.pause(2);
+        d.hold(GLFW.GLFW_KEY_V, true);
+        d.pause(2);
+        d.hold(GLFW.GLFW_KEY_V, false);
+        d.button(0, false);
+        d.until("aventar y apagar a la vez", 30, () -> !me().active());
+        d.pause(20);
+        d.note("  lingotes", () -> has(Items.GOLD_INGOT) + " en la mano, " + near(ItemEntity.class, 60).size() + " en el piso");
+        d.until("no se pierde ningun lingote", 160, () -> has(Items.GOLD_INGOT) + near(ItemEntity.class, 90).stream().mapToInt(i -> i.getItem().getCount()).sum() == 4);
+        d.check("ni se queda nada flotando", () -> Magnets.counts()[0] == 0);
+        d.tap(GLFW.GLFW_KEY_V);
+        d.until("prende de nuevo", 20, () -> me().active());
+    }
+
+    private int has(Item i) {
+        return sp().getInventory().countItem(i);
+    }
+
+    private void off() {
+        d.tap(GLFW.GLFW_KEY_V);
+        d.until("se apaga", 30, () -> !me().active());
+        d.tap(GLFW.GLFW_KEY_V);
+        d.until("se prende", 30, () -> me().active());
+    }
+
+    // ------------------------------------------------------------------ cruzar un portal a medio poder
+
+    private void portal() {
+        sect(Sect.MAG1);
+        stage(0, 14);
+        d.eyes();
+        d.command("setblock 0 -60 5 iron_block");
+        d.pause(6);
+        d.tap(G);
+        d.until("una cuchilla para el viaje", 40, () -> me().ammo() == 1);
+        sect(Sect.MAG2);
+        d.look(0, -20);
+        d.pause(4);
+        d.tap(Z);
+        d.pause(30);
+        d.command("execute in minecraft:the_nether run tp @p 0.5 129 0.5");
+        d.until("cruza al Nether con el meteoro a medias", 1200, () -> d.mc.level != null && d.mc.level.dimension() == Level.NETHER && d.mc.player != null && d.mc.screen == null);
+        d.pause(100);
+        d.check("sigue vivo, con el poder prendido y sin meteoro", () -> sp().isAlive() && me() != null && me().active() && !me().meteor() && me().ammo() == 0);
+        d.check("la cuchilla volvio a su inventario", () -> has(Items.IRON_BLOCK) == 1);
+        d.run("sin espera", () -> d.onServer(s -> {
+            PsiData.of(sp()).cooldown[Ability.METEOR.ordinal()] = 0;
+            PsiData.of(sp()).energy = 100f;
+        }));
+        d.pause(4);
+        d.tap(Z);
+        d.until("alla tambien se forma", 160, () -> me().meteor());
+        d.shot("m46-nether");
+        d.shots();
+        d.look(0, 30);
+        d.pause(4);
+        d.click(0);
+        d.pause(60);
+        d.shot("m46-nether-despues");
+        d.shots();
+        d.command("execute in minecraft:overworld run tp @p 0.5 -60 0.5 0 0");
+        d.until("y regresa", 1200, () -> d.mc.level != null && d.mc.level.dimension() == Level.OVERWORLD && d.mc.player != null && d.mc.screen == null);
+        d.pause(30);
+        d.check("con sus 500 de vida", () -> d.mc.player.getMaxHealth() == 500f && sp().getHealth() > 400f);
     }
 
     // ------------------------------------------------------------------ pedazo de piso
@@ -707,12 +799,20 @@ final class GuionMetal {
         d.shot("m50-apagado");
         d.shots();
         d.check("sin poder encendido sigue teniendo 500", () -> d.mc.player.getMaxHealth() == 500f);
+        d.tap(GLFW.GLFW_KEY_V);
+        d.until("otra vez prendido", 30, () -> me().active());
+        d.command("clear @p", "setblock 0 -60 5 iron_block");
+        d.look(0, 14);
+        d.pause(6);
+        d.tap(G);
+        d.until("con una cuchilla de hierro flotando", 40, () -> me().ammo() == 1);
         d.run("trae 300 de vida", () -> d.onServer(s -> sp().setHealth(300f)));
         d.pause(4);
         d.run("sale del End como lo hace el juego", () -> d.onServer(s -> sp().connection.player = s.getPlayerList().respawn(sp(), true)));
         d.pause(20);
         d.note("  vida", () -> d.mc.player.getHealth() + " de " + d.mc.player.getMaxHealth());
         d.until("al volver del End conserva nucleo y vida", 60, () -> d.mc.player.getMaxHealth() == 500f && Math.abs(d.mc.player.getHealth() - 300f) < 25f && PsiData.of(sp()).hasPower());
+        d.check("y la cuchilla que traia volvio a ser suya", () -> has(Items.IRON_BLOCK) == 1);
         d.command("kill @p");
         d.until("pantalla de muerte", 60, () -> d.mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
         d.run("revive", () -> d.mc.player.respawn());

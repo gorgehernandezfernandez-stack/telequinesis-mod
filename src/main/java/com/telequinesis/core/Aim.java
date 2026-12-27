@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -46,8 +48,23 @@ public final class Aim {
     }
 
     public static BlockHitResult block(Player p, double range) {
-        Vec3 eye = p.getEyePosition();
-        return p.level().clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(range)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        return p.level().clip(new ClipContext(eye, eye.add(look.scale(loaded(p.level(), eye, look, range))), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
+    }
+
+    /**
+     * Hasta dónde llega una línea sin salirse del terreno cargado.
+     * Preguntar más lejos obligaría al servidor a crear ese terreno ahí mismo, y el juego se congelaría.
+     */
+    static double loaded(Level level, Vec3 from, Vec3 dir, double range) {
+        if (level.isClientSide || range <= 16) return range;
+        for (double t = 0; t < range; ) {
+            double next = Math.min(range, t + 6);
+            Vec3 q = from.add(dir.scale(next));
+            if (!level.getChunkSource().hasChunk(Mth.floor(q.x) >> 4, Mth.floor(q.z) >> 4)) return t;
+            t = next;
+        }
+        return range;
     }
 
     /** Punto del mundo al que se está mirando. */
