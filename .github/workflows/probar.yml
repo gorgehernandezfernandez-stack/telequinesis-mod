@@ -32,6 +32,20 @@ jobs:
           ls -l build/libs build/prueba build/instalador
       - name: Instalar Forge como en un launcher normal
         run: python3 .github/prueba/instalar.py build/instalador/*.jar mc
+      - name: Mundo hecho con la version anterior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p mc/mods salida
+          cp src/prueba/options.txt mc/options.txt
+          cp build/prueba/prueba-*.jar mc/mods/
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
+          gh release download ultimo -p telequinesis.jar -D mc/mods
+          JAVA_TOOL_OPTIONS=-Dprueba.modo=sembrar timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > salida/anterior.txt 2>&1 || true
+          rm mc/mods/telequinesis.jar
+          cp build/libs/telequinesis-*.jar mc/mods/
+          JAVA_TOOL_OPTIONS=-Dprueba.modo=abrir timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > salida/actualizado.txt 2>&1 || true
+          cat mc/prueba/resultado.txt || true
       - name: Abrir el juego y probar los poderes
         run: |
           mkdir -p mc/mods

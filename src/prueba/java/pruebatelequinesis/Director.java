@@ -47,6 +47,8 @@ public final class Director {
     private final Deque<Paso> steps = new ArrayDeque<>();
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private final long born = System.currentTimeMillis();
+    /** completo: todos los poderes; sembrar y abrir: mundos de otra versión. */
+    private final String mode = System.getProperty("prueba.modo", "completo");
     private boolean started, finished;
     private int ticks, frames;
     private long fpsFrom = System.currentTimeMillis();
@@ -66,7 +68,7 @@ public final class Director {
 
     Director() {
         out.mkdirs();
-        log("== inicio ==");
+        log("== inicio " + mode + " ==");
     }
 
     // ------------------------------------------------------------------ pasos
@@ -334,11 +336,17 @@ public final class Director {
             }
             started = true;
             log("menu principal listo en " + (System.currentTimeMillis() - born) / 1000 + " s");
-            createWorld();
-            until("el mundo cargo", 2400, () -> mc.level != null && mc.player != null && mc.screen == null && serverPlayer() != null);
-            pause(40);
+            if (!mode.equals("abrir")) {
+                createWorld(mode.equals("completo") ? "prueba" : Mundos.NAME);
+                until("el mundo cargo", 2400, () -> mc.level != null && mc.player != null && mc.screen == null && serverPlayer() != null);
+                pause(40);
+            }
             try {
-                new Guion(this).escribir();
+                switch (mode) {
+                    case "sembrar" -> new Mundos(this).sembrar();
+                    case "abrir" -> new Mundos(this).abrir();
+                    default -> new Guion(this).escribir();
+                }
             } catch (Throwable t) {
                 fail("guion", t);
             }
@@ -361,9 +369,9 @@ public final class Director {
         }
     }
 
-    private void createWorld() {
-        LevelSettings settings = new LevelSettings("prueba", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-        mc.createWorldOpenFlows().createFreshLevel("prueba", settings, new WorldOptions(7L, false, false),
+    private void createWorld(String name) {
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(7L, false, false),
                 access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
     }
 
