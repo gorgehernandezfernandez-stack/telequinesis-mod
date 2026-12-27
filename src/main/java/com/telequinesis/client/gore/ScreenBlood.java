@@ -1,0 +1,63 @@
+package com.telequinesis.client.gore;
+
+import com.telequinesis.Config;
+import com.telequinesis.Telequinesis;
+import com.telequinesis.client.gui.Draw2D;
+import com.telequinesis.core.Blood;
+import com.telequinesis.fx.Palette;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/** Gotas que quedan en la cara (la pantalla): caen de golpe, escurren y se van borrando. */
+public final class ScreenBlood {
+    private static final ResourceLocation TEXTURE = Telequinesis.id("textures/gui/salpicadura.png");
+    private static final List<Blot> BLOTS = new ArrayList<>();
+    private static final Random RND = new Random();
+
+    private static final class Blot {
+        float x, y, size, slide, age, life;
+        int cell, rgb;
+    }
+
+    private ScreenBlood() {}
+
+    static void clear() {
+        BLOTS.clear();
+    }
+
+    static void hit(float force, Blood kind) {
+        if (!Config.SCREEN_BLOOD.get() || !kind.liquid || force <= 0.03f) return;
+        int n = Math.min(12, 1 + (int) (force * 11));
+        for (int i = 0; i < n && BLOTS.size() < 26; i++) {
+            Blot b = new Blot();
+            // casi todas en las orillas: el centro queda libre para seguir viendo
+            double a = RND.nextDouble() * Math.PI * 2, r = 0.62 + RND.nextDouble() * 0.45;
+            b.x = 0.5f + (float) (Math.cos(a) * r * 0.55);
+            b.y = 0.5f + (float) (Math.sin(a) * r * 0.55);
+            b.size = (0.10f + RND.nextFloat() * 0.24f) * (0.6f + 0.6f * force);
+            b.slide = 0.0002f + RND.nextFloat() * 0.0009f;
+            b.life = 90 + RND.nextInt(90);
+            b.cell = RND.nextInt(4);
+            b.rgb = kind.fresh;
+            BLOTS.add(b);
+        }
+    }
+
+    static void tick() {
+        BLOTS.removeIf(b -> ++b.age >= b.life);
+        for (Blot b : BLOTS) b.y += b.slide * Math.min(1f, b.age / 20f);
+    }
+
+    public static void render(GuiGraphics g, float pt, int width, int height) {
+        for (Blot b : BLOTS) {
+            float t = b.age + pt, in = Mth.clamp(t / 1.5f, 0f, 1f), out = Mth.clamp((b.life - t) / 55f, 0f, 1f);
+            int s = Math.round(b.size * height * 2f * (0.7f + 0.3f * in));
+            int x = Math.round(b.x * width - s / 2f), y = Math.round((b.y + b.slide * pt) * height - s / 2f);
+            Draw2D.texture(g, TEXTURE, x, y, s, s, (b.cell & 1) * 128, (b.cell >> 1) * 128, 128, 128, 256, 256, Palette.mix(b.rgb, 0, 0.25f), 0.80f * in * out);
+        }
+    }
+}

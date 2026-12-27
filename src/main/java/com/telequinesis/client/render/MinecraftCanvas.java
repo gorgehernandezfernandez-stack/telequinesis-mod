@@ -40,6 +40,7 @@ public final class MinecraftCanvas extends FxCanvas {
     private final BufferBuilder solid = new BufferBuilder(1 << 12);
     private final BufferBuilder glow = new BufferBuilder(1 << 17);
     private final BufferBuilder sprite = new BufferBuilder(1 << 15);
+    private final Lens lens = new Lens();
 
     private PoseStack stack;
     private Matrix4f pose;
@@ -57,6 +58,7 @@ public final class MinecraftCanvas extends FxCanvas {
         right = v(camera.getLeftVector()).mul(-1);
         blocks = Minecraft.getInstance().renderBuffers().bufferSource();
         anyBlock = false;
+        lens.begin();
         core.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         pebbles.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         smoke.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -77,6 +79,12 @@ public final class MinecraftCanvas extends FxCanvas {
         RenderSystem.defaultBlendFunc();
         draw(pebbles, GameRenderer::getPositionTexColorShader, TextureAtlas.LOCATION_BLOCKS);
 
+        // primero se dobla lo que ya está dibujado; el polvo y la luz van encima
+        lens.draw(pose);
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(false);
         draw(smoke, GameRenderer::getPositionTexColorShader, ATLAS);
         draw(solid, GameRenderer::getPositionColorShader, null);
@@ -131,6 +139,57 @@ public final class MinecraftCanvas extends FxCanvas {
 
     @Override
     public void sprite(double x, double y, double z, float u, float v, int rgb, float a) { tex(sprite, x, y, z, u, v, rgb, a); }
+
+    @Override
+    public void lens(V3 p, V3 q, float a) {
+        lens.add((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z), (float) (q.x - cam.x), (float) (q.y - cam.y), (float) (q.z - cam.z), a);
+    }
+
+    @Override
+    public void spike(V3 base, double top, double wide, double turn, int material, float light, float wet, int stain) {
+        TextureAtlasSprite icon = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(Block.stateById(material));
+        int rows = 7;
+        double u0 = icon.getU0(), du = icon.getU1() - icon.getU0(), v0 = icon.getV0(), dv = icon.getV1() - icon.getV0();
+        double[][] prev = null;
+        for (int j = 0; j <= rows; j++) {
+            double t = j / (double) rows, w = wide * Math.pow(1 - t, 0.85), y = top * t;
+            // torcida y dispareja, como roca partida
+            double lean = Math.sin(turn * 3) * 0.10 * t * t * top, side = Math.cos(turn * 5) * 0.10 * t * t * top;
+            double[][] now = new double[5][];
+            for (int k = 0; k <= 4; k++) {
+                double a = turn + k * Math.PI / 2 + 0.18 * Math.sin(j * 1.9 + turn), q = w * (1 + 0.16 * Math.sin(j * 2.7 + (k & 3) * 2.1 + turn));
+                now[k] = new double[]{base.x + Math.cos(a) * q + lean, base.y + y, base.z + Math.sin(a) * q + side};
+            }
+            if (prev != null) {
+                double tv0 = v0 + dv * (((j - 1) * 0.45) % 0.55), tv1 = tv0 + dv * 0.44;
+                for (int k = 0; k < 4; k++) {
+                    double mid = turn + k * Math.PI / 2 + Math.PI / 4;
+                    float s = light * (float) (0.72 + 0.20 * Math.cos(mid) + 0.10 * Math.sin(mid)) * (0.80f + 0.20f * (float) t);
+                    // la sangre escurre de la punta hacia abajo, más en unas caras que en otras
+                    double run = 0.45 + 0.25 * Math.sin(k * 2.3 + turn);
+                    int c0 = wetColor(s, (float) clamp01((t - 1.0 / rows - (1 - run)) * 2.4) * wet, stain), c1 = wetColor(s, (float) clamp01((t - (1 - run)) * 2.4) * wet, stain);
+                    corner(prev[k], u0, tv1, c0);
+                    corner(prev[k + 1], u0 + du, tv1, c0);
+                    corner(now[k + 1], u0 + du, tv0, c1);
+                    corner(now[k], u0, tv0, c1);
+                }
+            }
+            prev = now;
+        }
+    }
+
+    private static double clamp01(double v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    private static int wetColor(float light, float wet, int stain) {
+        int g = clamp(light);
+        return com.telequinesis.fx.Palette.mix(g << 16 | g << 8 | g, com.telequinesis.fx.Palette.mix(0, stain, light), wet * 0.86f);
+    }
+
+    private void corner(double[] p, double u, double v, int rgb) {
+        pebbles.vertex(pose, (float) (p[0] - cam.x), (float) (p[1] - cam.y), (float) (p[2] - cam.z)).uv((float) u, (float) v).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255).endVertex();
+    }
 
     private static final float[][] NORMAL = {{0, 1, 0}, {0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
 

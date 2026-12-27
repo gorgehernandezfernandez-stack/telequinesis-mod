@@ -35,14 +35,14 @@ public class CoreItem extends Item {
             data.items.setStackInSlot(PsiData.SOCKET, stack.copyWithCount(1));
             if (!sp.getAbilities().instabuild) stack.shrink(1);
             sp.displayClientMessage(Component.translatable("message.telequinesis.equipped", Component.keybind("key.telequinesis.power")), true);
-            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModRegistry.S_SENSE.get(), SoundSource.PLAYERS, 1f, 1.2f);
+            level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModRegistry.S_EQUIP.get(), SoundSource.PLAYERS, 1f, 1.2f);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.telequinesis.nucleo.tip1").withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.translatable("item.telequinesis.nucleo.tip1").withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable("item.telequinesis.nucleo.tip2").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -7,14 +7,18 @@ import com.telequinesis.ModRegistry;
 import com.telequinesis.Telequinesis;
 import com.telequinesis.anim.M3;
 import com.telequinesis.anim.Rig;
+import com.telequinesis.client.gore.GoreEngine;
+import com.telequinesis.client.gore.GoreRender;
+import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.PowerTab;
-import com.telequinesis.client.gui.WheelScreen;
+import com.telequinesis.core.Ability;
 import com.telequinesis.net.Action;
 import com.telequinesis.net.Net;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -24,15 +28,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.ButtonBlock;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -55,8 +50,11 @@ import org.joml.Quaternionf;
 @Mod.EventBusSubscriber(modid = Telequinesis.ID, value = Dist.CLIENT)
 public final class ClientEvents {
     private static ClientLevel lastLevel;
-    private static boolean grabbing, crushing, spent;
-    private static int punchWait;
+    /** El clic ya hizo algo: hasta que se suelte el botón, no hace nada más. */
+    private static boolean leftSpent, rightSpent;
+    private static boolean headDown;
+    private static boolean jumpDown, wasGameFlying;
+    private static int jumpTimer, punchWait;
     private static final Map<Integer, LoopSound[]> LOOPS = new HashMap<>();
 
     private ClientEvents() {}
@@ -72,6 +70,7 @@ public final class ClientEvents {
         keys(mc, mc.player);
         if (mc.isPaused()) return;
         if (punchWait > 0) punchWait--;
+        GoreEngine.tick(mc.level, mc.player);
         Visuals.tick(mc.level);
         LevelFx.tick(mc.level);
         ClientFx.INSTANCE.tick();
@@ -92,10 +91,12 @@ public final class ClientEvents {
     private static void forget() {
         Visuals.clear();
         LevelFx.clear();
+        GoreEngine.clear();
         ClientFx.INSTANCE.clear();
         FlightController.reset();
         LOOPS.clear();
-        grabbing = crushing = spent = false;
+        leftSpent = rightSpent = headDown = jumpDown = wasGameFlying = false;
+        jumpTimer = 0;
     }
 
     @SubscribeEvent
@@ -108,40 +109,66 @@ public final class ClientEvents {
         boolean on = v != null && v.active();
         while (Keys.POWER.consumeClick()) Net.send(Action.TOGGLE_POWER);
         while (Keys.MENU.consumeClick()) Net.send(Action.OPEN_MENU);
-        while (Keys.FLIGHT.consumeClick()) if (on) Net.send(Action.TOGGLE_FLIGHT, v.flying() ? 0 : 1);
-        while (Keys.USE.consumeClick()) if (on) Net.send(Action.USE);
-        while (Keys.WHEEL.consumeClick()) if (on && mc.screen == null) mc.setScreen(new WheelScreen());
-
-        boolean holding = on && v.held() >= 0;
-        if (!mc.options.keyUse.isDown()) {
-            spent = false;
-            if (grabbing) {
-                grabbing = false;
-                Net.send(Action.RELEASE);
+        for (Map.Entry<Ability, KeyMapping> e : Keys.cast().entrySet()) {
+            while (e.getValue().consumeClick()) {
+                if (!on) continue;
+                Net.send(Action.CAST, e.getKey().ordinal() + (p.isShiftKeyDown() ? 100 : 0));
+                Hud.pressed(e.getKey());
+                if (e.getKey() == Ability.HEAD) headDown = true;
             }
         }
-        boolean squeeze = holding && Keys.CRUSH.isDown();
-        if (squeeze != crushing) {
-            crushing = squeeze;
-            Net.send(Action.CRUSH, squeeze ? 1 : 0);
+        if (headDown && !Keys.of(Ability.HEAD).isDown()) {
+            headDown = false;
+            Net.send(Action.LIFT, Ability.HEAD.ordinal());
         }
+        if (!mc.options.keyAttack.isDown()) leftSpent = false;
+        if (!mc.options.keyUse.isDown()) rightSpent = false;
+        doubleJump(mc, p, v, on);
     }
 
-    /** Clic derecho agarra, clic izquierdo lanza o golpea. Solo con el poder encendido y la mano vacía. */
+    /** Doble toque al salto: vuela o deja de volar. */
+    private static void doubleJump(Minecraft mc, LocalPlayer p, PsiVisual v, boolean on) {
+        boolean down = mc.screen == null && mc.options.keyJump.isDown();
+        boolean toggle = false;
+        if (jumpTimer > 0) jumpTimer--;
+        if (down && !jumpDown) {
+            if (jumpTimer > 0) {
+                toggle = true;
+                jumpTimer = 0;
+            } else {
+                jumpTimer = 8;
+            }
+        }
+        jumpDown = down;
+        boolean game = p.getAbilities().flying;
+        // en creativo el juego también usa el doble salto: aquí se le gana
+        if (on && !v.flying() && game && !wasGameFlying && !p.isSpectator()) toggle = true;
+        wasGameFlying = game;
+        if (!on || !toggle || p.isPassenger() || p.isFallFlying() || p.isInWater() && !v.flying()) return;
+        Net.send(Action.FLIGHT, v.flying() ? 0 : 1);
+        Hud.pressed(Ability.FLIGHT);
+        if (p.getAbilities().flying) {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }
+        wasGameFlying = false;
+    }
+
+    /** Con alguien agarrado: izquierdo lo abre, derecho lo estrella. Sin nadie y con la mano vacía, izquierdo golpea. */
     @SubscribeEvent
     public static void click(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         PsiVisual v = Visuals.local();
-        if (p == null || v == null || !v.active() || !p.getMainHandItem().isEmpty()) return;
+        if (p == null || v == null || !v.active()) return;
         boolean holding = v.held() >= 0;
         if (event.isAttack()) {
-            if (holding) {
-                // hay que soltar el clic derecho antes de volver a agarrar
-                grabbing = false;
-                spent = true;
-                Net.send(Action.THROW);
-            } else {
+            if (holding && !leftSpent) {
+                leftSpent = true;
+                Net.send(Action.CAST, Ability.TEAR.ordinal());
+                Hud.pressed(Ability.TEAR);
+            } else if (!holding && !leftSpent) {
+                if (!p.getMainHandItem().isEmpty()) return;
                 boolean block = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK;
                 if (block && !v.flying()) return;
                 if (punchWait == 0) {
@@ -152,23 +179,15 @@ public final class ClientEvents {
             event.setSwingHand(false);
             event.setCanceled(true);
         } else if (event.isUseItem()) {
-            if (!grabbing && !holding && !spent && !p.isShiftKeyDown() && usable(mc)) return;
-            if (event.getHand() == InteractionHand.MAIN_HAND && !grabbing && !holding && !spent) {
-                grabbing = true;
-                Net.send(Action.GRAB);
+            if (!holding && !rightSpent) return;
+            if (holding && !rightSpent && event.getHand() == InteractionHand.MAIN_HAND) {
+                rightSpent = true;
+                Net.send(Action.CAST, Ability.HURL.ordinal());
+                Hud.pressed(Ability.HURL);
             }
             event.setSwingHand(false);
             event.setCanceled(true);
         }
-    }
-
-    /** Cofres, puertas y botones siguen funcionando normal; agachado se agarran como cualquier bloque. */
-    private static boolean usable(Minecraft mc) {
-        if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return false;
-        BlockState s = mc.level.getBlockState(hit.getBlockPos());
-        return s.hasBlockEntity() || s.getMenuProvider(mc.level, hit.getBlockPos()) != null
-                || s.getBlock() instanceof DoorBlock || s.getBlock() instanceof TrapDoorBlock || s.getBlock() instanceof FenceGateBlock
-                || s.getBlock() instanceof ButtonBlock || s.getBlock() instanceof LeverBlock || s.getBlock() instanceof BedBlock;
     }
 
     /** La rueda del ratón acerca o aleja lo que se sostiene. */
@@ -189,11 +208,11 @@ public final class ClientEvents {
             PsiVisual v = e.getValue();
             LoopSound[] s = LOOPS.computeIfAbsent(e.getKey(), k -> new LoopSound[2]);
             if (v.flyAmount(1f) > 0.05f && (s[0] == null || s[0].isStopped())) {
-                s[0] = new LoopSound(ModRegistry.S_FLY.get(), p, v, x -> x.flyAmount(1f) * (0.16 + 0.34 * Math.abs(x.forwardAmount(1f)) + 0.5 * x.turboAmount(1f)), 0.75f, 0.65f);
+                s[0] = new LoopSound(ModRegistry.S_FLY.get(), p, v, x -> x.flyAmount(1f) * (0.16 + 0.34 * Math.abs(x.forwardAmount(1f)) + 0.6 * x.turboAmount(1f)), 0.75f, 0.65f);
                 mc.getSoundManager().play(s[0]);
             }
             if (v.holdAmount(1f) > 0.05f && (s[1] == null || s[1].isStopped())) {
-                s[1] = new LoopSound(ModRegistry.S_HOLD.get(), p, v, x -> x.holdAmount(1f) * (0.35 + 0.3 * x.strainAmount(1f) + 0.35 * x.crushAmount(1f)), 0.85f, 0.40f);
+                s[1] = new LoopSound(ModRegistry.S_HOLD.get(), p, v, x -> x.holdAmount(1f) * (0.30 + 0.3 * x.strainAmount(1f)), 0.80f, 0.35f);
                 mc.getSoundManager().play(s[1]);
             }
         }
@@ -216,7 +235,9 @@ public final class ClientEvents {
     public static void fov(ComputeFovModifierEvent event) {
         PsiVisual v = Visuals.get(event.getPlayer());
         if (v == null) return;
-        float k = 1f + 0.05f * v.flyAmount(1f) * Math.max(0f, v.forwardAmount(1f)) + 0.24f * v.turboAmount(1f) * v.flyAmount(1f);
+        float k = 1f + 0.05f * v.flyAmount(1f) * Math.max(0f, v.forwardAmount(1f)) + 0.26f * v.turboAmount(1f) * v.flyAmount(1f);
+        // la vista se cierra mientras hace fuerza
+        k *= 1f - 0.13f * v.effortAmount(1f) * v.effortProgress(1f);
         event.setNewFovModifier(event.getNewFovModifier() * k);
     }
 
@@ -232,7 +253,9 @@ public final class ClientEvents {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             // por si otro mod interrumpió un dibujo a la mitad en el cuadro anterior
             TILTED.clear();
-            LIMP.clear();
+            Victims.frame();
+        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            GoreRender.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             LevelFx.render(event);
         }
@@ -243,8 +266,10 @@ public final class ClientEvents {
         if (!Config.FIRST_PERSON_ARMS.get()) return;
         LocalPlayer p = Minecraft.getInstance().player;
         PsiVisual v = Visuals.local();
-        if (p == null || v == null || v.powerAmount(event.getPartialTick()) <= 0.02f || p.isInvisible() || !p.getMainHandItem().isEmpty()) return;
-        boolean freeLeft = p.getOffhandItem().isEmpty();
+        if (p == null || v == null || v.powerAmount(event.getPartialTick()) <= 0.02f || p.isInvisible()) return;
+        // con algo en la mano se ve el objeto, salvo mientras usa el poder
+        if (!p.getMainHandItem().isEmpty() && !v.busy()) return;
+        boolean freeLeft = p.getOffhandItem().isEmpty() || v.effortAmount(1f) > 0.02f;
         if (event.getHand() == InteractionHand.MAIN_HAND) {
             FirstPersonArms.render(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), p, v, event.getPartialTick(), freeLeft);
             event.setCanceled(true);
@@ -256,7 +281,7 @@ public final class ClientEvents {
     private static final Deque<Integer> TILTED = new ArrayDeque<>();
     private static final Quaternionf UNDO = new Quaternionf();
 
-    /** Inclina el cuerpo completo (vuelo, caída sísmica, levitar) antes de que el juego dibuje al jugador. */
+    /** Inclina el cuerpo completo (vuelo, aterrizajes) antes de que el juego dibuje al jugador. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void before(RenderPlayerEvent.Pre event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer p)) return;
@@ -315,42 +340,15 @@ public final class ClientEvents {
         ps.translate(0f, -h, 0f);
     }
 
-    private static final Deque<Integer> LIMP = new ArrayDeque<>();
-
-    /** Lo que está agarrado cuelga: se ladea, gira despacio y tiembla si lo comprimen. */
+    /** Lo que se le ve a quien está agarrado, abierto, azotado... */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void limpBefore(RenderLivingEvent.Pre<?, ?> event) {
-        LivingEntity e = event.getEntity();
-        Visuals.Held h = Visuals.held(e);
-        if (h == null) return;
-        float pt = event.getPartialTick(), w = h.amount(pt), c = h.crush(pt);
-        if (w <= 0.01f) return;
-        float t = e.tickCount + pt, k = e.getId() * 1.37f;
-        PoseStack ps = event.getPoseStack();
-        ps.pushPose();
-        LIMP.push(e.getId());
-        float mid = e.getBbHeight() * 0.5f;
-        // se inclina hacia donde lo jalan
-        float dx = (float) (e.getX() - e.xo), dz = (float) (e.getZ() - e.zo);
-        float lean = 55f;
-        ps.translate(0f, mid + Mth.sin(t * 0.09f + k) * 0.05f * w, 0f);
-        ps.mulPose(Axis.XP.rotationDegrees((Mth.sin(t * 0.083f + k) * 13f + Mth.clamp(dz * lean, -38f, 38f)) * w));
-        ps.mulPose(Axis.ZP.rotationDegrees((Mth.cos(t * 0.067f + k * 2f) * 15f - Mth.clamp(dx * lean, -38f, 38f)) * w));
-        ps.mulPose(Axis.YP.rotationDegrees(Mth.sin(t * 0.041f + k) * 26f * w));
-        if (c > 0.01f) {
-            float j = c * 0.035f;
-            ps.translate(Mth.sin(t * 9.1f) * j, Mth.sin(t * 7.7f) * j, Mth.cos(t * 8.3f) * j);
-            ps.scale(1f - 0.10f * c, 1f + 0.05f * c, 1f - 0.10f * c);
-        }
-        ps.translate(0f, -mid, 0f);
+    public static void victimBefore(RenderLivingEvent.Pre<?, ?> event) {
+        Victims.before(event);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void limpAfter(RenderLivingEvent.Post<?, ?> event) {
-        if (!LIMP.isEmpty() && LIMP.peek() == event.getEntity().getId()) {
-            LIMP.pop();
-            event.getPoseStack().popPose();
-        }
+    public static void victimAfter(RenderLivingEvent.Post<?, ?> event) {
+        Victims.after(event);
     }
 
     // ------------------------------------------------------------------ pestaña en el inventario

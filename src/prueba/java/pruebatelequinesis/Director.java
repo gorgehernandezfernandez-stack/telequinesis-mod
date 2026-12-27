@@ -9,14 +9,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
@@ -32,6 +32,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
@@ -211,6 +212,54 @@ public final class Director {
         mc.player.xRotO = lookPitch;
     }
 
+    // ------------------------------------------------------------------ cámara de cine
+
+    private double[] film;
+
+    /** Filma desde un punto fijo del mundo, mirando a otro. */
+    void cam(double x, double y, double z, double tx, double ty, double tz) {
+        steps.add(() -> {
+            film = new double[]{x, y, z, tx, ty, tz};
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            return true;
+        });
+    }
+
+    void eyes() {
+        steps.add(() -> {
+            film = null;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            return true;
+        });
+    }
+
+    void behind() {
+        steps.add(() -> {
+            film = null;
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            return true;
+        });
+    }
+
+    @SubscribeEvent
+    public void camera(ViewportEvent.ComputeCameraAngles event) {
+        if (film == null) return;
+        try {
+            Method m = Camera.class.getDeclaredMethod("setPosition", double.class, double.class, double.class);
+            m.setAccessible(true);
+            m.invoke(event.getCamera(), film[0], film[1], film[2]);
+        } catch (ReflectiveOperationException e) {
+            fail("camara", e);
+            film = null;
+            return;
+        }
+        double dx = film[3] - film[0], dy = film[4] - film[1], dz = film[5] - film[2];
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        // se conserva el temblor
+        event.setYaw(yaw + (event.getYaw() - event.getCamera().getYRot()));
+        event.setPitch(pitch + (event.getPitch() - event.getCamera().getXRot()));
+    }
+
     // ------------------------------------------------------------------ servidor
 
     void command(String... lines) {
@@ -361,9 +410,5 @@ public final class Director {
             Runtime.getRuntime().halt(0);
         });
         t.start();
-    }
-
-    List<String> none() {
-        return new ArrayList<>();
     }
 }

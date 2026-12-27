@@ -5,9 +5,10 @@ import com.telequinesis.anim.AnimInput;
 import com.telequinesis.anim.Animator;
 import com.telequinesis.anim.ClipId;
 import com.telequinesis.anim.Ease;
+import com.telequinesis.anim.Effort;
 import com.telequinesis.anim.Rig;
+import com.telequinesis.client.gore.Victims;
 import com.telequinesis.core.Mass;
-import com.telequinesis.fx.Palette;
 import com.telequinesis.fx.Scenes;
 import com.telequinesis.fx.Trail;
 import com.telequinesis.fx.V3;
@@ -29,8 +30,11 @@ public final class PsiVisual {
     private final Smooth power = new Smooth(), vanilla = new Smooth(), using = new Smooth();
     private final Smooth walk = new Smooth(), run = new Smooth(), idle = new Smooth(), air = new Smooth(), crouch = new Smooth();
     private final Smooth fly = new Smooth(), fwd = new Smooth(), side = new Smooth(), up = new Smooth(), turbo = new Smooth(), bank = new Smooth();
-    private final Smooth hold = new Smooth(), crush = new Smooth(), strain = new Smooth(), shield = new Smooth();
-    private final Smooth rise = new Smooth(), dive = new Smooth(), channel = new Smooth(), vertical = new Smooth();
+    private final Smooth hold = new Smooth(), strain = new Smooth(), force = new Smooth(), vertical = new Smooth();
+    /** Lo que está haciendo a la fuerza; se conserva un momento mientras la postura se deshace. */
+    private Effort effort;
+    private Victims.Act act;
+    private float effortT, effortTicks;
     private float stride, strideO;
     private int stillTicks, airTicks;
     private float fallSpeed;
@@ -47,8 +51,6 @@ public final class PsiVisual {
     private float weight, armWeight;
 
     public final Trail trailHandR = new Trail(16), trailHandL = new Trail(16), trailFootR = new Trail(20), trailFootL = new Trail(20);
-    public final float[][] hits = new float[8][4];
-    public int hitCount;
     private boolean fresh = true;
 
     // ------------------------------------------------------------------ estado
@@ -70,11 +72,8 @@ public final class PsiVisual {
     public boolean hasPower() { return flag(S2CState.POWER); }
     public boolean flying() { return active() && flag(S2CState.FLYING); }
     public boolean turboOn() { return flying() && flag(S2CState.TURBO); }
-    public boolean shielding() { return active() && flag(S2CState.SHIELD); }
     public boolean exhausted() { return flag(S2CState.EXHAUSTED); }
-    public boolean zoneOn() { return active() && flag(S2CState.ZONE); }
     public int held() { return active() ? state.held() : -1; }
-    public Palette palette() { return Palette.byId(state == null ? 0 : state.palette()); }
 
     /** Segundos de espera ya descontados localmente, en ticks. */
     public int cooldown(int ability) {
@@ -83,15 +82,19 @@ public final class PsiVisual {
 
     public float powerAmount(float pt) { return power.get(pt); }
     public float holdAmount(float pt) { return hold.get(pt); }
-    public float crushAmount(float pt) { return crush.get(pt); }
     public float strainAmount(float pt) { return strain.get(pt); }
-    public float shieldAmount(float pt) { return shield.get(pt); }
     public float flyAmount(float pt) { return fly.get(pt); }
     public float turboAmount(float pt) { return turbo.get(pt); }
-    public float zoneAmount(float pt) { return channel.get(pt); }
     public float bankAmount(float pt) { return bank.get(pt); }
     public float forwardAmount(float pt) { return fwd.get(pt); }
     public float time(float pt) { return age + pt; }
+    public float effortAmount(float pt) { return force.get(pt); }
+    public float effortProgress(float pt) { return act == null ? effortT : act.progress(pt); }
+
+    /** Está usando las manos para algo del poder. */
+    public boolean busy() {
+        return held() >= 0 || force.now() > 0.02f || clip != null && clip != ClipId.LAND && clip != ClipId.RELEASE;
+    }
 
     public boolean finished() {
         return !active() && power.now() <= 0f && clip == null;
@@ -109,20 +112,6 @@ public final class PsiVisual {
         clipStart = age;
     }
 
-    public void shieldHit(V3 dir) {
-        int i = hitCount < hits.length ? hitCount++ : oldestHit();
-        hits[i][0] = (float) dir.x;
-        hits[i][1] = (float) dir.y;
-        hits[i][2] = (float) dir.z;
-        hits[i][3] = 0f;
-    }
-
-    private int oldestHit() {
-        int k = 0;
-        for (int i = 1; i < hits.length; i++) if (hits[i][3] > hits[k][3]) k = i;
-        return k;
-    }
-
     public void tick(AbstractClientPlayer p) {
         age++;
         boolean on = active();
@@ -137,7 +126,7 @@ public final class PsiVisual {
         float hs = (float) Math.sqrt(dx * dx + dz * dz);
         boolean flying = flying();
         boolean ground = p.onGround() && !flying;
-        if (ground && airTicks > 6 && fallSpeed < -0.52f && on && state.slam() == 0) land(p, Math.min(1.8f, -fallSpeed * 1.15f));
+        if (ground && airTicks > 6 && fallSpeed < -0.52f && on) land(p, Math.min(1.8f, -fallSpeed * 1.15f));
         fallSpeed = ground || flying ? 0f : Math.min(fallSpeed, (float) dy);
         airTicks = ground || flying ? 0 : airTicks + 1;
         boolean sneaking = p.isCrouching() && !flying;
@@ -149,7 +138,7 @@ public final class PsiVisual {
         air.to(airTicks >= 3 ? 1f : 0f, 0.30f, 0.45f);
         vertical.to((float) dy, 0.5f);
 
-        boolean busy = shielding() || held() >= 0 || zoneOn() || clip != null;
+        boolean busy = held() >= 0 || clip != null || force.now() > 0.02f;
         stillTicks = hs < 0.015f && ground && !sneaking && !busy ? stillTicks + 1 : 0;
         idle.to(on && stillTicks > 14 ? 1f : 0f, 0.075f, 0.30f);
 
@@ -164,7 +153,7 @@ public final class PsiVisual {
         fly.to(flying ? 1f : 0f, 0.22f, 0.28f);
         if (flying) {
             p.yBodyRot = Mth.rotLerp(0.55f, p.yBodyRot, p.yHeadRot);
-        } else if (on && (held() >= 0 || shielding() || clip != null)) {
+        } else if (on && (held() >= 0 || clip != null || act != null)) {
             p.yBodyRot = Mth.rotLerp(0.35f, p.yBodyRot, p.yHeadRot);
         }
         fwd.to(flying ? Ease.clamp((float) ahead / 0.5f, -1f, 1f) : 0f, 0.20f);
@@ -175,17 +164,23 @@ public final class PsiVisual {
         bank.to(flying ? Ease.clamp(spin * 3.4f, -46f, 46f) * Ease.clamp01(hs / 0.45f) : 0f, 0.16f);
 
         hold.to(held() >= 0 ? 1f : 0f, 0.42f, 0.30f);
-        crush.to(flag(S2CState.CRUSHING) && held() >= 0 ? 1f : 0f, 0.30f);
         if (held() >= 0) strain.to(Mass.strain(state.mass()), 0.35f);
         else strain.to(strain.now(), 1f);
-        shield.to(shielding() ? 1f : 0f, 0.15f, 0.40f);
-        int slam = on && state != null ? state.slam() : 0;
-        rise.to(slam == 1 ? 1f : 0f, 0.38f);
-        dive.to(slam == 2 ? 1f : 0f, 0.42f);
-        channel.to(zoneOn() ? 1f : 0f, 0.13f, 0.20f);
-
-        for (int i = 0; i < hitCount; i++) hits[i][3]++;
-        while (hitCount > 0 && hits[hitCount - 1][3] > 26) hitCount--;
+        act = on ? Victims.of(p.getId()) : null;
+        Effort now = act == null ? null : switch (act.ability) {
+            case TEAR -> Effort.TEAR;
+            case HURL -> Effort.HURL;
+            case HEAD -> Effort.HEAD;
+            case CRUSH -> Effort.CRUSH;
+            case SLAM -> Effort.FLAIL;
+            default -> null;
+        };
+        if (now != null) {
+            effort = now;
+            effortT = act.progress(1f);
+            effortTicks = act.ticks(1f);
+        }
+        force.to(now != null ? 1f : 0f, 0.42f, 0.62f);
 
         if (clip != null && (age - clipStart) * clip.speed >= clip.clip().length) clip = null;
         if (prevClip != null && age - fadeStart > 5) prevClip = null;
@@ -196,7 +191,7 @@ public final class PsiVisual {
     private void land(AbstractClientPlayer p, float force) {
         play(ClipId.LAND);
         V3 at = feet(p, 1f);
-        Scenes.land(ClientFx.INSTANCE, at, force, palette());
+        Scenes.land(ClientFx.INSTANCE, at, force);
         CameraFx.shake(at, 0.4f * force, 7, 12);
         p.level().playLocalSound(p.getX(), p.getY(), p.getZ(), ModRegistry.S_HIT.get(), SoundSource.PLAYERS, 0.55f * force, 0.85f, false);
     }
@@ -218,12 +213,11 @@ public final class PsiVisual {
         in.turbo = turbo.get(pt);
         in.bank = bank.get(pt);
         in.hold = hold.get(pt);
-        in.crush = crush.get(pt);
         in.strain = strain.get(pt);
-        in.shield = shield.get(pt);
-        in.slamRise = rise.get(pt);
-        in.slamDive = dive.get(pt);
-        in.channel = channel.get(pt);
+        in.effort = effort;
+        in.effortAmount = force.get(pt);
+        in.effortT = effortProgress(pt);
+        in.effortTicks = act == null ? effortTicks : act.ticks(pt);
         in.swing = p.getAttackAnim(pt);
         in.clip = clip;
         in.clipTime = clip == null ? 0f : (age + pt - clipStart) * clip.speed;

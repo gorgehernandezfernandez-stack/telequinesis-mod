@@ -39,8 +39,6 @@ public class PsiData {
     private boolean claimed;
     public boolean active;
     public float energy = MAX_ENERGY;
-    public int selected;
-    public int palette;
     public final int[] cooldown = new int[Ability.ALL.length];
 
     @Nullable
@@ -75,16 +73,12 @@ public class PsiData {
         tag.put("Items", items.serializeNBT());
         tag.putBoolean("Claimed", claimed);
         tag.putFloat("Energy", energy);
-        tag.putInt("Selected", selected);
-        tag.putInt("Palette", palette);
     }
 
     public void load(CompoundTag tag) {
         items.deserializeNBT(tag.getCompound("Items"));
         claimed = tag.getBoolean("Claimed");
         energy = Math.max(0f, Math.min(MAX_ENERGY, tag.getFloat("Energy")));
-        selected = Math.floorMod(tag.getInt("Selected"), Ability.WHEEL);
-        palette = tag.getInt("Palette");
         active = false;
     }
 

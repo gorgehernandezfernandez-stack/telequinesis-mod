@@ -1,31 +1,24 @@
 package com.telequinesis.client.gui;
 
-import com.telequinesis.ModRegistry;
-import com.telequinesis.Telequinesis;
 import com.telequinesis.client.Keys;
-import com.telequinesis.client.PsiVisual;
-import com.telequinesis.client.Visuals;
 import com.telequinesis.core.Ability;
-import com.telequinesis.fx.Palette;
 import com.telequinesis.menu.PowerMenu;
-import com.telequinesis.net.Action;
-import com.telequinesis.net.Net;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Apartado de poderes: aquí se agarra el núcleo, se equipa, se ven las habilidades y se elige el color. */
+/** Apartado de poderes, todo de vidrio: aquí se agarra el núcleo, se equipa y se ve la lista completa con sus letras. */
 public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
-    private static final ResourceLocation TEXTURE = Telequinesis.id("textures/gui/poderes.png");
-    private static final int GRID_X = 113, GRID_Y = 19, CELL = 26, COLS = 5;
-    private static final int DOT_X = 17, DOT_Y = 95;
+    /** Orden de la lista: agarrar y lo que se hace con quien está agarrado van juntos. */
+    private static final Ability[] ORDER = {
+            Ability.GRAB, Ability.TEAR, Ability.HURL, Ability.HEAD, Ability.CRUSH, Ability.SLAM,
+            Ability.HEART, Ability.WAVE, Ability.SPIKES, Ability.SLICE, Ability.BLENDER, Ability.FLIGHT};
+    private static final int LIST_X = 97, LIST_Y = 19, CELL_W = 76, CELL_H = 14, ROWS = 6;
 
     private int hover = -1;
 
@@ -35,33 +28,17 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         imageHeight = PowerMenu.HEIGHT;
     }
 
-    private static Palette palette() {
-        PsiVisual v = Visuals.local();
-        return v == null ? Palette.VIOLETA : v.palette();
-    }
-
-    private static int selected() {
-        PsiVisual v = Visuals.local();
-        return v == null || v.state() == null ? 0 : v.state().selected();
-    }
-
     private int cellAt(double mx, double my) {
-        double x = mx - leftPos - GRID_X, y = my - topPos - GRID_Y;
-        if (x < 0 || y < 0 || x >= CELL * COLS || y >= CELL * 3) return -1;
-        int i = (int) (x / CELL) + (int) (y / CELL) * COLS;
-        return i < Ability.ALL.length ? i : -1;
-    }
-
-    private int dotAt(double mx, double my) {
-        double x = mx - leftPos - DOT_X + 6, y = my - topPos - DOT_Y + 6;
-        if (y < 0 || y >= 12 || x < 0) return -1;
-        int i = (int) (x / 15);
-        return i < Palette.values().length && x - i * 15 < 12 ? i : -1;
+        double x = mx - leftPos - LIST_X, y = my - topPos - LIST_Y;
+        if (x < 0 || y < 0 || x >= CELL_W * 2 || y >= CELL_H * ROWS) return -1;
+        int i = (int) (x / CELL_W) * ROWS + (int) (y / CELL_H);
+        return i < ORDER.length ? i : -1;
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
+        // apenas una sombra: el mundo se sigue viendo detrás
+        g.fill(0, 0, width, height, 0x38000000);
         hover = cellAt(mx, my);
         super.render(g, mx, my, pt);
         renderTooltip(g, mx, my);
@@ -69,82 +46,78 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        Palette pal = palette();
         int x = leftPos, y = topPos;
         float t = Util.getMillis() / 1000f;
-        boolean on = menu.equipped();
-        Draw2D.glow(g, x + imageWidth / 2, y + imageHeight / 2, 190, pal.main, 0.22f);
-        g.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
-
-        // retrato con energía
-        Draw2D.glow(g, x + 56, y + 62, 42, pal.main, on ? 0.75f + 0.12f * (float) Math.sin(t * 2.2f) : 0.18f);
-        for (int k = 0; k < 3; k++) {
-            double a = t * (0.5 + k * 0.22) * ((k & 1) == 0 ? 1 : -1) + k;
-            Draw2D.arc(g, x + 56, y + 60, 30 + k * 4, 31 + k * 4, a, a + 2.1, Draw2D.argb(on ? 0.75f : 0.20f, pal.alt), Draw2D.argb(on ? 0.30f : 0.08f, pal.main));
-        }
-        if (minecraft != null && minecraft.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 56, y + 89, 30, x + 56 - mx, y + 42 - my, minecraft.player);
-        }
-        for (int i = 0; i < Palette.values().length; i++) {
-            Palette p = Palette.byId(i);
-            int cx = x + DOT_X + i * 15, cy = y + DOT_Y;
-            boolean mine = p == pal, hot = dotAt(mx, my) == i;
-            if (mine || hot) Draw2D.glow(g, cx, cy, 10, p.main, mine ? 1f : 0.6f);
-            Draw2D.circle(g, cx, cy, mine ? 4.6f : 3.8f, 0xFF000000 | p.core, 0xFF000000 | p.main);
-        }
-
-        // altar, zócalo y flujo de energía entre los dos
-        int ay = y + PowerMenu.CORE_Y + 8, a0 = x + PowerMenu.ALTAR_X + 8, a1 = x + PowerMenu.SOCKET_X + 8;
-        boolean waiting = menu.altarFull() && !on;
+        boolean on = menu.equipped(), waiting = menu.altarFull() && !on;
         float beat = 0.5f + 0.5f * (float) Math.sin(t * 4f);
-        if (menu.altarFull()) Draw2D.glow(g, a0, ay, 20, pal.main, waiting ? 0.55f + 0.4f * beat : 0.4f);
-        Draw2D.glow(g, a1, ay, 22, on ? pal.alt : pal.main, on ? 0.95f : waiting ? 0.25f + 0.35f * beat : 0.15f);
-        for (int k = 0; k < 4; k++) {
-            float q = (t * 0.9f + k / 4f) % 1f;
-            int px = Math.round(a0 + 13 + (a1 - a0 - 26) * q);
-            Draw2D.glow(g, px, ay, 4, pal.alt, waiting ? (float) Math.sin(Math.PI * q) : 0.10f);
+
+        Draw2D.glass(g, x, y, imageWidth, imageHeight, 1f);
+        // retrato
+        Draw2D.glass(g, x + 8, y + 18, 84, 88, 0.8f);
+        if (minecraft != null && minecraft.player != null) {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 50, y + 99, 36, x + 50 - mx, y + 42 - my, minecraft.player);
+        }
+        // núcleo y zócalo
+        slot(g, x + PowerMenu.ALTAR_X, y + PowerMenu.CORE_Y, waiting ? 0.35f + 0.45f * beat : 0.15f);
+        slot(g, x + PowerMenu.SOCKET_X, y + PowerMenu.CORE_Y, on ? 0.95f : waiting ? 0.25f + 0.55f * beat : 0.35f);
+        int ay = y + PowerMenu.CORE_Y + 8, a0 = x + PowerMenu.ALTAR_X + 21, a1 = x + PowerMenu.SOCKET_X - 6;
+        for (int k = 0; k < 3; k++) {
+            float q = (t * 0.8f + k / 3f) % 1f;
+            int px = Math.round(a0 + (a1 - a0) * q);
+            int c = Draw2D.argb(waiting ? 0.9f * (float) Math.sin(Math.PI * q) : 0.18f, 0xFFFFFF);
+            g.fill(px, ay - 1, px + 3, ay + 1, c);
         }
 
-        // habilidades
-        int sel = selected();
-        for (int i = 0; i < Ability.ALL.length; i++) {
-            Ability a = Ability.ALL[i];
-            int cx = x + GRID_X + i % COLS * CELL, cy = y + GRID_Y + i / COLS * CELL;
-            boolean hot = i == hover, chosen = on && a.wheel && i == sel;
-            if (chosen) Draw2D.glow(g, cx + 13, cy + 13, 19, pal.main, 0.95f);
-            else if (hot) Draw2D.glow(g, cx + 13, cy + 13, 17, pal.main, 0.55f);
-            if (chosen || hot) {
-                int c = 0xFF000000 | (chosen ? pal.alt : pal.main);
-                g.fill(cx + 2, cy + 1, cx + 24, cy + 2, c);
-                g.fill(cx + 2, cy + 24, cx + 24, cy + 25, c);
-                g.fill(cx + 1, cy + 2, cx + 2, cy + 24, c);
-                g.fill(cx + 24, cy + 2, cx + 25, cy + 24, c);
+        // lista de poderes
+        Draw2D.glass(g, x + LIST_X - 2, y + LIST_Y - 1, CELL_W * 2 + 4, CELL_H * ROWS + 3, 0.8f);
+        for (int i = 0; i < ORDER.length; i++) {
+            Ability a = ORDER[i];
+            int cx = x + LIST_X + i / ROWS * CELL_W, cy = y + LIST_Y + i % ROWS * CELL_H;
+            float dim = on ? 1f : 0.55f;
+            if (i == hover) g.fill(cx, cy + 1, cx + CELL_W, cy + CELL_H, 0x2EFFFFFF);
+            int kw;
+            if (a == Ability.TEAR || a == Ability.HURL) {
+                Draw2D.mouse(g, cx + 4, cy + 2, a == Ability.HURL, i == hover ? 1f : 0.4f, dim);
+                kw = 13;
+            } else {
+                kw = Draw2D.keycap(g, font, Keys.label(a), cx + 2, cy + 2, i == hover ? 1f : 0.15f, dim);
             }
-            Draw2D.icon(g, a, cx + 3, cy + 3, 20, on ? (a.wheel ? pal.core : pal.alt) : 0x6E6688, on ? 1f : 0.75f);
+            fit(g, Component.translatable(a.nameKey()).getString(), cx + kw + 5, cy + 4, CELL_W - kw - 7, Draw2D.argb((i == hover ? 1f : 0.88f) * dim, 0xFFFFFF));
         }
+        // explicación
+        Draw2D.glass(g, x + LIST_X - 2, y + 107, CELL_W * 2 + 4, 36, 0.8f);
+
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) slot(g, x + PowerMenu.INV_X + c * 18, y + PowerMenu.INV_Y + r * 18, 0.12f);
+        for (int c = 0; c < 9; c++) slot(g, x + PowerMenu.INV_X + c * 18, y + PowerMenu.HOTBAR_Y, 0.20f);
+    }
+
+    /** Casilla de vidrio. */
+    private static void slot(GuiGraphics g, int x, int y, float bright) {
+        g.fill(x, y, x + 16, y + 16, 0x30000000);
+        g.fill(x, y, x + 16, y + 16, Draw2D.argb(0.05f + 0.10f * bright, 0xFFFFFF));
+        Draw2D.frame(g, x - 1, y - 1, 18, 18, Draw2D.argb(0.14f + 0.75f * bright, 0xFFFFFF), Draw2D.argb(0.08f + 0.55f * bright, 0xFFFFFF));
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        Palette pal = palette();
-        g.drawString(font, title, 10, 7, 0xFF000000 | pal.core, false);
+        g.drawString(font, title, 9, 6, 0xF2FFFFFF, false);
         boolean on = menu.equipped();
-        small(g, Component.translatable("screen.telequinesis.altar"), PowerMenu.ALTAR_X + 8, 140, 0xFFB9AEE0, true);
-        small(g, Component.translatable("screen.telequinesis.socket"), PowerMenu.SOCKET_X + 8, 140, on ? 0xFF000000 | pal.alt : 0xFFB9AEE0, true);
+        small(g, Component.translatable("screen.telequinesis.altar"), PowerMenu.ALTAR_X + 8, 133, 0xB0FFFFFF, true);
+        small(g, Component.translatable("screen.telequinesis.socket"), PowerMenu.SOCKET_X + 8, 133, on ? 0xFFFFFFFF : 0xB0FFFFFF, true);
+        Component text;
+        if (hover >= 0) text = Component.translatable(ORDER[hover].descKey());
+        else if (on) text = Component.translatable("screen.telequinesis.hint_on", Keys.text(Keys.POWER));
+        else text = Component.translatable(menu.altarFull() ? "screen.telequinesis.hint_take" : "screen.telequinesis.hint_empty");
+        lines(g, text, LIST_X + 3, 111, CELL_W * 2 - 6, 0xE6FFFFFF, 4);
+    }
 
-        int x = 115, y = 101, w = 130;
-        int shown = hover >= 0 ? hover : on ? selected() : -1;
-        if (shown < 0) {
-            Component hint = menu.altarFull() ? Component.translatable("screen.telequinesis.hint_take") : Component.translatable("screen.telequinesis.hint_empty");
-            lines(g, hint, x, y + 2, w, 0xFFE6DEFF, 5);
-            return;
-        }
-        Ability a = Ability.ALL[shown];
-        g.drawString(font, Component.translatable(a.nameKey()), x, y, 0xFF000000 | pal.core, false);
-        lines(g, Component.translatable(a.descKey()), x, y + 11, w, 0xFFD5CCF2, 4);
-        Component how = Component.translatable("ability.telequinesis." + a.id + ".key",
-                Keys.USE.getTranslatedKeyMessage(), Keys.WHEEL.getTranslatedKeyMessage(), Keys.FLIGHT.getTranslatedKeyMessage(), Keys.CRUSH.getTranslatedKeyMessage());
-        small(g, how, x, 139, 0xFF000000 | pal.alt, false);
+    private void fit(GuiGraphics g, String s, int x, int y, int max, int color) {
+        float k = Math.min(0.85f, max / (float) Math.max(1, font.width(s)));
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1f - k) * 4f, 0);
+        g.pose().scale(k, k, 1f);
+        g.drawString(font, s, 0, 0, color, false);
+        g.pose().popPose();
     }
 
     private void small(GuiGraphics g, Component text, int x, int y, int color, boolean center) {
@@ -158,34 +131,9 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
     private void lines(GuiGraphics g, Component text, int x, int y, int w, int color, int max) {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
-        g.pose().scale(0.72f, 0.72f, 1f);
-        List<FormattedCharSequence> all = font.split(text, (int) (w / 0.72f));
-        for (int i = 0; i < Math.min(max, all.size()); i++) g.drawString(font, all.get(i), 0, i * 9, color, false);
+        g.pose().scale(0.75f, 0.75f, 1f);
+        List<FormattedCharSequence> all = font.split(text, (int) (w / 0.75f));
+        for (int i = 0; i < Math.min(max, all.size()); i++) g.drawString(font, all.get(i), 0, i * 10, color, false);
         g.pose().popPose();
-    }
-
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0) {
-            int c = cellAt(mx, my);
-            if (c >= 0) {
-                if (Ability.ALL[c].wheel && menu.equipped()) {
-                    Net.send(Action.SELECT, c);
-                    click(1.3f);
-                }
-                return true;
-            }
-            int d = dotAt(mx, my);
-            if (d >= 0) {
-                Net.send(Action.PALETTE, d);
-                click(1f + d * 0.06f);
-                return true;
-            }
-        }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    private void click(float pitch) {
-        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModRegistry.S_TICK.get(), pitch, 0.6f));
     }
 }

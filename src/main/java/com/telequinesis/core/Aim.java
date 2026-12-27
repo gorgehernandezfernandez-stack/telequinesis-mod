@@ -13,6 +13,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
@@ -34,6 +35,8 @@ public final class Aim {
             return Config.GRAB_PLAYERS.get() && !p.getAbilities().instabuild && user.canHarmPlayer(p);
         }
         if (e instanceof EnderDragon) return false;
+        // con los niños aldeanos no
+        if (e instanceof Villager v && v.isBaby()) return false;
         return e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile || e instanceof PrimedTnt
                 || e instanceof FallingBlockEntity || e instanceof Boat || e instanceof AbstractMinecart || e instanceof DebrisEntity;
     }
@@ -102,5 +105,38 @@ public final class Aim {
         }
         out.sort((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p)));
         return out;
+    }
+
+    /**
+     * A quién se le va a hacer algo: el que toca la mira o, si no, el visible más cercano a ella.
+     * Es generoso a propósito: apuntar con precisión a algo que corre no tiene chiste.
+     */
+    @Nullable
+    public static LivingEntity victim(Player p, double range, double cos) {
+        if (entity(p, range) instanceof LivingEntity l) return l;
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        LivingEntity best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(range), x -> x instanceof LivingEntity && movable(x, p))) {
+            Vec3 to = center(e).subtract(eye);
+            double d = to.length();
+            if (d > range) continue;
+            double c = to.dot(look) / Math.max(d, 1.0e-4);
+            // de cerca se perdona más
+            if (c < cos - Math.min(0.25, 0.5 / Math.max(d, 1)) || !p.hasLineOfSight(e)) continue;
+            double score = (1 - c) * 60 + d * 0.05;
+            if (score < bestScore) {
+                bestScore = score;
+                best = (LivingEntity) e;
+            }
+        }
+        return best;
+    }
+
+    /** Altura del suelo debajo de un punto, o la misma si no hay suelo cerca. */
+    public static double ground(Entity who, Vec3 at, double depth) {
+        BlockHitResult hit = who.level().clip(new ClipContext(at.add(0, 0.6, 0), at.add(0, -depth, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+        return hit.getType() == HitResult.Type.MISS ? at.y : hit.getLocation().y;
     }
 }

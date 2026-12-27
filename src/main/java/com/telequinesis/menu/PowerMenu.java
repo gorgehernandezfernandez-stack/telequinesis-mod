@@ -14,8 +14,8 @@ import net.minecraftforge.items.SlotItemHandler;
 /** Apartado de poderes del inventario: el altar con el núcleo, el zócalo donde se equipa y tus cosas. */
 public class PowerMenu extends AbstractContainerMenu {
     public static final int WIDTH = 256, HEIGHT = 232;
-    public static final int ALTAR_X = 20, SOCKET_X = 68, CORE_Y = 113;
-    public static final int INV_X = 48, INV_Y = 150, HOTBAR_Y = 208;
+    public static final int ALTAR_X = 20, SOCKET_X = 64, CORE_Y = 114;
+    public static final int INV_X = 47, INV_Y = 150, HOTBAR_Y = 208;
 
     /** En el cliente: el contenido real llega por la sincronización normal de contenedores. */
     public PowerMenu(int id, Inventory inventory) {

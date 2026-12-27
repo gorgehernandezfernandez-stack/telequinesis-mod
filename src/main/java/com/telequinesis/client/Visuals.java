@@ -1,7 +1,5 @@
 package com.telequinesis.client;
 
-import com.telequinesis.core.ServerPsi;
-import com.telequinesis.net.S2CState;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -11,22 +9,18 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 
 /** Registro de los jugadores con poder que este cliente conoce, y de las criaturas que tienen agarradas. */
 public final class Visuals {
     private static final Map<Integer, PsiVisual> PLAYERS = new HashMap<>();
     private static final Map<Integer, Held> HELD = new HashMap<>();
 
-    /** Una criatura bajo control mental: cuánto brilla y de qué color. */
+    /** Una criatura agarrada. */
     public static final class Held {
-        final Smooth amount = new Smooth(), crush = new Smooth();
-        int palette;
-        boolean seen, crushing;
+        final Smooth amount = new Smooth();
+        boolean seen;
 
         public float amount(float pt) { return amount.get(pt); }
-        public float crush(float pt) { return crush.get(pt); }
-        public int palette() { return palette; }
     }
 
     private Visuals() {}
@@ -65,7 +59,7 @@ public final class Visuals {
     }
 
     static void tick(ClientLevel level) {
-        for (Held h : HELD.values()) h.seen = h.crushing = false;
+        for (Held h : HELD.values()) h.seen = false;
         for (Iterator<Map.Entry<Integer, PsiVisual>> it = PLAYERS.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, PsiVisual> e = it.next();
             PsiVisual v = e.getValue();
@@ -75,30 +69,11 @@ public final class Visuals {
                 continue;
             }
             v.tick(p);
-            int palette = v.palette().ordinal();
-            if (v.held() >= 0) mark(v.held(), palette, v.state().has(S2CState.CRUSHING));
-            if (v.zoneOn()) {
-                S2CState s = v.state();
-                double r = ServerPsi.ZONE_RADIUS;
-                for (Entity x : level.entitiesForRendering()) {
-                    double dx = x.getX() - s.zoneX(), dz = x.getZ() - s.zoneZ();
-                    if (x != p && x instanceof LivingEntity && dx * dx + dz * dz < r * r && x.getY() > s.zoneY() + 0.6 && x.getY() < s.zoneY() + 9 && !x.onGround()) {
-                        mark(x.getId(), palette, false);
-                    }
-                }
-            }
+            if (v.held() >= 0) HELD.computeIfAbsent(v.held(), k -> new Held()).seen = true;
         }
         HELD.values().removeIf(h -> {
-            h.amount.to(h.seen ? 1f : 0f, 0.22f, 0.12f);
-            h.crush.to(h.crushing ? 1f : 0f, 0.3f);
+            h.amount.to(h.seen ? 1f : 0f, 0.26f, 0.16f);
             return !h.seen && h.amount.now() <= 0f;
         });
-    }
-
-    private static void mark(int id, int palette, boolean crushing) {
-        Held h = HELD.computeIfAbsent(id, k -> new Held());
-        h.seen = true;
-        h.crushing |= crushing;
-        h.palette = palette;
     }
 }

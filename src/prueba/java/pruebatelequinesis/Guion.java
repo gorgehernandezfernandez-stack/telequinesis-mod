@@ -1,9 +1,14 @@
 package pruebatelequinesis;
 
 import com.telequinesis.ModRegistry;
+import com.telequinesis.client.PsiVisual;
 import com.telequinesis.client.Visuals;
+import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.core.PsiData;
-import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
@@ -15,50 +20,298 @@ final class Guion {
         this.d = d;
     }
 
+    private static PsiVisual me() {
+        return Visuals.local();
+    }
+
+    /** Cuántas criaturas vivas quedan cerca. */
+    private int alive() {
+        ServerPlayer p = d.serverPlayer();
+        return p == null ? -1 : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> !(e instanceof Player) && e.isAlive()).size();
+    }
+
+    private void clean(float yaw, float pitch) {
+        d.command("kill @e[type=!player]", "tp @p 0.5 -60 0.5 " + yaw + " " + pitch);
+        d.look(yaw, pitch);
+        d.pause(12);
+        d.run("limpia", GoreEngine::clear);
+    }
+
+    private void mob(String type, double x, double z, String extra) {
+        d.command("summon " + type + " " + x + " -60 " + z + " {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f]" + extra + "}");
+    }
+
+    private void grab() {
+        d.tap(GLFW.GLFW_KEY_R);
+        d.until("agarra", 30, () -> me().held() >= 0);
+        d.pause(14);
+    }
+
+    private void result(String what, int left) {
+        d.until(what + ": murieron", 60, () -> alive() <= left);
+        d.note("  pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
+        d.shots();
+        d.pause(25);
+        d.shot(what + "-despues");
+        d.shots();
+    }
+
     void escribir() {
-        d.command("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false",
-                "time set 3000", "weather clear", "kill @e[type=!player]", "tp @p 0.5 -60 0.5 0 0");
+        d.command("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "gamerule doMobLoot false",
+                "time set 3000", "weather clear", "kill @e[type=!player]", "tp @p 0.5 -60 0.5 0 0",
+                "fill -8 -60 16 9 -53 16 stone_bricks", "fill -8 -60 17 -8 -53 24 stone_bricks", "setblock -4 -60 9 oak_fence", "fill 5 -60 10 7 -58 12 oak_planks", "setblock 6 -57 11 torch");
         d.look(0, 0);
         d.pause(30);
-        d.shot("00-mundo");
+
+        // ---- apartado del inventario
+        d.run("abre el inventario", () -> d.mc.setScreen(new InventoryScreen(d.mc.player)));
+        d.pause(10);
+        d.shot("01-inventario");
+        d.pause(2);
+        d.run("cierra", () -> d.mc.player.closeContainer());
+        d.pause(4);
         d.tap(GLFW.GLFW_KEY_K);
         d.until("abre el apartado", 60, () -> d.mc.screen != null);
-        d.pause(15);
-        d.shot("01-apartado");
-        d.pause(3);
+        d.pause(10);
+        d.shot("02-apartado");
+        d.pause(2);
         d.run("equipa el nucleo", () -> {
             d.mc.player.closeContainer();
             d.onServer(s -> PsiData.of(d.serverPlayer()).items.setStackInSlot(PsiData.SOCKET, new ItemStack(ModRegistry.CORE.get())));
         });
-        d.pause(15);
+        d.pause(12);
+        d.shot("03-aviso");
         d.tap(GLFW.GLFW_KEY_V);
-        d.until("enciende el poder", 60, () -> Visuals.local() != null && Visuals.local().active());
-        d.burst("02-encender", 8, 3);
+        d.until("enciende el poder", 60, () -> me() != null && me().active());
+        d.pause(9);
+        d.burst("04-encender", 6, 2);
         d.shots();
         d.pause(40);
-        d.shot("03-encendido");
-        d.command("summon zombie 0.5 -60 6.5 {NoAI:0b,PersistenceRequired:1b}");
-        d.pause(10);
-        d.look(0, 5);
-        d.run("agarra", () -> {
-            try {
-                d.mouse(1, true);
-            } catch (Exception e) {
-                d.fail("clic", e);
-            }
-        });
-        d.until("agarro algo", 40, () -> Visuals.local().held() >= 0);
-        d.pause(20);
-        d.shot("04-agarrado");
+        d.shot("05-cuadro");
+
+        // ---- R y clic izquierdo, vistos por el jugador
+        clean(0, 4);
+        mob("vindicator", 0.5, 6.5, "");
+        d.pause(8);
+        grab();
+        d.shot("10-agarrado");
         d.click(0);
-        d.burst("05-lanzar", 8, 2);
+        d.burst("11-abrir", 16, 3);
+        result("11-abrir", 0);
+
+        // ---- lo mismo, de lado
+        clean(0, 4);
+        mob("vindicator", 0.5, 6.5, "");
+        d.cam(-4.6, -57.9, 2.2, 0.6, -58.6, 2.9);
+        d.pause(8);
+        grab();
+        d.click(0);
+        d.burst("12-abrir-lado", 18, 3);
+        result("12-abrir-lado", 0);
+
+        // ---- clic derecho: contra la pared
+        clean(0, 0);
+        mob("creeper", 0.5, 5.5, "");
+        d.eyes();
+        d.pause(8);
+        grab();
+        d.click(1);
+        d.pause(8);
+        d.burst("13-estrellar", 12, 1);
+        result("13-estrellar", 0);
+        d.cam(-3.5, -57.5, 11, 0.5, -58.6, 16);
+        d.pause(4);
+        d.shot("13-estrellar-pared");
         d.shots();
-        d.run("tercera persona", () -> d.mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-        d.pause(10);
-        d.shot("06-tercera");
+
+        // ---- Z: cabezas, dejando la tecla apretada
+        clean(0, 2);
+        mob("pillager", -1.5, 6.5, "");
+        mob("pillager", 0.5, 7.5, "");
+        mob("cow", 2.7, 6.5, "");
+        d.cam(-2.6, -57.8, 1.6, 0.6, -58.8, 7);
+        d.pause(8);
+        d.hold(GLFW.GLFW_KEY_Z, true);
+        d.burst("14-cabeza", 20, 4);
+        d.until("14-cabeza: murieron los tres", 160, () -> alive() <= 0);
+        d.hold(GLFW.GLFW_KEY_Z, false);
+        d.shots();
+        d.pause(30);
+        d.shot("14-cabeza-despues");
+        d.shots();
+
+        // ---- X: triturar
+        clean(0, 2);
+        mob("iron_golem", 0.5, 6.5, "");
+        d.eyes();
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_X);
+        d.burst("15-triturar", 12, 3);
+        result("15-triturar", 0);
+        clean(0, 2);
+        mob("pig", 0.5, 5.5, "");
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_X);
+        d.burst("15-triturar-cerdo", 12, 3);
+        result("15-triturar-cerdo", 0);
+
+        // ---- C: azotar
+        clean(0, 5);
+        mob("husk", 0.5, 5.5, "");
+        d.cam(-6.2, -57.2, 5.6, 0.4, -58.9, 1.8);
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_C);
+        d.burst("16-azotar", 20, 3);
+        result("16-azotar", 0);
+
+        // ---- G: corazón
+        clean(0, 0);
+        mob("pillager", 0.5, 4.5, "");
+        d.eyes();
+        d.pause(8);
         d.tap(GLFW.GLFW_KEY_G);
-        d.until("vuela", 40, () -> Visuals.local().flying());
+        d.burst("17-corazon", 18, 2);
+        result("17-corazon", 0);
+
+        // ---- B: onda
+        clean(0, 5);
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4, r = 3.2 + (i % 3) * 2.2;
+            mob(i % 2 == 0 ? "vindicator" : "sheep", 0.5 + Math.sin(a) * r, 0.5 + Math.cos(a) * r, "");
+        }
+        d.cam(-9, -54.5, -5, 0.5, -59, 1);
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_B);
+        d.pause(3);
+        d.burst("18-onda", 14, 1);
+        d.shots();
+        d.pause(30);
+        d.shot("18-onda-despues");
+        d.note("18-onda: quedan", this::alive);
+        d.shots();
+
+        // ---- H: empalar
+        clean(0, 5);
+        mob("vindicator", -1.5, 6.5, "");
+        mob("cow", 1.7, 7.5, "");
+        mob("creeper", 0.2, 9.5, "");
+        d.cam(-4.8, -57.4, 3.4, 0.4, -58.6, 7.8);
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_H);
+        d.pause(5);
+        d.burst("19-empalar", 12, 2);
+        d.shots();
+        d.pause(30);
+        d.shot("19-empalar-despues");
+        d.until("19-empalar: murieron", 90, () -> alive() <= 0);
+        d.shots();
+
+        // ---- N: rebanar
+        clean(0, 0);
+        mob("vindicator", -1.6, 5.5, "");
+        mob("zombie", 0.5, 6.5, ",ArmorItems:[{},{},{},{id:\"iron_helmet\",Count:1b}]");
+        mob("spider", 2.6, 5.5, "");
+        d.cam(-3.6, -57.9, 2.6, 0.6, -58.9, 6);
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_N);
+        d.burst("20-rebanar", 16, 1);
+        d.shots();
+        d.pause(30);
+        d.shot("20-rebanar-despues");
+        d.note("20-rebanar: quedan", this::alive);
+        d.shots();
+
+        // ---- J: licuadora
+        clean(0, 8);
+        for (int i = 0; i < 6; i++) mob(i % 3 == 0 ? "vindicator" : i % 3 == 1 ? "pig" : "husk", -3 + i * 1.3, 9 + (i % 2) * 2.4, "");
+        d.cam(-7, -56, 1, 0.5, -57.6, 10);
+        d.pause(8);
+        d.tap(GLFW.GLFW_KEY_J);
+        d.pause(14);
+        d.burst("21-licuadora", 16, 6);
+        d.shots();
         d.pause(20);
-        d.shot("07-volando");
+        d.shot("21-licuadora-despues");
+        d.note("21-licuadora: quedan", this::alive);
+        d.shots();
+
+        // ---- doble salto en supervivencia
+        clean(0, -5);
+        d.command("gamemode survival", "effect give @p saturation 200 5 true");
+        d.behind();
+        d.pause(10);
+        doubleJump();
+        d.until("vuela con doble salto (supervivencia)", 30, () -> me().flying());
+        d.burst("30-despegue", 10, 1);
+        d.shots();
+        d.pause(16);
+        d.shot("31-suspendido");
+        doubleJump();
+        d.until("deja de volar con doble salto", 30, () -> !me().flying());
+        d.command("gamemode creative");
+        d.pause(30);
+
+        // ---- doble salto en creativo, turbo y atravesar
+        clean(0, 0);
+        d.pause(10);
+        doubleJump();
+        d.until("vuela con doble salto (creativo)", 30, () -> me().flying() && !d.mc.player.getAbilities().flying);
+        d.pause(14);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.look(180, 6);
+        d.pause(22);
+        d.shot("32-crucero");
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
+        d.pause(4);
+        d.burst("33-turbo", 8, 2);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
+        d.hold(GLFW.GLFW_KEY_W, false);
+        d.note("velocidad", () -> d.mc.player.getDeltaMovement().length());
+        d.pause(20);
+        doubleJump();
+        d.pause(30);
+
+        clean(180, 0);
+        d.command("tp @p 0.5 -58.6 0.5 180 0");
+        mob("vindicator", 0.5, -34.5, "");
+        mob("cow", 0.2, -38.5, "");
+        d.eyes();
+        d.pause(6);
+        doubleJump();
+        d.until("vuela", 30, () -> me().flying());
+        d.look(180, 7);
+        d.pause(6);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
+        d.burst("34-atravesar", 22, 2);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
+        d.hold(GLFW.GLFW_KEY_W, false);
+        d.note("34-atravesar: quedan", this::alive);
+        d.pause(20);
+        doubleJump();
+        d.pause(30);
+
+        // ---- golpe
+        clean(0, 0);
+        mob("vindicator", 0.5, 3.3, "");
+        d.behind();
+        d.pause(8);
+        d.click(0);
+        d.pause(6);
+        d.click(0);
+        d.burst("35-golpe", 8, 1);
+        d.shots();
+        d.pause(20);
+        d.shot("35-golpe-despues");
+        d.shots();
+        d.note("fin: pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
+    }
+
+    private void doubleJump() {
+        d.tap(GLFW.GLFW_KEY_SPACE);
+        d.pause(2);
+        d.tap(GLFW.GLFW_KEY_SPACE);
     }
 }

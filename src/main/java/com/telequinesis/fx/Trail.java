@@ -1,6 +1,6 @@
 package com.telequinesis.fx;
 
-/** Estela: recuerda por dónde pasó un punto (mano, pie) y la dibuja como listón de luz. */
+/** Estela: recuerda por dónde pasó un punto (mano, pie) y la dibuja como vapor que se deshace. */
 public final class Trail {
     private final V3[] pts;
     private final float[] str;
@@ -31,7 +31,7 @@ public final class Trail {
     }
 
     /** {@code head}: posición exacta en este cuadro, para que la estela salga pegada a la mano. */
-    public void render(FxCanvas c, V3 head, float strength, float pt, float width, Palette pal, float alpha) {
+    public void render(FxCanvas c, V3 head, float strength, float pt, float width, float alpha) {
         if (n < 2) return;
         V3[] p = new V3[n + 1];
         float[] w = new float[n + 1], a = new float[n + 1];
@@ -44,8 +44,12 @@ public final class Trail {
             w[i + 1] = width * (1f - t * 0.8f);
             a[i + 1] = alpha * str[i] * (1f - t) * (1f - t);
         }
-        c.ribbon(p, w, a, n + 1, pal.main, pal.alt);
-        for (int i = 0; i <= n; i++) w[i] *= 0.3f;
-        c.ribbon(p, w, a, n + 1, pal.alt, pal.core);
+        c.ribbon(p, w, a, n + 1, Palette.VAPOR, Palette.VAPOR);
+        // y el aire se queda temblando detrás
+        for (int i = 0; i <= n; i++) {
+            w[i] = width * (1.6f + i * 0.12f);
+            a[i] = Math.min(1f, a[i] * 2.4f);
+        }
+        Air.haze(c, p, w, a, n + 1, 0.10);
     }
 }

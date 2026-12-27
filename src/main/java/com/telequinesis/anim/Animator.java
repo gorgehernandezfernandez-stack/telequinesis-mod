@@ -27,26 +27,18 @@ public final class Animator {
         float busy = Math.max(Math.max(in.walk, in.run), Math.max(in.air, in.fly));
         float still = 1f - clamp01(busy);
 
-        if (in.channel > 0f) {
-            float w = smooth(in.channel);
-            channeling(a, in);
-            out.lerp(a, w, Pose.HEAD | Pose.TORSO | Pose.ARMS);
-            out.lerp(a, w * still, Pose.LEGS | Pose.ROOT);
-        }
         if (in.hold > 0f) {
             float w = smooth(in.hold);
             holding(a, in);
             out.lerp(a, w, Pose.HEAD | Pose.TORSO | Pose.ARMS);
             out.lerp(a, w * still, Pose.LEGS | Pose.ROOT);
         }
-        if (in.shield > 0f) {
-            float w = smooth(in.shield);
-            shielding(a, in);
-            out.lerp(a, w, Pose.TORSO | Pose.ARMS);
+        if (in.effort != null && in.effortAmount > 0f) {
+            float w = smooth(in.effortAmount);
+            effort(a, in);
+            out.lerp(a, w, Pose.HEAD | Pose.TORSO | Pose.ARMS);
             out.lerp(a, w * still, Pose.LEGS | Pose.ROOT);
         }
-        if (in.slamRise > 0f) out.lerp(slamRise(a, in), smooth(in.slamRise));
-        if (in.slamDive > 0f) out.lerp(slamDive(a, in), smooth(in.slamDive));
 
         if (in.swing > 0f && in.clip == null) swing(out, in.swing, 1f);
 
@@ -90,11 +82,6 @@ public final class Animator {
             a.lerp(b, turbo, Pose.ARMS);
             out.lerp(a, smooth(in.fly), Pose.ARMS);
         }
-        if (in.channel > 0f) {
-            a.clear();
-            a.rArm(-66f + s * 3f, -13, 17, -24, 34f + s * 5f, 1).lArm(-66f + s2 * 3f, -13, 17, -24, 34f + s2 * 5f, 1);
-            out.lerp(a, smooth(in.channel), Pose.ARMS);
-        }
         if (in.hold > 0f) {
             float w = smooth(in.hold);
             holding(a, in);
@@ -103,21 +90,24 @@ public final class Animator {
             out.lerp(a, w, Pose.RARM);
             out.lerp(a, w * smooth((in.strain - 0.45f) * 2.4f), Pose.LARM);
         }
-        if (in.shield > 0f) {
-            float n = noise(t * 1.7f, 5f);
-            a.clear();
-            a.rArm(-80f + n, -4f + s * 1.5f, 4, 14, 27f + s * 2f, 1).lArm(-80f - n, -4f - s * 1.5f, 4, 14, 27f - s * 2f, 1);
-            out.lerp(a, smooth(in.shield), Pose.ARMS);
-        }
-        if (in.slamRise > 0f) {
-            a.clear();
-            a.arms(-118, 9, 4, 8, 22, 1);
-            out.lerp(a, smooth(in.slamRise), Pose.ARMS);
-        }
-        if (in.slamDive > 0f) {
-            a.clear();
-            a.rArm(-108, 10, 2, 0, 34, 1).lArm(-58, 8, 12, 10, 34, 1);
-            out.lerp(a, smooth(in.slamDive), Pose.ARMS);
+        if (in.effort != null && in.effortAmount > 0f) {
+            effort(a, in);
+            // desde los ojos: un poco más altas y juntas para que se vean las dos manos
+            if (in.effort == Effort.TEAR) {
+                a.v[Pose.RAX] += 6f;
+                a.v[Pose.LAX] += 6f;
+                a.v[Pose.RAY] = a.v[Pose.RAY] * 0.72f + 5f;
+                a.v[Pose.LAY] = a.v[Pose.LAY] * 0.72f + 5f;
+            } else if (in.effort == Effort.HURL) {
+                a.v[Pose.RAX] = Math.max(a.v[Pose.RAX], -128f);
+                a.v[Pose.LAX] = Math.max(a.v[Pose.LAX], -122f);
+            } else if (in.effort == Effort.CRUSH) {
+                a.v[Pose.RAX] += 5f;
+                a.v[Pose.LAX] += 5f;
+            } else if (in.effort == Effort.FLAIL) {
+                a.v[Pose.RAX] = Math.max(a.v[Pose.RAX], -132f);
+            }
+            out.lerp(a, smooth(in.effortAmount), Pose.ARMS);
         }
         if (in.swing > 0f && in.clip == null) swing(out, in.swing, 0.8f);
         if (in.prevClip != null && in.prevClipWeight > 0f) in.prevClip.clip().apply(out, in.prevClipTime, in.prevClipWeight, 0f);
@@ -287,63 +277,81 @@ public final class Animator {
     /** Brazo extendido hacia el objetivo; el temblor crece con la masa. */
     private static Pose holding(Pose p, AnimInput in) {
         float t = in.time;
-        float k = lerp(0.5f, 3.4f, in.strain) * lerp(1f, 1.7f, in.crush);
+        float k = lerp(0.5f, 3.4f, in.strain);
         float n1 = noise(t * 1.9f, 1f) * k, n2 = noise(t * 2.2f, 2f) * k;
         float s = sin(t * 0.08f);
-        float c = smooth(in.crush);
         p.clear();
-        p.head(2f * in.strain + 5f * c, 0, -3f * c).body(lerp(3f, 9f, in.strain) + 3f * c + n2 * 0.3f, -19f - 5f * c, 0);
-        p.rArm(-91f + n1 + s * 1.2f - 5f * c, 2f + n2, 1, lerp(4f, 34f, c), lerp(7f, 30f, c) + n2 * 0.6f, 1);
+        p.head(2f * in.strain, 0, 0).body(lerp(3f, 9f, in.strain) + n2 * 0.3f, -19f, 0);
+        p.rArm(-91f + n1 + s * 1.2f, 2f + n2, 1, 4f, 7f + n2 * 0.6f, 1);
         // el otro brazo hace contrapeso; con mucha masa, también empuja
         a_counter.clear();
         a_counter.lArm(-70f + n2 * 1.3f, 16f + n1, 5, 10, 34f + n1, 0.8f);
-        p.lArm(17f + s * 3f, -4, 25f + n2, 12, lerp(38f, 62f, c), 0);
-        p.lerp(a_counter, smooth((in.strain - 0.45f) * 2.4f) * (1f - c * 0.6f), Pose.LARM);
+        p.lArm(17f + s * 3f, -4, 25f + n2, 12, 38f, 0);
+        p.lerp(a_counter, smooth((in.strain - 0.45f) * 2.4f), Pose.LARM);
         p.rLeg(14, 9, 5, 12f + 12f * in.strain).lLeg(-20f - 8f * in.strain, 5, 6, 26f + 20f * in.strain);
         return p.ground(1);
     }
 
     private static final Pose a_counter = new Pose();
 
-    private static Pose shielding(Pose p, AnimInput in) {
-        float t = in.time;
-        float n = noise(t * 1.7f, 5f), s = sin(t * 0.11f);
+    /** Las posturas de esfuerzo: mientras más avanza, más tiembla el cuerpo entero. */
+    private static Pose effort(Pose p, AnimInput in) {
+        float t = in.time, u = clamp01(in.effortT);
+        float k = lerp(0.6f, 4.6f, u * u);
+        float n1 = noise(t * 2.6f, 1f) * k, n2 = noise(t * 3.1f, 2f) * k, n3 = noise(t * 2.2f, 3f) * k;
         p.clear();
-        p.body(11f + n * 0.8f, 0, 0);
-        p.rArm(-82f + n * 1.6f, -20f + s * 2f, 6, 20, 33f + s * 3f, 0.75f);
-        p.lArm(-82f - n * 1.6f, -20f - s * 2f, 6, 20, 33f - s * 3f, 0.75f);
-        p.rLeg(23, 9, 6, 19).lLeg(-34, 5, 6, 44);
+        switch (in.effort) {
+            case TEAR -> {
+                // como abrir una puerta trabada: las manos juntas y luego hacia afuera, a jalones
+                float g = pulls(u, 3);
+                float y = lerp(20f, -34f, g), b = lerp(12f, 48f, g);
+                p.head(lerp(4f, 13f, u) + n3 * 0.4f, n1 * 0.4f, n2 * 0.4f).body(lerp(12f, -9f, g) + n3 * 0.4f, n1 * 0.3f, n2 * 0.25f);
+                p.rArm(-85f + n1, y + n2, 2f, lerp(-28f, -8f, g), b + n3, 0.9f);
+                p.lArm(-85f + n2, y + n1, 2f, lerp(-28f, -8f, g), b - n3, 0.9f);
+                p.rLeg(20, 10, 9f + 3f * u, 20f + 6f * u).lLeg(-24, 8, 9f + 3f * u, 32f + 6f * u);
+            }
+            case HURL -> {
+                float g = smooth(u);
+                p.head(lerp(0f, -8f, g), 0, 0).body(lerp(4f, -24f, g) + n3 * 0.3f, lerp(-14f, 32f, g), -5f * g);
+                p.rArm(lerp(-90f, -168f, g) + n1, lerp(2f, -22f, g), lerp(1f, 14f, g), 6, lerp(8f, 58f, g) + n2, lerp(0.9f, 0.1f, g));
+                p.lArm(lerp(-72f, -138f, g) + n2, lerp(14f, 8f, g), lerp(5f, 14f, g), 10, lerp(30f, 48f, g) + n1, lerp(0.8f, 0.2f, g));
+                p.rLeg(lerp(14f, 24f, g), 10, 6, lerp(14f, 36f, g)).lLeg(lerp(-20f, -14f, g), 5, 6, lerp(28f, 14f, g));
+            }
+            case HEAD -> {
+                // una mano a la sien, la otra cerrándose sobre el objetivo
+                p.head(6f + n3 * 0.3f, 0, -3).body(4f + n2 * 0.3f, -14, 0);
+                p.rArm(-92f + n1, 4f + n2, 1, lerp(-20f, 12f, u), lerp(8f, 26f, u) + n3 * 0.6f, 1);
+                p.lArm(-95, -34, 5, 8, 120, 0);
+                p.rLeg(14, 9, 5, 16).lLeg(-20, 5, 6, 28);
+            }
+            case CRUSH -> {
+                // las palmas se cierran a golpes
+                float g = pulls(u, 4);
+                float y = lerp(-40f, 22f, g);
+                p.head(lerp(0f, 10f, u), 0, n3 * 0.3f).body(lerp(2f, 16f, g) + n3 * 0.3f, n1 * 0.3f, 0);
+                p.rArm(-81f + n1, y + n2, lerp(8f, 2f, g), lerp(-6f, 22f, g), lerp(24f, 34f, g) + n3, 0.8f);
+                p.lArm(-81f + n2, y + n1, lerp(8f, 2f, g), lerp(-6f, 22f, g), lerp(24f, 34f, g) - n3, 0.8f);
+                p.rLeg(18, 9, 7, 20).lLeg(-26, 6, 7, 38);
+            }
+            case FLAIL -> {
+                float a = (float) Whip.angle(in.effortTicks), up = clamp01((a + 20f) / 110f), low = 1f - up;
+                int beat = Whip.beat(in.effortTicks);
+                float side = beat >= 3 ? 0f : (beat & 1) == 0 ? 1f : -1f;
+                p.head(lerp(12f, -14f, up), 0, 0).body(lerp(27f, -15f, up), lerp(26f * side, 6f, up), 6f * side * low);
+                p.rArm(lerp(-42f, -174f, up), lerp(side < 0 ? 38f : 0f, 4f, up), lerp(side > 0 ? 36f : 4f, 8f, up), 6, lerp(10f, 26f, up), 0.1f);
+                p.lArm(lerp(26f, -26f, up), 2, 30, 10, 46, 0);
+                p.rLeg(lerp(24f, 8f, up), 10, 8, lerp(42f, 14f, up)).lLeg(lerp(-34f, -10f, up), 7, 8, lerp(54f, 18f, up));
+            }
+            default -> { }
+        }
         return p.ground(1);
     }
 
-    private static Pose channeling(Pose p, AnimInput in) {
-        float t = in.time;
-        float s = sin(t * 0.09f), s2 = sin(t * 0.071f + 1f), n = noise(t * 1.4f, 7f);
-        p.clear();
-        p.head(-9, 0, 0).body(-8f + s, 0, s2);
-        p.rArm(-34f + s * 3f + n, -18, 58f + s2 * 4f, -30, 30f + s * 5f, 0);
-        p.lArm(-34f + s2 * 3f - n, -18, 58f + s * 4f, -30, 30f + s2 * 5f, 0);
-        p.rLeg(7f + s * 3f, 4, 4, 17f + s * 4f).lLeg(-11f + s2 * 3f, 6, 5, 34f + s2 * 6f);
-        p.move(0, 6.5f + s * 1.4f, 0);
-        return p.ground(1);
-    }
-
-    private static Pose slamRise(Pose p, AnimInput in) {
-        float n = noise(in.time * 2f, 4f);
-        p.clear();
-        p.head(10, 0, 0).body(-17, 0, 0);
-        p.arms(-168f + n * 2f, 14, 8, 10, 34, 0);
-        p.rLeg(-34, 3, 3, 84).lLeg(16, 3, 3, 62);
-        return p.tilt(-9, 0, 0);
-    }
-
-    private static Pose slamDive(Pose p, AnimInput in) {
-        float n = noise(in.time * 2.6f, 6f);
-        p.clear();
-        p.head(-6, 0, 0).body(27, 24, 0);
-        p.rArm(-214f + n * 2f, 4, 12, 0, 66, 0).lArm(-44f + n, 8, 16, 14, 34, 0);
-        p.rLeg(28, 3, 3, 70).lLeg(-58, 4, 4, 82);
-        return p.tilt(24, 0, 0);
+    /** Avance a jalones: {@code n} tirones que ganan terreno y aflojan un poquito. */
+    private static float pulls(float u, int n) {
+        float x = u * n, i = (float) Math.floor(x), q = x - i;
+        float step = q < 0.45f ? smooth(q / 0.45f) : 1f - 0.12f * smooth((q - 0.45f) / 0.55f);
+        return clamp01((i + step) / n);
     }
 
     /** Picar, colocar un bloque o atacar con un arma: el brazo sube, azota y regresa. */

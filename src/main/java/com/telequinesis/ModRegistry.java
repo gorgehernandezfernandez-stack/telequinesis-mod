@@ -1,7 +1,6 @@
 package com.telequinesis;
 
 import com.telequinesis.entity.DebrisEntity;
-import com.telequinesis.entity.SingularityEntity;
 import com.telequinesis.item.CoreItem;
 import com.telequinesis.item.ShardItem;
 import com.telequinesis.menu.PowerMenu;
@@ -42,9 +41,6 @@ public final class ModRegistry {
     public static final RegistryObject<EntityType<DebrisEntity>> DEBRIS = ENTITIES.register("escombro",
             () -> EntityType.Builder.<DebrisEntity>of(DebrisEntity::new, MobCategory.MISC)
                     .sized(0.9F, 0.9F).clientTrackingRange(10).updateInterval(1).fireImmune().build("escombro"));
-    public static final RegistryObject<EntityType<SingularityEntity>> SINGULARITY = ENTITIES.register("singularidad",
-            () -> EntityType.Builder.<SingularityEntity>of(SingularityEntity::new, MobCategory.MISC)
-                    .sized(1.6F, 1.6F).clientTrackingRange(12).updateInterval(2).fireImmune().build("singularidad"));
 
     public static final RegistryObject<MenuType<PowerMenu>> POWER_MENU = MENUS.register("poderes",
             () -> IForgeMenuType.create((id, inventory, data) -> new PowerMenu(id, inventory)));
@@ -53,22 +49,26 @@ public final class ModRegistry {
     public static final RegistryObject<SoundEvent> S_SLEEP = sound("dormir");
     public static final RegistryObject<SoundEvent> S_GRAB = sound("agarre");
     public static final RegistryObject<SoundEvent> S_HOLD = sound("sostener");
+    public static final RegistryObject<SoundEvent> S_HOLD_STRAIN = sound("esfuerzo");
     public static final RegistryObject<SoundEvent> S_THROW = sound("lanzar");
-    public static final RegistryObject<SoundEvent> S_CRUSH = sound("comprimir");
     public static final RegistryObject<SoundEvent> S_PUSH = sound("empuje");
-    public static final RegistryObject<SoundEvent> S_PULL = sound("atraccion");
-    public static final RegistryObject<SoundEvent> S_SHIELD = sound("escudo");
-    public static final RegistryObject<SoundEvent> S_SHIELD_HIT = sound("escudo_golpe");
+    public static final RegistryObject<SoundEvent> S_SHIELD_HIT = sound("rebote");
     public static final RegistryObject<SoundEvent> S_RIP = sound("arrancar");
     public static final RegistryObject<SoundEvent> S_SLAM = sound("impacto");
-    public static final RegistryObject<SoundEvent> S_LEVITATE = sound("gravedad");
-    public static final RegistryObject<SoundEvent> S_SINGULARITY = sound("singularidad");
-    public static final RegistryObject<SoundEvent> S_COLLAPSE = sound("colapso");
-    public static final RegistryObject<SoundEvent> S_SENSE = sound("sentido");
-    public static final RegistryObject<SoundEvent> S_BOOST = sound("turbo");
     public static final RegistryObject<SoundEvent> S_FLY = sound("vuelo");
+    public static final RegistryObject<SoundEvent> S_TAKEOFF = sound("despegue");
+    public static final RegistryObject<SoundEvent> S_BOOM = sound("estampido");
     public static final RegistryObject<SoundEvent> S_PUNCH = sound("golpe");
     public static final RegistryObject<SoundEvent> S_HIT = sound("choque");
+    public static final RegistryObject<SoundEvent> S_FLESH = sound("carne");
+    public static final RegistryObject<SoundEvent> S_BONE = sound("hueso");
+    public static final RegistryObject<SoundEvent> S_BURST = sound("reventar");
+    public static final RegistryObject<SoundEvent> S_SPLAT = sound("salpicar");
+    public static final RegistryObject<SoundEvent> S_PRESSURE = sound("presion");
+    public static final RegistryObject<SoundEvent> S_HEARTBEAT = sound("corazon");
+    public static final RegistryObject<SoundEvent> S_BLADE = sound("filo");
+    public static final RegistryObject<SoundEvent> S_BLENDER = sound("licuadora");
+    public static final RegistryObject<SoundEvent> S_EQUIP = sound("equipar");
     public static final RegistryObject<SoundEvent> S_TICK = sound("seleccion");
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("telequinesis",

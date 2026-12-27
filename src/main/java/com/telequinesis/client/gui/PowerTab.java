@@ -1,9 +1,6 @@
 package com.telequinesis.client.gui;
 
 import com.telequinesis.ModRegistry;
-import com.telequinesis.client.PsiVisual;
-import com.telequinesis.client.Visuals;
-import com.telequinesis.fx.Palette;
 import com.telequinesis.net.Action;
 import com.telequinesis.net.Net;
 import net.minecraft.Util;
@@ -47,20 +44,12 @@ public class PowerTab extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         follow();
-        PsiVisual v = Visuals.local();
-        Palette pal = v == null ? Palette.VIOLETA : v.palette();
         boolean hot = isHoveredOrFocused();
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         float beat = 0.5f + 0.5f * (float) Math.sin(Util.getMillis() / 420.0);
-        g.fill(x, y + 1, x + w, y + h - 1, 0xFF0D0719);
-        g.fill(x + 1, y, x + w - 1, y + h, 0xFF0D0719);
-        g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF000000 | Palette.mix(0x23143F, pal.main, hot ? 0.45f : 0.15f), 0xFF120A24);
-        int line = 0xFF000000 | Palette.mix(pal.main, pal.core, hot ? 0.7f : 0.15f * beat);
-        g.fill(x + 1, y, x + w - 1, y + 1, line);
-        g.fill(x + 1, y + h - 1, x + w - 1, y + h, line);
-        g.fill(x, y + 1, x + 1, y + h - 1, line);
-        g.fill(x + w - 1, y + 1, x + w, y + h - 1, line);
-        Draw2D.glow(g, x + w / 2, y + h / 2, 15, pal.main, hot ? 0.9f : 0.35f + 0.25f * beat);
+        Draw2D.glass(g, x, y, w, h, 1f);
+        if (hot) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x33FFFFFF);
+        Draw2D.glow(g, x + w / 2, y + h / 2, 13, 0xFFFFFF, hot ? 0.55f : 0.12f + 0.16f * beat);
         g.renderItem(icon, x + 5, y + 4);
     }
 

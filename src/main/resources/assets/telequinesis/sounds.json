@@ -31,19 +31,19 @@
       }
     ]
   },
+  "esfuerzo": {
+    "subtitle": "subtitles.telequinesis.esfuerzo",
+    "sounds": [
+      {
+        "name": "telequinesis:esfuerzo"
+      }
+    ]
+  },
   "lanzar": {
     "subtitle": "subtitles.telequinesis.lanzar",
     "sounds": [
       {
         "name": "telequinesis:lanzar"
-      }
-    ]
-  },
-  "comprimir": {
-    "subtitle": "subtitles.telequinesis.comprimir",
-    "sounds": [
-      {
-        "name": "telequinesis:comprimir"
       }
     ]
   },
@@ -55,27 +55,11 @@
       }
     ]
   },
-  "atraccion": {
-    "subtitle": "subtitles.telequinesis.atraccion",
+  "rebote": {
+    "subtitle": "subtitles.telequinesis.rebote",
     "sounds": [
       {
-        "name": "telequinesis:atraccion"
-      }
-    ]
-  },
-  "escudo": {
-    "subtitle": "subtitles.telequinesis.escudo",
-    "sounds": [
-      {
-        "name": "telequinesis:escudo"
-      }
-    ]
-  },
-  "escudo_golpe": {
-    "subtitle": "subtitles.telequinesis.escudo_golpe",
-    "sounds": [
-      {
-        "name": "telequinesis:escudo_golpe"
+        "name": "telequinesis:rebote"
       }
     ]
   },
@@ -95,51 +79,27 @@
       }
     ]
   },
-  "gravedad": {
-    "subtitle": "subtitles.telequinesis.gravedad",
-    "sounds": [
-      {
-        "name": "telequinesis:gravedad"
-      }
-    ]
-  },
-  "singularidad": {
-    "subtitle": "subtitles.telequinesis.singularidad",
-    "sounds": [
-      {
-        "name": "telequinesis:singularidad"
-      }
-    ]
-  },
-  "colapso": {
-    "subtitle": "subtitles.telequinesis.colapso",
-    "sounds": [
-      {
-        "name": "telequinesis:colapso"
-      }
-    ]
-  },
-  "sentido": {
-    "subtitle": "subtitles.telequinesis.sentido",
-    "sounds": [
-      {
-        "name": "telequinesis:sentido"
-      }
-    ]
-  },
-  "turbo": {
-    "subtitle": "subtitles.telequinesis.turbo",
-    "sounds": [
-      {
-        "name": "telequinesis:turbo"
-      }
-    ]
-  },
   "vuelo": {
     "subtitle": "subtitles.telequinesis.vuelo",
     "sounds": [
       {
         "name": "telequinesis:vuelo"
+      }
+    ]
+  },
+  "despegue": {
+    "subtitle": "subtitles.telequinesis.despegue",
+    "sounds": [
+      {
+        "name": "telequinesis:despegue"
+      }
+    ]
+  },
+  "estampido": {
+    "subtitle": "subtitles.telequinesis.estampido",
+    "sounds": [
+      {
+        "name": "telequinesis:estampido"
       }
     ]
   },
@@ -156,6 +116,78 @@
     "sounds": [
       {
         "name": "telequinesis:choque"
+      }
+    ]
+  },
+  "carne": {
+    "subtitle": "subtitles.telequinesis.carne",
+    "sounds": [
+      {
+        "name": "telequinesis:carne"
+      }
+    ]
+  },
+  "hueso": {
+    "subtitle": "subtitles.telequinesis.hueso",
+    "sounds": [
+      {
+        "name": "telequinesis:hueso"
+      }
+    ]
+  },
+  "reventar": {
+    "subtitle": "subtitles.telequinesis.reventar",
+    "sounds": [
+      {
+        "name": "telequinesis:reventar"
+      }
+    ]
+  },
+  "salpicar": {
+    "subtitle": "subtitles.telequinesis.salpicar",
+    "sounds": [
+      {
+        "name": "telequinesis:salpicar"
+      }
+    ]
+  },
+  "presion": {
+    "subtitle": "subtitles.telequinesis.presion",
+    "sounds": [
+      {
+        "name": "telequinesis:presion"
+      }
+    ]
+  },
+  "corazon": {
+    "subtitle": "subtitles.telequinesis.corazon",
+    "sounds": [
+      {
+        "name": "telequinesis:corazon"
+      }
+    ]
+  },
+  "filo": {
+    "subtitle": "subtitles.telequinesis.filo",
+    "sounds": [
+      {
+        "name": "telequinesis:filo"
+      }
+    ]
+  },
+  "licuadora": {
+    "subtitle": "subtitles.telequinesis.licuadora",
+    "sounds": [
+      {
+        "name": "telequinesis:licuadora"
+      }
+    ]
+  },
+  "equipar": {
+    "subtitle": "subtitles.telequinesis.equipar",
+    "sounds": [
+      {
+        "name": "telequinesis:equipar"
       }
     ]
   },

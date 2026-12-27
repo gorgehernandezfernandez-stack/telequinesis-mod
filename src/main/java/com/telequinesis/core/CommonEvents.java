@@ -3,19 +3,24 @@ package com.telequinesis.core;
 import com.telequinesis.Telequinesis;
 import com.telequinesis.net.Net;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 
 /** Conecta el poder con el resto del juego. */
 @Mod.EventBusSubscriber(modid = Telequinesis.ID)
@@ -98,17 +103,30 @@ public final class CommonEvents {
     public static void fall(LivingFallEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
         PsiData data = PsiData.of(sp);
-        if (data != null && data.server(sp).softenFall(event.getDistance())) event.setCanceled(true);
+        if (data != null && data.server(sp).softenFall()) event.setCanceled(true);
     }
 
-    /** El escudo detiene el golpe completo mientras haya energía. */
+    /** Con el poder encendido el cuerpo aguanta mucho más. */
     @SubscribeEvent
-    public static void attacked(LivingAttackEvent event) {
+    public static void hurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer sp) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        Vec3 from = event.getSource().getSourcePosition();
-        if (from == null) return;
         PsiData data = PsiData.of(sp);
-        if (data != null && data.server(sp).absorb(event.getAmount(), from)) event.setCanceled(true);
+        if (data != null) event.setAmount(data.server(sp).soften(event.getAmount()));
+    }
+
+    /** Las flechas rebotan en el aire antes de tocarlo. */
+    @SubscribeEvent
+    public static void projectile(ProjectileImpactEvent event) {
+        if (!event.isCancelable() || !(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ServerPlayer sp)) return;
+        PsiData data = PsiData.of(sp);
+        if (data != null && data.server(sp).deflect(event.getProjectile())) event.setCanceled(true);
+    }
+
+    /** Cosas de la primera versión que ya no existen: al abrir un mundo viejo no hay que avisar de nada. */
+    @SubscribeEvent
+    public static void missing(MissingMappingsEvent event) {
+        for (MissingMappingsEvent.Mapping<EntityType<?>> m : event.getMappings(ForgeRegistries.Keys.ENTITY_TYPES, Telequinesis.ID)) m.ignore();
+        for (MissingMappingsEvent.Mapping<SoundEvent> m : event.getMappings(ForgeRegistries.Keys.SOUND_EVENTS, Telequinesis.ID)) m.ignore();
     }
 
     /** Lo que está agarrado no se puede escapar teletransportándose. */

@@ -208,225 +208,11 @@ public final class Shapes {
         public Ring delay(float d) { age = -d; return this; }
     }
 
-    /** Esfera de choque que se expande; casi invisible de frente y brillante en el borde. */
-    public static final class Shell extends Fx {
-        private final V3 o;
-        private final float r0, r1, alpha, power;
-        private final int rgb;
 
-        public Shell(float life, V3 o, float r0, float r1, int rgb, float alpha, float power) {
-            super(life);
-            this.o = o;
-            this.r0 = r0;
-            this.r1 = r1;
-            this.rgb = rgb;
-            this.alpha = alpha;
-            this.power = power;
-        }
 
-        @Override
-        public void render(FxCanvas c, float pt) {
-            if (age + pt < 0f) return;
-            float t = t(pt);
-            double r = r0 + (r1 - r0) * out(t);
-            float a = alpha * (1f - t) * (1f - t);
-            c.sphere(o, r, r, 36, 18, rgb, (n, f) -> a * (0.03f + (float) Math.pow(1 - f, power)));
-        }
 
-        public Shell delay(float d) { age = -d; return this; }
-    }
 
-    /** Frente de empuje: un casquete que avanza en una dirección, con rizos. */
-    public static final class Front extends Fx {
-        private final V3 o, d, s, u;
-        private final float reach, angle, alpha;
-        private final Palette pal;
 
-        public Front(float life, V3 o, V3 d, float reach, float angle, Palette pal, float alpha) {
-            super(life);
-            this.o = o;
-            this.d = d.norm();
-            this.s = this.d.side();
-            this.u = this.d.cross(s);
-            this.reach = reach;
-            this.angle = angle;
-            this.pal = pal;
-            this.alpha = alpha;
-        }
-
-        @Override
-        public void render(FxCanvas c, float pt) {
-            float t = t(pt);
-            float k = out(t);
-            for (int layer = 0; layer < 3; layer++) {
-                float lag = 1f - layer * 0.13f;
-                double r = 0.6 + reach * k * lag;
-                float a = alpha * (1f - t) * (1f - layer * 0.30f);
-                if (a < 0.004f) continue;
-                int rows = 9, seg = 40;
-                V3[] prev = new V3[seg + 1];
-                float pa = 0;
-                for (int j = 0; j <= rows; j++) {
-                    double q = j / (double) rows, th = angle * q;
-                    double st = Math.sin(th), ct = Math.cos(th);
-                    float rim = (float) (Math.pow(q, 2.2) * (1 - Math.pow(q, 9)) * 1.6 + 0.10 * (1 - q));
-                    float rip = 0.72f + 0.28f * (float) Math.sin(q * 26 - (age + pt) * 1.7 + layer);
-                    float al = Math.min(1f, a * rim * rip);
-                    V3 lp = null;
-                    for (int i = 0; i <= seg; i++) {
-                        double ph = i * Math.PI * 2 / seg;
-                        double wob = 1 + 0.018 * Math.sin(ph * 5 + layer * 2 + (age + pt) * 0.4);
-                        V3 n = d.mul(ct).mad(s, Math.cos(ph) * st).mad(u, Math.sin(ph) * st);
-                        V3 p = o.mad(n, r * wob);
-                        if (j > 0 && i > 0) {
-                            int inner = Palette.mix(pal.core, pal.alt, (float) q), outer = Palette.mix(pal.alt, pal.main, (float) q);
-                            c.glow(prev[i - 1], inner, pa);
-                            c.glow(prev[i], inner, pa);
-                            c.glow(p, outer, al);
-                            c.glow(lp, outer, al);
-                        }
-                        if (i > 0) prev[i - 1] = lp;
-                        lp = p;
-                    }
-                    prev[seg] = lp;
-                    pa = al;
-                }
-            }
-        }
-    }
-
-    /** Destello. */
-    public static final class Flash extends Fx {
-        private final V3 p;
-        private final float size, alpha;
-        private final int cell, rgb;
-        private final float rot;
-
-        public Flash(float life, V3 p, int cell, float size, int rgb, float alpha, float rot) {
-            super(life);
-            this.p = p;
-            this.cell = cell;
-            this.size = size;
-            this.rgb = rgb;
-            this.alpha = alpha;
-            this.rot = rot;
-        }
-
-        @Override
-        public void render(FxCanvas c, float pt) {
-            if (age + pt < 0f) return;
-            float t = t(pt);
-            float a = alpha * (1f - t) * (1f - t);
-            c.billboard(cell, p, size * (0.55f + 0.45f * out(t)), rot, rgb, a);
-        }
-
-        public Flash delay(float d) { age = -d; return this; }
-    }
-
-    /** Marca luminosa en el suelo (grietas, sello). */
-    public static final class Decal extends Fx {
-        private final V3 p;
-        private final float size, alpha, rot, spin, in;
-        private final int cell, c0, c1;
-
-        public Decal(float life, V3 p, int cell, float size, int c0, int c1, float alpha, float rot, float spin, float in) {
-            super(life);
-            this.p = p;
-            this.cell = cell;
-            this.size = size;
-            this.c0 = c0;
-            this.c1 = c1;
-            this.alpha = alpha;
-            this.rot = rot;
-            this.spin = spin;
-            this.in = in;
-        }
-
-        @Override
-        public void render(FxCanvas c, float pt) {
-            float t = t(pt), g = out(Math.min(1f, (age + pt) / in));
-            float a = alpha * smooth((1f - t) * 1.6f);
-            c.flat(cell, p, V3.UP, size * (0.25f + 0.75f * g), rot + (age + pt) * spin, Palette.mix(c0, c1, t * 1.4f), a);
-        }
-    }
-
-    /** Cortina de luz irregular que sale del suelo en círculo. */
-    public static final class Crown extends Fx {
-        private final V3 o;
-        private final float r0, r1, height, alpha, seed;
-        private final Palette pal;
-
-        public Crown(float life, V3 o, float r0, float r1, float height, Palette pal, float alpha, float seed) {
-            super(life);
-            this.o = o;
-            this.r0 = r0;
-            this.r1 = r1;
-            this.height = height;
-            this.pal = pal;
-            this.alpha = alpha;
-            this.seed = seed;
-        }
-
-        @Override
-        public void render(FxCanvas c, float pt) {
-            float t = t(pt);
-            double r = r0 + (r1 - r0) * out(t);
-            float a = alpha * (1f - t) * (1f - t);
-            int seg = 72;
-            V3 pb = null, pm = null;
-            for (int i = 0; i <= seg; i++) {
-                double ang = i * Math.PI * 2 / seg;
-                double h = 0.45 + 0.55 * Math.abs(Math.sin(ang * 7 + seed) * Math.sin(ang * 13 + seed * 3) + 0.5 * Math.sin(ang * 29 + seed * 7 + age));
-                h *= height * (0.35 + 0.65 * Math.sin(Math.min(1, t * 1.8 + 0.15) * Math.PI * 0.5)) * (1 - t * 0.45);
-                double cx = Math.cos(ang), cz = Math.sin(ang);
-                V3 b = o.add(cx * r, 0, cz * r);
-                V3 m = o.add(cx * (r + h * 0.22), h, cz * (r + h * 0.22));
-                if (pb != null) {
-                    c.glow(pb, pal.core, a);
-                    c.glow(b, pal.core, a);
-                    c.glow(m, pal.main, 0);
-                    c.glow(pm, pal.main, 0);
-                }
-                pb = b;
-                pm = m;
-            }
-        }
-    }
-
-    /** Columna de luz vertical. */
-    public static final class Pillar extends Fx {
-        private final V3 o;
-        private final float radius, height, alpha;
-        private final Palette pal;
-
-        public Pillar(float life, V3 o, float radius, float height, Palette pal, float alpha) {
-            super(life);
-            this.o = o;
-            this.radius = radius;
-            this.height = height;
-            this.pal = pal;
-            this.alpha = alpha;
-        }
-
-        @Override
-        public void render(FxCanvas c, float pt) {
-            float t = t(pt);
-            float grow = out(Math.min(1f, t * 3.2f));
-            float a = alpha * (1f - t) * (1f - t);
-            float w = radius * (1f - 0.65f * out(t));
-            V3[] p = new V3[7];
-            float[] wd = new float[7], al = new float[7];
-            for (int i = 0; i < 7; i++) {
-                float q = i / 6f;
-                p[i] = o.add(0, height * grow * q, 0);
-                wd[i] = w * 2f * (1f + q * 0.4f);
-                al[i] = a * (1f - q) * (1f - q * 0.3f);
-            }
-            c.ribbon(p, wd, al, 7, pal.main, pal.alt);
-            for (int i = 0; i < 7; i++) wd[i] *= 0.28f;
-            c.ribbon(p, wd, al, 7, pal.alt, pal.core);
-        }
-    }
 
     /** Un bloque del terreno que brinca al pasar la onda y vuelve a su lugar. */
     public static final class WaveBlock extends Fx {
@@ -463,13 +249,11 @@ public final class Shapes {
         private final V3[] dir;
         private final float[] len, wide;
         private final float reach, alpha;
-        private final Palette pal;
 
-        public Rays(float life, V3 o, V3 d, float spread, int count, float reach, Palette pal, float alpha, java.util.Random r) {
+        public Rays(float life, V3 o, V3 d, float spread, int count, float reach, float alpha, java.util.Random r) {
             super(life);
             this.o = o;
             this.reach = reach;
-            this.pal = pal;
             this.alpha = alpha;
             dir = new V3[count];
             len = new float[count];
@@ -490,8 +274,7 @@ public final class Shapes {
             for (int i = 0; i < dir.length; i++) {
                 double head = reach * k * (0.55 + 0.45 * len[i]);
                 double tail = reach * len[i] * 0.42 * (1 - t);
-                c.stretched(FxCanvas.STREAK, o.mad(dir[i], Math.max(0.2, head - tail * 0.5)), dir[i], tail * 0.5 + 0.05, wide[i] * 1.6,
-                        Palette.mix(pal.core, (i & 1) == 0 ? pal.main : pal.alt, t * 1.5f), a);
+                c.stretched(FxCanvas.STREAK, o.mad(dir[i], Math.max(0.2, head - tail * 0.5)), dir[i], tail * 0.5 + 0.05, wide[i] * 1.6, Palette.VAPOR, a);
             }
         }
     }

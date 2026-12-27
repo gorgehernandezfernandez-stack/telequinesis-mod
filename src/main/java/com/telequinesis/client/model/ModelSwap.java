@@ -1,7 +1,7 @@
 package com.telequinesis.client.model;
 
 import com.telequinesis.Telequinesis;
-import com.telequinesis.client.render.EnergyLayer;
+import com.telequinesis.client.gore.BloodLayer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
@@ -41,7 +41,7 @@ public final class ModelSwap {
                     break;
                 }
             }
-            renderer.addLayer(new EnergyLayer<>(renderer));
+            renderer.addLayer(new BloodLayer<>(renderer));
         } catch (ReflectiveOperationException | RuntimeException e) {
             Telequinesis.LOG.error("No se pudo instalar el modelo animado; el jugador usara el modelo normal", e);
         }
