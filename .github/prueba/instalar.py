@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Instala Minecraft 1.20.1 con Forge como lo hace un launcher y escribe el comando para abrirlo.
 
-Uso: instalar.py CARPETA   ->   deja CARPETA/abrir.sh
+Uso: instalar.py INSTALADOR.jar CARPETA   ->   deja CARPETA/abrir.sh
 """
 import concurrent.futures
 import json
@@ -13,7 +13,8 @@ import urllib.request
 from pathlib import Path
 
 MC = "1.20.1"
-root = Path(sys.argv[1]).resolve()
+installer = Path(sys.argv[1]).resolve()
+root = Path(sys.argv[2]).resolve()
 libs = root / "libraries"
 
 
@@ -51,13 +52,10 @@ def flat(args):
     return out
 
 
-promos = json.loads(get("https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"))["promos"]
-forge = promos.get(MC + "-recommended") or promos[MC + "-latest"]
+forge = installer.name[len(f"forge-{MC}-"):-len("-installer.jar")]
 print("Forge", forge)
 root.mkdir(parents=True, exist_ok=True)
 (root / "launcher_profiles.json").write_text('{"profiles":{}}')
-installer = root / "installer.jar"
-get(f"https://maven.minecraftforge.net/net/minecraftforge/forge/{MC}-{forge}/forge-{MC}-{forge}-installer.jar", installer)
 subprocess.run(["java", "-jar", str(installer), "--installClient", str(root)], check=True, cwd=root, stdout=subprocess.DEVNULL)
 
 name = f"{MC}-forge-{forge}"

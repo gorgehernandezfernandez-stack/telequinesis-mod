@@ -92,6 +92,17 @@ if (conPrueba) {
         pruebaJar {
         }
     }
+    // el instalador de Forge, del mismo repositorio de donde sale lo demás
+    configurations {
+        forgeInstaller { transitive = false }
+    }
+    dependencies {
+        forgeInstaller 'net.minecraftforge:forge:1.20.1-47.+:installer'
+    }
+    tasks.register('instalador', Copy) {
+        from configurations.forgeInstaller
+        into layout.buildDirectory.dir('instalador')
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

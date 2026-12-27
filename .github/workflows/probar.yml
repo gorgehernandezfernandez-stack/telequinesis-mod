@@ -28,10 +28,10 @@ jobs:
       - name: Compilar el mod y el probador
         run: |
           chmod +x gradlew
-          ./gradlew build -Pprueba --no-daemon
-          ls -l build/libs build/prueba
+          ./gradlew build instalador -Pprueba --no-daemon
+          ls -l build/libs build/prueba build/instalador
       - name: Instalar Forge como en un launcher normal
-        run: python3 .github/prueba/instalar.py mc
+        run: python3 .github/prueba/instalar.py build/instalador/*.jar mc
       - name: Abrir el juego y probar los poderes
         run: |
           mkdir -p mc/mods
