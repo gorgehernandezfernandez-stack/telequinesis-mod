@@ -1,0 +1,46 @@
+TELEQUINESIS - Mod para Minecraft 1.20.1 (Forge 47)
+====================================================
+
+COMO SACAR EL .JAR
+  Windows: doble clic en COMPILAR.bat. Descarga solo lo que falte, compila y
+           deja el mod en la carpeta LISTO. Al final ofrece copiarlo a tus mods.
+  Mac/Linux: instala Java 17 y ejecuta compilar.sh
+  GitHub: sube este proyecto (o el .zip) a un repositorio con el archivo
+          .github/workflows/compilar.yml y descarga el .jar en la pestana Actions.
+
+  Luego pon el .jar en la carpeta "mods" de Minecraft con Forge 1.20.1.
+
+COMO CONSEGUIR EL PODER
+  1. Abre tu inventario (E) y toca la pestana brillante de Poderes (o presiona K).
+  2. Agarra el Nucleo y ponlo en el zocalo azul (o shift + clic).
+  3. Presiona V para encender el poder.
+  Tambien esta en la pestana "Telequinesis" del modo creativo, y se puede fabricar.
+
+CONTROLES (se cambian en Opciones > Controles > Telequinesis)
+  V                        encender o apagar el poder
+  Clic derecho (mantener)  agarrar criaturas, bloques y objetos (mano vacia)
+  Clic izquierdo           lanzar lo que sostienes / golpear si no sostienes nada
+  Rueda del raton          acercar o alejar lo que sostienes
+  C (mantener)             comprimir lo que sostienes
+  G                        volar. Espacio sube, Shift baja, Ctrl enciende el turbo
+  R (mantener)             rueda de habilidades
+  Z                        usar la habilidad elegida
+  K                        apartado de poderes
+  Cofres, puertas y botones funcionan normal; agachado los tratas como bloques.
+
+HABILIDADES
+  De la rueda: Onda de choque, Atraccion, Escudo psiquico, Tormenta de escombros,
+               Impacto sismico, Gravedad cero, Singularidad, Sentido psiquico
+  Innatas:     Agarre mental, Lanzamiento, Compresion, Vuelo con propulsion,
+               Puno cinetico
+
+AJUSTES
+  config/telequinesis-common.toml: dano, gasto de energia, velocidad de vuelo,
+  si se rompen bloques, si se puede agarrar jugadores, temblor de camara y
+  brazos en primera persona.
+
+DONDE ESTA CADA COSA EN EL CODIGO
+  anim/    animaciones (Clips.java tiene los golpes y movimientos cuadro por cuadro)
+  fx/      efectos visuales (Scenes.java arma cada explosion, onda y destello)
+  core/    reglas de cada habilidad, fisica y masas
+  client/  controles, vuelo, camara e interfaz

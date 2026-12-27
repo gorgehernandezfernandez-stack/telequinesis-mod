@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="telequinesis"
+version="1.0.0"
+displayName="Telequinesis"
+authors="Hecho con Claude"
+logoFile="logo.png"
+description='''
+Mueve el mundo con la mente: agarra criaturas y bloques, vuela con propulsion, abre agujeros negros y mas.
+Abre tu inventario y toca la pestana de Poderes para empezar.
+'''
+
+[[dependencies.telequinesis]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.telequinesis]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
