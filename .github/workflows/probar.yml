@@ -31,11 +31,11 @@ jobs:
           ./gradlew build instalador -Pprueba --no-daemon
           ls -l build/libs build/prueba build/instalador
       - name: Cargar el mod en un servidor
-        # sin aceptar la EULA: carga los mods, avisa que falta aceptarla y se cierra
+        # el servidor de pruebas automaticas: carga los mods igual que uno dedicado y se cierra
         run: |
           mkdir -p salida
-          timeout 300 ./gradlew runServer --no-daemon > salida/servidor.txt 2>&1 || true
-          grep -nE "eula|EULA|invalid dist|/ERROR|/FATAL|Exception|telequinesis" salida/servidor.txt | cut -c1-240 | head -40 || true
+          timeout 300 ./gradlew runGameTestServer --no-daemon > salida/servidor.txt 2>&1 || true
+          tail -n 60 salida/servidor.txt | cut -c1-240
       - name: Instalar Forge como en un launcher normal
         run: python3 .github/prueba/instalar.py build/instalador/*.jar mc
       - name: Mundo hecho con la version anterior

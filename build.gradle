@@ -58,6 +58,11 @@ minecraft {
         server {
             args '--nogui'
         }
+
+        // servidor de pruebas automáticas de Minecraft
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', 'telequinesis'
+        }
     }
 }
 
