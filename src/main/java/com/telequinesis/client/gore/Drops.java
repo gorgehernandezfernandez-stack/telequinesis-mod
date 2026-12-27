@@ -145,8 +145,11 @@ final class Drops {
         m.set(Mth.floor(nx), Mth.floor(ny), Mth.floor(nz));
         BlockState s = level.getBlockState(m);
         if (!s.isAir()) {
-            // en el agua se deshace
-            if (!s.getFluidState().isEmpty()) return false;
+            // en el agua se deshace en una nube
+            if (!s.getFluidState().isEmpty()) {
+                if (RND.nextInt(5) == 0) GoreEngine.cloudInWater(new Vec3(nx, ny, nz), kind[i]);
+                return false;
+            }
             if (!s.getCollisionShape(level, m).isEmpty()) {
                 Vec3 a = new Vec3(x[i], y[i], z[i]), b = new Vec3(nx + vx[i] * 0.3, ny + vy[i] * 0.3, nz + vz[i] * 0.3);
                 BlockHitResult hit = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
@@ -173,15 +176,18 @@ final class Drops {
 
     private static void swirl(int i) {
         double dx = vortex.x - x[i], dz = vortex.z - z[i], d = Math.sqrt(dx * dx + dz * dz);
-        if (d > vortexRadius || y[i] < vortex.y - 1 || y[i] > vortex.y + 9 || d < 0.05) return;
+        if (d > vortexRadius || y[i] < vortex.y - 1 || y[i] > vortex.y + 7.4 || d < 0.05) return;
         double k = 1 - d / (vortexRadius + 0.5), w = 0.35 + 0.75 * k;
         dx /= d;
         dz /= d;
-        double r = (d - 1.7 - (i % 7) * 0.28) * 0.16;
-        vx[i] += (float) ((-dz * w + dx * r - vx[i]) * 0.30);
-        vz[i] += (float) ((dx * w + dz * r - vz[i]) * 0.30);
-        vy[i] += (float) (0.045 + (0.10 + 0.12 * k - vy[i]) * 0.12);
-        if (left[i] < 30) left[i] = 30;
+        // embudo: angosto abajo, ancho arriba; al llegar a la boca sale volando y cae
+        double h = Math.max(0, (y[i] - vortex.y) / 6.8), r = (d - 0.7 - 2.5 * h * h - (i % 7) * 0.10) * 0.22;
+        vx[i] += (float) ((-dz * w + dx * r - vx[i]) * 0.34);
+        vz[i] += (float) ((dx * w + dz * r - vz[i]) * 0.34);
+        if (h < 1) {
+            vy[i] += (float) (0.045 + (0.10 + 0.14 * k - vy[i]) * 0.14);
+            if (left[i] < 30) left[i] = 30;
+        }
     }
 
     static void render(BufferBuilder b, Matrix4f m, Vec3 cam, float pt) {

@@ -1,15 +1,27 @@
 package pruebatelequinesis;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.telequinesis.Config;
 import com.telequinesis.ModRegistry;
 import com.telequinesis.client.PsiVisual;
 import com.telequinesis.client.Visuals;
 import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.core.PsiData;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.lwjgl.glfw.GLFW;
 
 /** Lo que se prueba, en orden. */
@@ -89,6 +101,29 @@ final class Guion {
         d.pause(40);
         d.shot("05-cuadro");
 
+        d.run("zoologico", this::zoo);
+
+        // ---- caminar y correr con el poder encendido
+        clean(0, 0);
+        d.command("tp @p 0.5 -60 -9.5 0 0");
+        d.cam(-4.2, -58.4, -6.2, 0.5, -59.0, -6.2);
+        d.pause(20);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.burst("06-caminar", 8, 3);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_W, false);
+        d.command("tp @p 0.5 -60 -12.5 0 0");
+        d.pause(8);
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.pause(8);
+        d.burst("07-correr", 8, 2);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_W, false);
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
+        d.eyes();
+        d.pause(10);
+
         // ---- R y clic izquierdo, vistos por el jugador
         clean(0, 4);
         mob("vindicator", 0.5, 6.5, "");
@@ -124,11 +159,33 @@ final class Guion {
         d.shot("13-estrellar-pared");
         d.shots();
 
+        // ---- pisar el charco y dejar huellas
+        d.command("tp @p 0.5 -60 14.3 180 0");
+        d.look(180, 30);
+        d.cam(-4.0, -57.4, 7.5, 0.3, -60, 10.5);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.pause(34);
+        d.hold(GLFW.GLFW_KEY_W, false);
+        d.pause(6);
+        d.shot("13-huellas");
+        d.shots();
+
+        // ---- clic derecho visto de lado
+        clean(0, 0);
+        mob("zombie", 0.5, 5.5, ",ArmorItems:[{},{},{},{id:\"leather_helmet\",Count:1b}]");
+        d.cam(-5.4, -57.6, 5.5, 0.6, -58.7, 6.0);
+        d.pause(8);
+        grab();
+        d.click(1);
+        d.burst("13b-estrellar-lado", 26, 1);
+        d.until("13b: murio", 60, () -> alive() <= 0);
+        d.shots();
+
         // ---- Z: cabezas, dejando la tecla apretada
         clean(0, 2);
         mob("pillager", -1.5, 6.5, "");
         mob("pillager", 0.5, 7.5, "");
-        mob("cow", 2.7, 6.5, "");
+        mob("evoker", 2.7, 6.5, "");
         d.cam(-2.6, -57.8, 1.6, 0.6, -58.8, 7);
         d.pause(8);
         d.hold(GLFW.GLFW_KEY_Z, true);
@@ -306,7 +363,59 @@ final class Guion {
         d.pause(20);
         d.shot("35-golpe-despues");
         d.shots();
+        // ---- sin sangre: no debe quedar nada
+        clean(0, 2);
+        d.run("apaga la sangre", () -> Config.BLOOD.set(false));
+        mob("vindicator", 0.5, 5.5, "");
+        d.eyes();
+        d.pause(8);
+        grab();
+        d.click(0);
+        d.until("36-sin-sangre: murio", 80, () -> alive() <= 0);
+        d.burst("36-sin-sangre", 3, 3);
+        d.shots();
+        d.check("36-sin-sangre: nada en el suelo", () -> GoreEngine.counts()[0] == 0 && GoreEngine.counts()[1] == 0 && GoreEngine.counts()[2] == 0);
+        d.run("prende la sangre", () -> Config.BLOOD.set(true));
         d.note("fin: pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
+    }
+
+    /** Revisa con todas las criaturas del juego que se reconozcan bien la cabeza y el torso. */
+    private void zoo() {
+        try {
+            Class<?> anatomy = Class.forName("com.telequinesis.client.gore.Anatomy"), part = Class.forName("com.telequinesis.client.gore.Part");
+            Method of = anatomy.getDeclaredMethod("of", LivingEntity.class, float.class, PoseStack.class);
+            of.setAccessible(true);
+            Field[] f = new Field[7];
+            String[] names = {"group", "kind", "shell", "area", "cx", "cy", "cz"};
+            for (int i = 0; i < 7; i++) {
+                f[i] = part.getDeclaredField(names[i]);
+                f[i].setAccessible(true);
+            }
+            for (EntityType<?> t : ForgeRegistries.ENTITY_TYPES.getValues()) {
+                if (t == EntityType.PLAYER || !DefaultAttributes.hasSupplier(t)) continue;
+                Entity e = t.create(d.mc.level);
+                if (!(e instanceof LivingEntity l)) continue;
+                l.setPos(d.mc.player.position());
+                List<?> parts = (List<?>) of.invoke(null, l, 1f, new PoseStack());
+                Set<Integer> groups = new TreeSet<>();
+                float[][] sum = new float[4][4];
+                float total = 0;
+                for (Object q : parts) {
+                    groups.add(f[0].getInt(q));
+                    if (f[2].getBoolean(q)) continue;
+                    int k = f[1].getInt(q);
+                    float a = f[3].getFloat(q);
+                    total += a;
+                    for (int i = 0; i < 3; i++) sum[k][i] += f[4 + i].getFloat(q) * a;
+                    sum[k][3] += a;
+                }
+                String h = sum[2][3] <= 0 ? "SIN CABEZA" : String.format(Locale.ROOT, "cabeza y=%.2f z=%.2f %d%%", sum[2][1] / sum[2][3], sum[2][2] / sum[2][3], Math.round(sum[2][3] * 100 / total));
+                String b = sum[1][3] <= 0 ? "sin torso" : String.format(Locale.ROOT, "torso y=%.2f z=%.2f %d%%", sum[1][1] / sum[1][3], sum[1][2] / sum[1][3], Math.round(sum[1][3] * 100 / total));
+                d.log((parts.isEmpty() ? "MAL  " : "     ") + EntityType.getKey(t).getPath() + ": alto " + l.getBbHeight() + ", " + parts.size() + " cajas, " + groups.size() + " grupos, " + h + ", " + b);
+            }
+        } catch (Throwable t) {
+            d.fail("zoologico", t);
+        }
     }
 
     private void doubleJump() {

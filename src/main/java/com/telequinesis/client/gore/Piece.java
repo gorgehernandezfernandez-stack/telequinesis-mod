@@ -320,8 +320,9 @@ final class Piece {
         double k = 1 - d / (Drops.vortexRadius + 0.5), w = 0.35 + 0.8 * k;
         dx /= d;
         dz /= d;
-        double r = (d - 2.2) * 0.14;
-        vel = vel.lerp(new Vec3(-dz * w + dx * r, 0.12 + 0.12 * Math.sin(age * 0.2 + life), dx * w + dz * r), 0.22);
+        // cada pedazo busca su altura dentro del embudo
+        double want = Drops.vortex.y + 1.2 + (life % 11) * 0.42, h = Math.max(0, (pos.y - Drops.vortex.y) / 6.8), r = (d - 0.9 - 2.4 * h * h) * 0.18;
+        vel = vel.lerp(new Vec3(-dz * w + dx * r, Mth.clamp((want - pos.y) * 0.10, -0.25, 0.30) + 0.05, dx * w + dz * r), 0.26);
         spin.lerp(new Vector3f(0.25f, 0.35f, 0.15f), 0.1f);
     }
 

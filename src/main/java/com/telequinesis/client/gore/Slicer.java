@@ -145,6 +145,17 @@ final class Slicer {
         return Math.atan2(x * t[0] + y * t[1] + z * t[2], x * s[0] + y * s[1] + z * s[2]);
     }
 
+    /** Bloque de carne orientado: {@code (dx, dz)} es hacia dónde mira; {@code deep} es su grosor en esa dirección. */
+    static Part plate(float x, float y, float z, float dx, float dz, float wide, float tall, float deep, int col, int row, int tint) {
+        Part p = cube(0, 0, 0, wide, tall, deep, col, row);
+        return Deform.move(p, v -> {
+            float a = v[0], b = v[2];
+            v[0] = x + a * dz + b * dx;
+            v[1] += y;
+            v[2] = z - a * dx + b * dz;
+        }, tint);
+    }
+
     /** Un cubito de pura carne (corazón, vísceras). */
     static Part cube(float x, float y, float z, float hx, float hy, float hz, int col, int row) {
         List<Poly> f = new ArrayList<>(6);

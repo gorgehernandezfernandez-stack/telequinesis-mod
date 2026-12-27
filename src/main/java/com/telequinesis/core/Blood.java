@@ -9,7 +9,7 @@ import net.minecraft.world.entity.MobType;
 
 /** De qué está hecho cada quien por dentro. */
 public enum Blood {
-    ROJA(0xA80F14, 0x4A0D0C, true),
+    ROJA(0x980D12, 0x400B0A, true),
     OSCURA(0x6B0E12, 0x2C0A0A, true),
     VERDE(0x74C94A, 0x3F7A2C, true),
     MORADA(0x9A35D6, 0x43185F, true),

@@ -50,7 +50,16 @@ public final class GoreEngine {
     private static final List<Later> LATER = new ArrayList<>();
     /** Qué tan llenos de sangre quedaron los jugadores: 0..1. */
     private static final Map<Integer, Float> DIRTY = new HashMap<>();
+    /** Suelas mojadas de cada jugador: pasos que le quedan, distancia desde el último y qué pie sigue. */
+    private static final Map<Integer, Sole> SOLES = new HashMap<>();
     private static final Random RND = new Random();
+
+    private static final class Sole {
+        int left;
+        double walked;
+        boolean right;
+        Blood kind = Blood.ROJA;
+    }
 
     private record Later(int[] left, Runnable run) {}
 
@@ -61,6 +70,7 @@ public final class GoreEngine {
         HEARTS.clear();
         LATER.clear();
         DIRTY.clear();
+        SOLES.clear();
         Drops.clear();
         Stains.clear();
         Victims.clear();
@@ -98,6 +108,31 @@ public final class GoreEngine {
             if (p == null || f <= 0f) it.remove();
             else e.setValue(f);
         }
+        if (Config.BLOOD.get()) for (Player p : level.players()) walk(level, p);
+    }
+
+    /** Quien pisa sangre fresca va dejando huellas, cada vez más tenues. */
+    private static void walk(ClientLevel level, Player p) {
+        if (!p.onGround() || p.isSpectator() || p.isInWater()) return;
+        double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 0.01 || d > 2) return;
+        Blood wet = Stains.wet(p.position());
+        Sole s = SOLES.get(p.getId());
+        if (wet != null) {
+            if (s == null) SOLES.put(p.getId(), s = new Sole());
+            s.left = 18;
+            s.kind = wet;
+        }
+        if (s == null || s.left <= 0) return;
+        s.walked += d;
+        if (s.walked < 0.62) return;
+        s.walked = 0;
+        s.right = !s.right;
+        double k = s.right ? 0.13 : -0.13, yaw = Math.atan2(-dx, dz);
+        Vec3 at = p.position().add(-Math.cos(yaw) * k, 0, -Math.sin(yaw) * k);
+        Stains.foot(level, at, (float) yaw, s.right, s.left / 18f, s.kind);
+        if (wet != null) level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_STEP, SoundSource.PLAYERS, 0.35f, 0.9f + RND.nextFloat() * 0.3f, false);
+        s.left--;
     }
 
     private static void later(int ticks, Runnable r) {
@@ -250,9 +285,16 @@ public final class GoreEngine {
     }
 
     private static void heart(Case k) {
-        Vec3 w = Deform.wound(k.parts, k.dir).add(k.feet).add(k.dir.x * 0.05, 0, k.dir.z * 0.05);
+        // se va el bulto y queda el hoyo
+        List<Part> parts = new ArrayList<>(k.parts);
+        parts.removeIf(p -> p.faces.stream().allMatch(f -> f.type == null));
+        if (parts.isEmpty()) parts.addAll(k.parts);
+        Vec3 at = Deform.wound(parts, k.dir), w = at.add(k.feet).add(k.dir.x * 0.05, 0, k.dir.z * 0.05);
         Vec3 out = new Vec3(k.dir.x, 0.12, k.dir.z);
-        Piece b = new Piece(k.parts, k.feet, Vec3.ZERO, k.kind);
+        float hx = (float) k.dir.x, hz = (float) k.dir.z;
+        parts.add(Slicer.plate((float) at.x + hx * 0.012f, (float) at.y, (float) at.z + hz * 0.012f, hx, hz, 0.12f, 0.14f, 0.012f, Part.INNER, k.kind.ordinal(), 0x8A7070));
+        parts.add(Slicer.plate((float) at.x + hx * 0.016f, (float) at.y, (float) at.z + hz * 0.016f, hx, hz, 0.075f, 0.09f, 0.012f, Part.INNER, k.kind.ordinal(), 0x2A1616));
+        Piece b = new Piece(parts, k.feet, Vec3.ZERO, k.kind);
         if (k.kind.liquid) b.bleed(w, out, 60, 0.34f);
         PIECES.add(b.stand(20, k.feet, k.dir.scale(-1)));
         Drops.spray(w, out, 0.45, 0.40, 40, 0.055f, k.kind);
@@ -530,6 +572,10 @@ public final class GoreEngine {
         float l = kind == Blood.LAVA ? 1f : w.light(p.x, p.y, p.z);
         int rgb = Palette.mix(0, Palette.mix(kind.fresh, 0x000000, 0.22f), 0.25f + 0.75f * l);
         w.add(new Shapes.Puff(life, new V3(p.x, p.y, p.z), new V3(v.x, v.y, v.z), s0, s1, rgb, alpha, RND.nextFloat() * 6.28f, -0.0012f, RND.nextBoolean()));
+    }
+
+    static void cloudInWater(Vec3 p, Blood kind) {
+        fog(p, Drops.ball(0.012), 0.12f, 0.55f + RND.nextFloat() * 0.4f, 50 + RND.nextInt(40), kind, 0.34f);
     }
 
     private static void puffs(Vec3 c, int n, double r, double speed, Blood kind, float alpha) {

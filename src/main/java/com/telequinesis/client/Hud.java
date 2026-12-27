@@ -24,6 +24,8 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 public class Hud implements IGuiOverlay {
     private static final ResourceLocation VIGNETTE = Telequinesis.id("textures/gui/vineta.png");
     private static final int ROW = 13, WIDTH = 118, HEAD = 17;
+    /** Ticks desde que terminó lo último que hizo a la fuerza. */
+    private static int sinceAct = 100;
     private static final Smooth ENERGY = new Smooth(), SHOW = new Smooth(), HOLD = new Smooth(), OFF = new Smooth();
     /** Destello de cada renglón al usarlo. */
     private static final Map<Ability, Integer> FLASH = new EnumMap<>(Ability.class);
@@ -40,6 +42,7 @@ public class Hud implements IGuiOverlay {
         ENERGY.to(v == null || v.state() == null ? 1f : v.state().energy() / PsiData.MAX_ENERGY, 0.35f);
         HOLD.to(on && v.held() >= 0 ? 1f : 0f, 0.35f);
         FLASH.replaceAll((k, t) -> Math.max(0, t - 1));
+        sinceAct = Minecraft.getInstance().player != null && Victims.of(Minecraft.getInstance().player.getId()) != null ? 0 : sinceAct + 1;
     }
 
     @Override
@@ -104,10 +107,10 @@ public class Hud implements IGuiOverlay {
             float dim = ready || using ? 1f : 0.45f;
             int kw = Draw2D.keycap(g, font, Keys.label(a), 5, y + 1, bright, show * dim);
             String key = a == Ability.GRAB && using ? "ability.telequinesis.soltar" : a.nameKey();
-            int tail = wait > 8 ? 18 : a == Ability.FLIGHT && using ? 44 : 0;
-            text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - tail, Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
-            if (wait > 8 || a == Ability.FLIGHT && using) {
-                String s = a == Ability.FLIGHT ? Math.round(FlightController.speed() * 72) + " km/h" : String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
+            boolean speed = a == Ability.FLIGHT && using;
+            if (!speed) text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - (wait > 8 ? 18 : 0), Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
+            if (wait > 8 || speed) {
+                String s = speed ? Math.round(FlightController.speed() * 72) + " km/h" : String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
                 g.drawString(font, s, WIDTH - 6 - font.width(s), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
             }
         }
@@ -148,6 +151,7 @@ public class Hud implements IGuiOverlay {
             Draw2D.arc(g, cx, cy, 11.5f, 14f, a, a + Math.PI * 2 * p, Draw2D.argb(0.95f * force, c), Draw2D.argb(0.95f * force, c));
             return;
         }
+        if (sinceAct < 12) return;
         Entity e = mc.level == null ? null : mc.level.getEntity(v.held());
         boolean block = e instanceof DebrisEntity;
         String l = Component.translatable(block ? "ability.telequinesis.pulverizar" : Ability.TEAR.nameKey()).getString();

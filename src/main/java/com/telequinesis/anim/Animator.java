@@ -114,6 +114,12 @@ public final class Animator {
         if (in.swing > 0f && in.clip == null) swing(out, in.swing, 0.8f);
         if (in.prevClip != null && in.prevClipWeight > 0f) in.prevClip.clip().apply(out, in.prevClipTime, in.prevClipWeight, 0f);
         if (in.clip != null) in.clip.clip().apply(out, in.clipTime, 1f, 0f);
+        if (in.clip == ClipId.HEART) {
+            float w = smooth((in.clipTime - 13.5f) / 5f) * smooth((37f - in.clipTime) / 7f), squeeze = smooth((in.clipTime - 26f) / 2.5f);
+            a.clear();
+            a.rArm(-79f + s * 1.2f, 6f, 3f, -46f, 40f + 16f * squeeze + noise(t * 3f, 2f) * 2.5f * squeeze, 1);
+            out.lerp(a, w, Pose.RARM);
+        }
         // el torso solo acompaña un poco: si gira completo, los brazos se salen de la vista
         out.v[Pose.BX] = clamp(out.v[Pose.BX] * 0.12f, -4f, 5f);
         out.v[Pose.BY] *= 0.38f;

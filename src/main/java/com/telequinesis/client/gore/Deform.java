@@ -264,8 +264,10 @@ final class Deform {
         float g = smooth((p - 0.35f) / 0.65f);
         if (g > 0) {
             Vec3 c = wound(parts, toOwner);
-            float s = 0.05f + 0.11f * g, o = 0.02f + 0.13f * g + lean * 0.55f;
-            out.add(Slicer.cube((float) c.x + dx * o + jx, (float) c.y, (float) c.z + dz * o + jz, s, s, s, Part.INNER, row));
+            float o = lean * 0.55f + 0.05f * g, x = (float) c.x + dx * o + jx, z = (float) c.z + dz * o + jz;
+            // la piel se abre alrededor y el bulto empuja hacia afuera
+            out.add(Slicer.plate(x, (float) c.y, z, dx, dz, 0.05f + 0.07f * g, 0.06f + 0.08f * g, 0.018f, Part.INNER, row, 0x8A7070));
+            out.add(Slicer.plate(x + dx * 0.05f * g, (float) c.y, z + dz * 0.05f * g, dx, dz, 0.025f + 0.045f * g, 0.03f + 0.05f * g, 0.02f + 0.06f * g, Part.INNER, row, 0xFFFFFF));
         }
         return out;
     }

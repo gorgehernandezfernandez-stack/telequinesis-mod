@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 /** Manchas pegadas a los bloques: salpicaduras, charcos que crecen y escurrimientos en las paredes. */
 final class Stains {
     /** Celdas de textures/fx/sangre.png (4 x 4). */
-    static final int SPLATS = 6, POOL = 6, DRIP = 8, DOTS = 9, SPECK = 10, DROP = 13, SMEAR = 14;
+    static final int SPLATS = 6, POOL = 6, DRIP = 8, DOTS = 9, SPECK = 10, DROP = 13, SMEAR = 14, FOOT = 15;
     private static final int MAX_BIG = 200, MAX_SMALL = 1000;
 
     private static final Deque<Stain> BIG = new ArrayDeque<>(), SMALL = new ArrayDeque<>();
@@ -58,6 +58,8 @@ final class Stains {
         final List<BlockPos> support = new ArrayList<>();
         final List<BlockState> states = new ArrayList<>();
         final float lift = 0.004f + RND.nextInt(12) * 0.0006f;
+        /** Qué tan marcada está. */
+        float strength = 1f;
 
         Stain(Vec3 at, Direction face, int cell, Blood kind, float rot, float a0, float a1, float b0, float b1, int grow, boolean drip, int life) {
             this.face = face;
@@ -174,6 +176,11 @@ final class Stains {
                 nextLight = 30 + RND.nextInt(20);
                 light = kind == Blood.LAVA ? 0xF000F0 : LevelRenderer.getLightColor(level, BlockPos.containing(world(0.08)));
             }
+            // del techo gotea un buen rato
+            if (face == Direction.DOWN && a1 > 0.2f && age < 500 && RND.nextInt(26 + age / 6) == 0) {
+                Vec3 p = world(0.06);
+                Drops.add(p.add((RND.nextDouble() - 0.5) * a1, 0, (RND.nextDouble() - 0.5) * a1), new Vec3(0, -0.02, 0), 0.045f + RND.nextFloat() * 0.03f, 90, kind, false);
+            }
             return quads.length > 0 || age < 3;
         }
 
@@ -188,7 +195,7 @@ final class Stains {
 
         void render(BufferBuilder b, Matrix4f m, Vec3 cam, float pt) {
             float left = life - age - pt;
-            int alpha = left < 60 ? (int) (255 * Math.max(0f, left / 60f)) : 255;
+            int alpha = (int) (255 * strength * (left < 60 ? Math.max(0f, left / 60f) : 1f));
             if (alpha < 26) return;
             // recién caída brilla; en un rato se oscurece
             int rgb = Palette.mix(kind.fresh, kind.dry, Mth.clamp((age + pt) / Math.min(900f, life * 0.7f), 0f, 1f));
@@ -274,6 +281,23 @@ final class Stains {
     static void pool(ClientLevel level, Vec3 at, float size, int ticks, Blood kind) {
         if (!kind.liquid) return;
         put(level, BIG, MAX_BIG, new Stain(onSnow(level, at, Direction.UP), Direction.UP, POOL + RND.nextInt(2), kind, RND.nextFloat() * 6.28f, size * 0.25f, size, size * 0.25f, size, ticks, false, life()));
+    }
+
+    /** Sangre todavía fresca donde está parado alguien, o null. */
+    static Blood wet(Vec3 feet) {
+        for (Stain s : BIG) {
+            if (s.face != Direction.UP || s.drip || s.age > 900 || Math.abs(s.plane - feet.y) > 0.12) continue;
+            double x = s.ca - feet.x, z = s.cb - feet.z, r = s.a1 * 0.62;
+            if (x * x + z * z < r * r) return s.kind;
+        }
+        return null;
+    }
+
+    static void foot(ClientLevel level, Vec3 at, float yaw, boolean right, float strength, Blood kind) {
+        float w = right ? 0.085f : -0.085f;
+        Stain s = new Stain(onSnow(level, at, Direction.UP), Direction.UP, FOOT, kind, yaw, w, w, 0.16f, 0.16f, 0, false, life());
+        s.strength = 0.25f + 0.70f * strength;
+        put(level, SMALL, MAX_SMALL, s);
     }
 
     static void tick(ClientLevel level) {
