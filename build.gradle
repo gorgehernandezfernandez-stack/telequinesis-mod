@@ -105,6 +105,12 @@ if (conPrueba) {
     }
 }
 
+// el mismo código da siempre el mismo .jar
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
