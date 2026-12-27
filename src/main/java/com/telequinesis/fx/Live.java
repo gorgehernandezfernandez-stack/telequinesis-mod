@@ -55,24 +55,6 @@ public final class Live {
         Air.bubble(c, o, rx * b, ry * b, 24, 16, (0.13 + 0.12 * strain) * Math.min(1.4, ry), 0.95f * power, (0.17f + 0.10f * strain) * power);
     }
 
-    /** Empuje de los pies y las manos al volar. */
-    public static void jet(FxCanvas c, V3 o, V3 dir, float len, float width, float power, float seed) {
-        if (power <= 0.02f) return;
-        int n = 8;
-        V3[] p = new V3[n];
-        float[] w = new float[n], a = new float[n], g = new float[n], v = new float[n];
-        for (int i = 0; i < n; i++) {
-            double t = i / (n - 1.0), k = t * 0.07;
-            p[i] = o.mad(dir, len * t).add(noise(c.time * 0.9 - t * 5, seed) * k, noise(c.time * 0.9 - t * 5, seed + 1) * k, noise(c.time * 0.9 - t * 5, seed + 2) * k);
-            w[i] = width * (float) (1.6 + 3.2 * t);
-            a[i] = power * (float) ((1 - t) * Math.min(1, t * 6 + 0.4));
-            v[i] = width * (float) (0.7 + 0.9 * t);
-            g[i] = a[i] * 0.16f;
-        }
-        Air.haze(c, p, w, a, n, 0.10);
-        c.ribbon(p, v, g, n, Palette.VAPOR, Palette.LIGHT);
-    }
-
     /** Cono de vapor al romper la barrera del sonido. */
     public static void cone(FxCanvas c, V3 tip, V3 dir, float power) {
         if (power <= 0.02f) return;
@@ -100,16 +82,6 @@ public final class Live {
         V3 r = s.mul(Math.cos(a)).mad(u, Math.sin(a)), p = tip.mad(dir, -d).mad(r, d * open);
         float al = power * (float) (Math.sin(Math.PI * Math.min(1, t * 1.15)));
         c.lens(p, p.mad(r, -0.22 * t).mad(dir, 0.15), al);
-    }
-
-    /** Líneas de velocidad alrededor de la vista. */
-    public static void rush(FxCanvas c, V3 look, float power, float time) {
-        V3 s = look.side(), u = look.cross(s);
-        for (int k = 0; k < 24; k++) {
-            double a = k * 2.399, z = (time * 0.46 + k * 5.562) % 9.0, r = 1.5 + (k * 0.377 % 1) * 1.9;
-            V3 at = c.cam.mad(look, 7.5 - z).mad(s, Math.cos(a) * r).mad(u, Math.sin(a) * r);
-            c.stretched(FxCanvas.STREAK, at, look, 1.1, 0.014, Palette.VAPOR, 0.34f * power * (float) Math.sin(Math.PI * z / 9.0));
-        }
     }
 
     /** Remolino que muele todo: polvo del suelo que se va poniendo rojo. */

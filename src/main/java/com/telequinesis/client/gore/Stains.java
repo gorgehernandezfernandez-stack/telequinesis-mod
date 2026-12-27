@@ -70,9 +70,10 @@ final class Stains {
             this.a1 = a1;
             this.b0 = b0;
             this.b1 = b1;
-            this.grow = grow;
             this.drip = drip;
             this.life = life;
+            // que alcance a extenderse antes de irse
+            this.grow = Math.min(grow, life / 2);
             ox = Math.floor(at.x);
             oy = Math.floor(at.y);
             oz = Math.floor(at.z);
@@ -195,10 +196,11 @@ final class Stains {
 
         void render(BufferBuilder b, Matrix4f m, Vec3 cam, float pt) {
             float left = life - age - pt;
-            int alpha = (int) (255 * strength * (left < 60 ? Math.max(0f, left / 60f) : 1f));
+            float fade = Math.min(12f, life * 0.3f);
+            int alpha = (int) (255 * strength * Mth.clamp(left / fade, 0f, 1f));
             if (alpha < 26) return;
             // recién caída brilla; en un rato se oscurece
-            int rgb = Palette.mix(kind.fresh, kind.dry, Mth.clamp((age + pt) / Math.min(900f, life * 0.7f), 0f, 1f));
+            int rgb = Palette.mix(kind.fresh, kind.dry, Mth.clamp((age + pt) / 900f, 0f, 1f));
             float shade = switch (face) {
                 case UP -> 1f;
                 case DOWN -> 0.55f;
@@ -237,7 +239,7 @@ final class Stains {
     // ------------------------------------------------------------------ crear
 
     private static int life() {
-        return Config.REMAINS.get() * 20 + RND.nextInt(80);
+        return Config.floorTicks();
     }
 
     /** Sobre una capa de nieve, la mancha va encima de la nieve. */
@@ -279,8 +281,13 @@ final class Stains {
 
     /** Charco que se extiende poco a poco. */
     static void pool(ClientLevel level, Vec3 at, float size, int ticks, Blood kind) {
-        if (!kind.liquid) return;
-        put(level, BIG, MAX_BIG, new Stain(onSnow(level, at, Direction.UP), Direction.UP, POOL + RND.nextInt(2), kind, RND.nextFloat() * 6.28f, size * 0.25f, size, size * 0.25f, size, ticks, false, life()));
+        pool(level, at, size, ticks, kind, life());
+    }
+
+    /** @param life para que se vaya junto con el pedazo que lo dejó */
+    static void pool(ClientLevel level, Vec3 at, float size, int ticks, Blood kind, int life) {
+        if (!kind.liquid || life < 8) return;
+        put(level, BIG, MAX_BIG, new Stain(onSnow(level, at, Direction.UP), Direction.UP, POOL + RND.nextInt(2), kind, RND.nextFloat() * 6.28f, size * 0.25f, size, size * 0.25f, size, ticks, false, life));
     }
 
     /** Sangre todavía fresca donde está parado alguien, o null. */

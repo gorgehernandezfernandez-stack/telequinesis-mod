@@ -192,7 +192,6 @@ public final class Scenes {
         w.add(new Air.Shock(13, feet.add(0, 0.5, 0), 0.3f, 4.6f, 1.15f, 0.30f));
         w.add(new Air.Wave(16, feet.add(0, 0.4, 0), V3.UP, 0.2f, 4.2f, 1.3f, 0.6f, 0.20f));
         w.add(new Air.Wave(14, feet.add(0, 1.6, 0), V3.UP, 0.2f, 2.4f, 0.9f, 0.5f, 0.16f).delay(3));
-        w.add(new Shapes.Rays(12, feet, V3.UP, 0.20f, 22, 7f, 0.38f, r));
         if (!low) return;
         for (int k = 0; k < 2; k++) dustRing(w, f, 24, 0.46 - k * 0.2, 0.5 + k * 0.4, 0.75f, 0.50f);
         for (int i = 0; i < 16; i++) {

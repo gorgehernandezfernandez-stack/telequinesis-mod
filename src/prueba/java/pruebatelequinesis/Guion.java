@@ -3,6 +3,7 @@ package pruebatelequinesis;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.telequinesis.Config;
 import com.telequinesis.ModRegistry;
+import com.telequinesis.client.ClientFx;
 import com.telequinesis.client.PsiVisual;
 import com.telequinesis.client.Visuals;
 import com.telequinesis.client.gore.GoreEngine;
@@ -27,9 +28,24 @@ import org.lwjgl.glfw.GLFW;
 /** Lo que se prueba, en orden. */
 final class Guion {
     private final Director d;
+    private final Medidor floor;
 
-    Guion(Director d) {
+    Guion(Director d) throws ReflectiveOperationException {
         this.d = d;
+        floor = new Medidor();
+        d.each = floor::tick;
+    }
+
+    private static boolean spotless() {
+        int[] c = GoreEngine.counts();
+        return c[0] == 0 && c[1] == 0 && c[2] == 0 && ClientFx.INSTANCE.crackCount() == 0;
+    }
+
+    /** Todo se tiene que ir solo, poco después de caer. */
+    private void tidy(String what) {
+        d.until(what + ": el piso queda limpio", 200, Guion::spotless);
+        d.shot(what + "-limpio");
+        d.shots();
     }
 
     private static PsiVisual me() {
@@ -63,9 +79,10 @@ final class Guion {
         d.until(what + ": murieron", 60, () -> alive() <= left);
         d.note("  pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
         d.shots();
-        d.pause(25);
+        d.pause(12);
         d.shot(what + "-despues");
         d.shots();
+        tidy(what);
     }
 
     void escribir() {
@@ -153,22 +170,13 @@ final class Guion {
         d.click(1);
         d.pause(4);
         d.burst("13-estrellar", 20, 1);
-        result("13-estrellar", 0);
+        d.until("13-estrellar: murio", 60, () -> alive() <= 0);
+        d.shots();
         d.cam(-3.5, -57.5, 11, 0.5, -58.6, 16);
         d.pause(4);
         d.shot("13-estrellar-pared");
         d.shots();
-
-        // ---- pisar el charco y dejar huellas
-        d.command("tp @p 0.5 -60 14.3 180 0");
-        d.look(180, 30);
-        d.cam(-4.0, -57.4, 7.5, 0.3, -60, 10.5);
-        d.hold(GLFW.GLFW_KEY_W, true);
-        d.pause(34);
-        d.hold(GLFW.GLFW_KEY_W, false);
-        d.pause(6);
-        d.shot("13-huellas");
-        d.shots();
+        tidy("13-estrellar");
 
         // ---- clic derecho visto de lado
         clean(0, 0);
@@ -256,10 +264,11 @@ final class Guion {
         d.pause(4);
         d.burst("18-onda", 16, 1);
         d.shots();
-        d.pause(30);
+        d.pause(20);
         d.shot("18-onda-despues");
         d.note("18-onda: quedan", this::alive);
         d.shots();
+        tidy("18-onda");
 
         // ---- H: empalar
         clean(0, 5);
@@ -276,6 +285,7 @@ final class Guion {
         d.shot("19-empalar-despues");
         d.until("19-empalar: murieron", 90, () -> alive() <= 0);
         d.shots();
+        tidy("19-empalar");
 
         // ---- N: rebanar
         clean(0, 0);
@@ -291,6 +301,7 @@ final class Guion {
         d.shot("20-rebanar-despues");
         d.note("20-rebanar: quedan", this::alive);
         d.shots();
+        tidy("20-rebanar");
 
         // ---- J: licuadora
         clean(0, 8);
@@ -305,6 +316,7 @@ final class Guion {
         d.shot("21-licuadora-despues");
         d.note("21-licuadora: quedan", this::alive);
         d.shots();
+        tidy("21-licuadora");
 
         // ---- doble salto en supervivencia
         clean(0, -5);
@@ -317,6 +329,7 @@ final class Guion {
         d.shots();
         d.pause(16);
         d.shot("31-suspendido");
+        d.until("31-suspendido: se cierran las grietas", 60, Guion::spotless);
         doubleJump();
         d.until("deja de volar con doble salto", 30, () -> !me().flying());
         d.command("gamemode creative");
@@ -339,6 +352,30 @@ final class Guion {
         d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
         d.hold(GLFW.GLFW_KEY_W, false);
         d.note("velocidad", () -> d.mc.player.getDeltaMovement().length());
+        d.pause(20);
+        doubleJump();
+        d.pause(30);
+
+        // ---- vuelo visto con los ojos del jugador: no debe haber lineas
+        clean(180, 0);
+        d.eyes();
+        d.pause(10);
+        doubleJump();
+        d.burst("37-despegue-ojos", 6, 1);
+        d.until("vuela (con sus ojos)", 30, () -> me().flying());
+        d.shots();
+        d.pause(14);
+        d.hold(GLFW.GLFW_KEY_W, true);
+        d.look(180, 3);
+        d.pause(24);
+        d.burst("38-crucero-ojos", 3, 3);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, true);
+        d.pause(14);
+        d.burst("39-turbo-ojos", 6, 2);
+        d.shots();
+        d.hold(GLFW.GLFW_KEY_LEFT_CONTROL, false);
+        d.hold(GLFW.GLFW_KEY_W, false);
         d.pause(20);
         doubleJump();
         d.pause(30);
@@ -390,6 +427,8 @@ final class Guion {
         d.shots();
         d.check("36-sin-sangre: nada en el suelo", () -> GoreEngine.counts()[0] == 0 && GoreEngine.counts()[1] == 0 && GoreEngine.counts()[2] == 0);
         d.run("prende la sangre", () -> Config.BLOOD.set(true));
+        d.note("en el piso", floor::toString);
+        d.check("nada dura mas de 2 segundos en el piso", () -> floor.topPiece > 0 && floor.topStain > 0 && floor.topPiece <= 41 && floor.topStain <= 41);
         d.note("fin: pedazos / gotas / manchas", () -> java.util.Arrays.toString(GoreEngine.counts()));
     }
 

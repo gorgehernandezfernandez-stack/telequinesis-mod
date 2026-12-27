@@ -112,7 +112,10 @@ public final class Shapes {
         private final double floor;
         private final float hoverUntil;
         private final double hoverY;
-        private boolean resting;
+        private boolean resting, landed;
+        /** Cuánto dura una piedrita después de caer. */
+        public static float floorLife = 40f;
+        private float end;
 
         public Chunk(float life, V3 p, V3 v, float half, int material, float light, double floor, java.util.Random r) {
             this(life, p, v, half, material, light, floor, r, 0, 0);
@@ -129,6 +132,7 @@ public final class Shapes {
             this.floor = floor;
             this.hoverUntil = hover;
             this.hoverY = hoverY;
+            this.end = life;
             ax = r.nextFloat() * 6.28f;
             ay = r.nextFloat() * 6.28f;
             az = r.nextFloat() * 6.28f;
@@ -155,6 +159,10 @@ public final class Shapes {
             p = p.add(v);
             if (age >= hoverUntil && p.y - half < floor && v.y < 0) {
                 p = new V3(p.x, floor + half, p.z);
+                if (!landed) {
+                    landed = true;
+                    end = Math.min(end, age + floorLife);
+                }
                 if (v.y < -0.12) {
                     v = new V3(v.x * 0.5, -v.y * 0.32, v.z * 0.5);
                 } else {
@@ -167,12 +175,12 @@ public final class Shapes {
                 ay += sy;
                 az += sz;
             }
-            return super.tick();
+            return super.tick() && age < end;
         }
 
         @Override
         public void render(FxCanvas c, float pt) {
-            float k = Math.min(1f, (life - age - pt) / 8f) * Math.min(1f, (age + pt) / 3f);
+            float k = Math.min(1f, (end - age - pt) / 8f) * Math.min(1f, (age + pt) / 3f);
             float s = resting ? 0f : pt;
             c.cube(o.lerp(p, pt), half * k, ax + sx * s, ay + sy * s, az + sz * s, material, light);
         }

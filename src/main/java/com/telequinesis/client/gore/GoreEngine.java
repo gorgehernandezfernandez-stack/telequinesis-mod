@@ -577,7 +577,7 @@ public final class GoreEngine {
     }
 
     static void cloudInWater(Vec3 p, Blood kind) {
-        fog(p, Drops.ball(0.012), 0.12f, 0.55f + RND.nextFloat() * 0.4f, 50 + RND.nextInt(40), kind, 0.34f);
+        fog(p, Drops.ball(0.012), 0.12f, 0.55f + RND.nextFloat() * 0.4f, 26 + RND.nextInt(14), kind, 0.34f);
     }
 
     private static void puffs(Vec3 c, int n, double r, double speed, Blood kind, float alpha) {

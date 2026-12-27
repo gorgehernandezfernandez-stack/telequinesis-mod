@@ -47,6 +47,9 @@ public final class Director {
     private final Deque<Paso> steps = new ArrayDeque<>();
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private final long born = System.currentTimeMillis();
+    /** Algo que se revisa en cada tick, mientras corren los pasos. */
+    Runnable each;
+
     /** completo: todos los poderes; sembrar y abrir: mundos de otra versión. */
     private final String mode = System.getProperty("prueba.modo", "completo");
     private boolean started, finished;
@@ -354,6 +357,7 @@ public final class Director {
         }
         applyLook();
         mc.getToasts().clear();
+        if (each != null) each.run();
         for (int k = 0; k < 50; k++) {
             Paso s = steps.peek();
             if (s == null) {

@@ -10,7 +10,6 @@ import com.telequinesis.anim.Rig;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.core.Mass;
 import com.telequinesis.fx.Scenes;
-import com.telequinesis.fx.Trail;
 import com.telequinesis.fx.V3;
 import com.telequinesis.net.S2CState;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -18,7 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Lo que se ve de un jugador con poder: su estado, sus animaciones y sus estelas. */
+/** Lo que se ve de un jugador con poder: su estado y sus animaciones. */
 public final class PsiVisual {
     /** Agachado, el juego baja todo el modelo 1/8 de bloque; aquí se compensa para no hundir los pies. */
     private static final float CROUCH_LINE = 24f - 0.125f / Rig.SCALE * 16f;
@@ -50,7 +49,6 @@ public final class PsiVisual {
     private boolean posing;
     private float weight, armWeight;
 
-    public final Trail trailHandR = new Trail(16), trailHandL = new Trail(16), trailFootR = new Trail(20), trailFootL = new Trail(20);
     private boolean fresh = true;
 
     // ------------------------------------------------------------------ estado

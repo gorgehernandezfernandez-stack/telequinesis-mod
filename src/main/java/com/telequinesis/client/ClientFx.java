@@ -1,12 +1,16 @@
 package com.telequinesis.client;
 
+import com.telequinesis.Config;
 import com.telequinesis.fx.Fx;
 import com.telequinesis.fx.FxCanvas;
 import com.telequinesis.fx.FxWorld;
 import com.telequinesis.fx.Palette;
+import com.telequinesis.fx.Shapes;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -27,6 +31,13 @@ public final class ClientFx implements FxWorld {
     private final List<Fx> list = new ArrayList<>();
     private final List<Fx> incoming = new ArrayList<>();
     private final Random random = new Random();
+    /** Grietas abiertas, por el número con que se le piden al juego. */
+    private final Map<Integer, Crack> cracks = new HashMap<>();
+
+    private static final class Crack {
+        BlockPos at;
+        int stage, left;
+    }
 
     private ClientFx() {}
 
@@ -41,9 +52,34 @@ public final class ClientFx implements FxWorld {
     }
 
     void tick() {
+        Shapes.Chunk.floorLife = Config.floorTicks();
         list.addAll(incoming);
         incoming.clear();
         for (Iterator<Fx> it = list.iterator(); it.hasNext(); ) if (!it.next().tick()) it.remove();
+        mend();
+    }
+
+    /** El juego deja las grietas 20 segundos; aquí se cierran junto con todo lo demás. */
+    private void mend() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || cracks.isEmpty()) return;
+        for (Iterator<Map.Entry<Integer, Crack>> it = cracks.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Integer, Crack> e = it.next();
+            Crack c = e.getValue();
+            c.left--;
+            if (c.left <= 0) {
+                level.destroyBlockProgress(e.getKey(), c.at, -1);
+                it.remove();
+            } else if (c.left < 9 && c.stage > c.left) {
+                c.stage = c.left;
+                level.destroyBlockProgress(e.getKey(), c.at, c.stage);
+            }
+        }
+    }
+
+    /** Para las pruebas: cuántos bloques están agrietados. */
+    public int crackCount() {
+        return cracks.size();
     }
 
     void render(FxCanvas c, float pt) {
@@ -53,6 +89,7 @@ public final class ClientFx implements FxWorld {
     void clear() {
         list.clear();
         incoming.clear();
+        cracks.clear();
     }
 
     boolean isEmpty() {
@@ -123,11 +160,25 @@ public final class ClientFx implements FxWorld {
                     BlockState s = level.getBlockState(p);
                     if (s.isAir() || s.getCollisionShape(level, p).isEmpty() || s.getDestroySpeed(level, p) < 0) continue;
                     int stage = Math.round((float) (9 * force * (1 - 0.72 * d / (radius + 0.4)) + random.nextFloat() * 2 - 1));
-                    if (stage < 1) continue;
+                    if (stage < 1 || !exposed(level, p)) continue;
                     // las grietas del juego, con un número propio por bloque para que no se borren entre sí
-                    level.destroyBlockProgress(-1 - (p.hashCode() & 0x3FFFFFFF), p.immutable(), Math.min(9, stage));
+                    int id = -1 - (p.hashCode() & 0x3FFFFFFF);
+                    Crack c = cracks.computeIfAbsent(id, q -> new Crack());
+                    c.at = p.immutable();
+                    c.stage = Math.min(9, stage);
+                    c.left = Config.floorTicks();
+                    level.destroyBlockProgress(id, c.at, c.stage);
                 }
             }
         }
+    }
+
+    /** Los que están tapados por todos lados no se ven: agrietarlos solo haría más lento el juego. */
+    private static boolean exposed(ClientLevel level, BlockPos p) {
+        for (Direction d : Direction.values()) {
+            BlockPos q = p.relative(d);
+            if (!level.getBlockState(q).isSolidRender(level, q)) return true;
+        }
+        return false;
     }
 }
