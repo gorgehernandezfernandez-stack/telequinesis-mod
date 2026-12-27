@@ -185,7 +185,7 @@ public class DebrisEntity extends Entity {
             AABB box = getBoundingBox().expandTowards(v).inflate(0.3);
             for (Entity e : level().getEntities(this, box, x -> x instanceof LivingEntity && Aim.movable(x, user) && !struck.contains(x.getId()))) {
                 struck.add(e.getId());
-                if (Carnage.hit(user, (LivingEntity) e, Gore.BURST, 14 + 34 * speed, v.normalize(), 1.3f)) continue;
+                if (Carnage.hit(user, (LivingEntity) e, Gore.BURST, 14 + 34 * speed, v.normalize(), 1.3f, true)) continue;
                 e.setDeltaMovement(v.scale(0.7).add(0, 0.3, 0));
                 e.hurtMarked = true;
             }

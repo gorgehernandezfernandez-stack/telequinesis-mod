@@ -49,8 +49,11 @@ final class Drops {
         return n;
     }
 
+    /** Qué tanto sale de lo que está pasando ahora mismo: 1 = normal; el metal ensucia mucho menos. */
+    static float flow = 1f;
+
     static int scaled(double amount) {
-        double k = amount * Config.BLOOD_AMOUNT.get();
+        double k = amount * flow * Config.BLOOD_AMOUNT.get();
         int whole = (int) k;
         return whole + (RND.nextDouble() < k - whole ? 1 : 0);
     }

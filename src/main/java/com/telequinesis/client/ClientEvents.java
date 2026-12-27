@@ -11,6 +11,7 @@ import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.client.gore.GoreRender;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.PowerTab;
+import com.telequinesis.client.mag.Uproot;
 import com.telequinesis.core.Ability;
 import com.telequinesis.net.Action;
 import com.telequinesis.net.Net;
@@ -33,6 +34,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -40,6 +43,7 @@ import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -52,7 +56,11 @@ public final class ClientEvents {
     private static ClientLevel lastLevel;
     /** El clic ya hizo algo: hasta que se suelte el botón, no hace nada más. */
     private static boolean leftSpent, rightSpent;
-    private static boolean headDown;
+    /** Letra que sigue apretada y qué poder depende de ella; -1 = ninguna. */
+    private static int heldKey = -1;
+    private static Ability heldFor;
+    /** El clic izquierdo sigue abajo aventando metal. */
+    private static boolean firing;
     private static boolean jumpDown, wasGameFlying;
     private static int jumpTimer, punchWait;
     private static final Map<Integer, LoopSound[]> LOOPS = new HashMap<>();
@@ -95,7 +103,8 @@ public final class ClientEvents {
         ClientFx.INSTANCE.clear();
         FlightController.reset();
         LOOPS.clear();
-        leftSpent = rightSpent = headDown = jumpDown = wasGameFlying = false;
+        leftSpent = rightSpent = firing = jumpDown = wasGameFlying = false;
+        heldKey = -1;
         jumpTimer = 0;
     }
 
@@ -109,21 +118,44 @@ public final class ClientEvents {
         boolean on = v != null && v.active();
         while (Keys.POWER.consumeClick()) Net.send(Action.TOGGLE_POWER);
         while (Keys.MENU.consumeClick()) Net.send(Action.OPEN_MENU);
-        for (Map.Entry<Ability, KeyMapping> e : Keys.cast().entrySet()) {
-            while (e.getValue().consumeClick()) {
-                if (!on) continue;
-                Net.send(Action.CAST, e.getKey().ordinal() + (p.isShiftKeyDown() ? 100 : 0));
-                Hud.pressed(e.getKey());
-                if (e.getKey() == Ability.HEAD) headDown = true;
+        while (Keys.NEXT.consumeClick()) {
+            if (!on) continue;
+            Uproot.cancel();
+            Net.send(Action.SECT);
+        }
+        KeyMapping[] slots = Keys.slots();
+        for (int i = 0; i < slots.length; i++) {
+            while (slots[i].consumeClick()) {
+                Ability a = on ? v.sect().slot(i) : null;
+                if (a != null) press(p, v, a, i);
             }
         }
-        if (headDown && !Keys.of(Ability.HEAD).isDown()) {
-            headDown = false;
-            Net.send(Action.LIFT, Ability.HEAD.ordinal());
+        if (heldKey >= 0 && !slots[heldKey].isDown()) {
+            heldKey = -1;
+            Net.send(Action.LIFT, heldFor.ordinal());
+        }
+        if (firing && !mc.options.keyAttack.isDown()) {
+            firing = false;
+            Net.send(Action.TRIGGER, 1);
         }
         if (!mc.options.keyAttack.isDown()) leftSpent = false;
         if (!mc.options.keyUse.isDown()) rightSpent = false;
         doubleJump(mc, p, v, on);
+    }
+
+    private static void press(LocalPlayer p, PsiVisual v, Ability a, int key) {
+        Hud.pressed(a);
+        if (a == Ability.UPROOT && !v.clod()) {
+            // primero se elige el tamaño: todavía no hay nada que pedirle al servidor
+            Uproot.key();
+            return;
+        }
+        Uproot.cancel();
+        Net.send(Action.CAST, a.ordinal() + (p.isShiftKeyDown() ? 100 : 0));
+        if (a == Ability.HEAD || a == Ability.DOME) {
+            heldKey = key;
+            heldFor = a;
+        }
     }
 
     /** Doble toque al salto: vuela o deja de volar. */
@@ -154,18 +186,31 @@ public final class ClientEvents {
         wasGameFlying = false;
     }
 
-    /** Con alguien agarrado: izquierdo lo abre, derecho lo estrella. Sin nadie y con la mano vacía, izquierdo golpea. */
+    /**
+     * Con alguien agarrado: izquierdo lo abre, derecho lo estrella. Con metal listo: izquierdo lo avienta, derecho lo junta.
+     * Sin nada de eso y con la mano vacía, izquierdo golpea.
+     */
     @SubscribeEvent
     public static void click(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         PsiVisual v = Visuals.local();
         if (p == null || v == null || !v.active()) return;
-        boolean holding = v.held() >= 0;
+        boolean holding = v.held() >= 0, aiming = !holding && Uproot.aiming(), armed = !holding && !aiming && v.armed();
         if (event.isAttack()) {
-            if (holding && !leftSpent) {
+            if (v.domed()) {
+                leftSpent = true;
+            } else if (holding && !leftSpent) {
                 leftSpent = true;
                 Net.send(Action.CAST, Ability.TEAR.ordinal());
+                Hud.pressed(Ability.TEAR);
+            } else if (aiming && !leftSpent) {
+                leftSpent = true;
+                Net.send(Action.UPROOT, Uproot.take());
+                Hud.pressed(Ability.TEAR);
+            } else if (armed && !leftSpent) {
+                leftSpent = firing = true;
+                Net.send(Action.TRIGGER, 0);
                 Hud.pressed(Ability.TEAR);
             } else if (!holding && !leftSpent) {
                 if (!p.getMainHandItem().isEmpty()) return;
@@ -179,24 +224,44 @@ public final class ClientEvents {
             event.setSwingHand(false);
             event.setCanceled(true);
         } else if (event.isUseItem()) {
-            if (!holding && !rightSpent) return;
-            if (holding && !rightSpent && event.getHand() == InteractionHand.MAIN_HAND) {
+            if (!holding && !aiming && !armed && !v.domed() && !rightSpent) return;
+            if (!rightSpent && event.getHand() == InteractionHand.MAIN_HAND) {
                 rightSpent = true;
-                Net.send(Action.CAST, Ability.HURL.ordinal());
                 Hud.pressed(Ability.HURL);
+                if (holding) Net.send(Action.CAST, Ability.HURL.ordinal());
+                else if (aiming) Uproot.cancel();
+                else if (armed) Net.send(Action.TRIGGER, 2);
             }
             event.setSwingHand(false);
             event.setCanceled(true);
         }
     }
 
-    /** La rueda del ratón acerca o aleja lo que se sostiene. */
+    /** La rueda del ratón acerca o aleja lo que se sostiene, o cambia el tamaño de lo que se va a arrancar. */
     @SubscribeEvent
     public static void scroll(InputEvent.MouseScrollingEvent event) {
         PsiVisual v = Visuals.local();
-        if (v == null || v.held() < 0 || event.getScrollDelta() == 0) return;
-        Net.send(Action.SCROLL, event.getScrollDelta() > 0 ? 1 : 0);
+        if (v == null || event.getScrollDelta() == 0) return;
+        if (Uproot.aiming()) Uproot.scroll(event.getScrollDelta() > 0);
+        else if (v.held() >= 0) Net.send(Action.SCROLL, event.getScrollDelta() > 0 ? 1 : 0);
+        else return;
         event.setCanceled(true);
+    }
+
+    /** Detrás de las láminas no se camina: hay que soltar la letra para salir. */
+    @SubscribeEvent
+    public static void walk(MovementInputUpdateEvent event) {
+        PsiVisual v = Visuals.local();
+        if (v == null || !v.domed() || event.getEntity() != Minecraft.getInstance().player) return;
+        event.getInput().forwardImpulse = 0f;
+        event.getInput().leftImpulse = 0f;
+        event.getInput().jumping = false;
+    }
+
+    /** Con quinientos de vida los corazones taparían media pantalla: se cambian por una barra. */
+    @SubscribeEvent
+    public static void hearts(RenderGuiOverlayEvent.Pre event) {
+        if (event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type() && Hud.health(event.getGuiGraphics())) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------ sonidos continuos
@@ -206,7 +271,7 @@ public final class ClientEvents {
         for (Map.Entry<Integer, PsiVisual> e : Visuals.all().entrySet()) {
             if (!(mc.level.getEntity(e.getKey()) instanceof AbstractClientPlayer p)) continue;
             PsiVisual v = e.getValue();
-            LoopSound[] s = LOOPS.computeIfAbsent(e.getKey(), k -> new LoopSound[2]);
+            LoopSound[] s = LOOPS.computeIfAbsent(e.getKey(), k -> new LoopSound[3]);
             if (v.flyAmount(1f) > 0.05f && (s[0] == null || s[0].isStopped())) {
                 s[0] = new LoopSound(ModRegistry.S_FLY.get(), p, v, x -> x.flyAmount(1f) * (0.16 + 0.34 * Math.abs(x.forwardAmount(1f)) + 0.6 * x.turboAmount(1f)), 0.75f, 0.65f);
                 mc.getSoundManager().play(s[0]);
@@ -214,6 +279,10 @@ public final class ClientEvents {
             if (v.holdAmount(1f) > 0.05f && (s[1] == null || s[1].isStopped())) {
                 s[1] = new LoopSound(ModRegistry.S_HOLD.get(), p, v, x -> x.holdAmount(1f) * (0.30 + 0.3 * x.strainAmount(1f)), 0.80f, 0.35f);
                 mc.getSoundManager().play(s[1]);
+            }
+            if (v.hum() > 0.05f && (s[2] == null || s[2].isStopped())) {
+                s[2] = new LoopSound(ModRegistry.S_MAGNET.get(), p, v, x -> 0.42 * x.hum(), 0.85f, 0.4f);
+                mc.getSoundManager().play(s[2]);
             }
         }
     }

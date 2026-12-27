@@ -38,6 +38,7 @@ final class Piece {
     private final List<Poly> polys = new ArrayList<>();
     private final float[] half = new float[3];
     final Blood kind;
+    private final float flow = Drops.flow;
     Vec3 pos, old, vel;
     private final Quaternionf rot = new Quaternionf(), rotO = new Quaternionf();
     private final Vector3f spin = new Vector3f();
@@ -201,7 +202,7 @@ final class Piece {
         }
         swirl();
         double speed = vel.length();
-        if (speed > 0.16 && kind.liquid && age < 50 && RND.nextInt(2) == 0) {
+        if (speed > 0.16 && kind.liquid && age < 50 && RND.nextFloat() < 0.5f * flow) {
             Drops.add(pos.add(Drops.ball(half[0] * 0.5)), vel.scale(0.45).add(Drops.ball(0.03)), 0.035f + RND.nextFloat() * 0.045f, 60, kind, false);
         }
         // giro
@@ -247,7 +248,7 @@ final class Piece {
         float big = Math.max(half[0], Math.max(half[1], half[2]));
         if (bounces <= 3) Stains.splat(level, hit.getLocation(), hit.getDirection(), Mth.clamp(big * 1.7f * (0.6f + (float) force), 0.14f, 0.9f), kind);
         if (bounces <= 2) {
-            Drops.spray(hit.getLocation().add(n.scale(0.05)), n, 1.1, 0.16 + force * 0.25, 3 + big * 9, 0.045f, kind);
+            Drops.spray(hit.getLocation().add(n.scale(0.05)), n, 1.1, 0.16 + force * 0.25, (3 + big * 9) * flow, 0.045f, kind);
             if (big > 0.12f) level.playLocalSound(pos.x, pos.y, pos.z, ModRegistry.S_SPLAT.get(), SoundSource.PLAYERS, Math.min(0.8f, 0.2f + (float) force * 0.5f), 0.9f + RND.nextFloat() * 0.5f, false);
         }
     }
@@ -361,8 +362,8 @@ final class Piece {
         t2.set(woundDir).rotate(rot);
         Vec3 at = pos.add(t1.x, t1.y, t1.z), d = new Vec3(t2.x, t2.y, t2.z);
         double f = woundForce * beat * (0.25 + 0.75 * left);
-        if (age % 2 == 0) Drops.jet(at, d.scale(f).add(Drops.ball(f * 0.22)), 0.03, 4 + RND.nextInt(3), 0.075f * (0.5f + 0.5f * left), kind);
-        Drops.spray(at, d, 0.5, f * 0.8, 1.6 * left, 0.045f, kind);
+        if (age % (flow < 0.5f ? 5 : 2) == 0) Drops.jet(at, d.scale(f).add(Drops.ball(f * 0.22)), 0.03, 4 + RND.nextInt(3), 0.075f * (0.5f + 0.5f * left), kind);
+        Drops.spray(at, d, 0.5, f * 0.8, 1.6 * left * flow, 0.045f, kind);
     }
 
     // ------------------------------------------------------------------ dibujo

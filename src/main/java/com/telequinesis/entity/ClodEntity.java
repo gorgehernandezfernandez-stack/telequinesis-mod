@@ -183,7 +183,7 @@ public class ClodEntity extends Entity implements IEntityAdditionalSpawnData {
             if (Aim.center(e).distanceTo(position()) > radius + 1.2 + v.length()) continue;
             hit.add(e.getId());
             Vec3 n = v.normalize();
-            if (Carnage.hit(owner, (LivingEntity) e, Gore.BURST, 26 + 9 * radius + 14 * v.length(), n, 1.1f)) continue;
+            if (Carnage.hit(owner, (LivingEntity) e, Gore.BURST, 26 + 9 * radius + 14 * v.length(), n, 1.1f, true)) continue;
             e.setDeltaMovement(n.scale(1.2).add(0, 0.35, 0));
             e.hurtMarked = true;
         }
@@ -201,7 +201,7 @@ public class ClodEntity extends Entity implements IEntityAdditionalSpawnData {
                 double k = 1 - Aim.center(e).distanceTo(at) / (reach + 0.8);
                 if (k <= 0) continue;
                 Vec3 n = Aim.center(e).subtract(at).add(0, 0.8, 0).normalize();
-                if (Carnage.hit(owner, (LivingEntity) e, Gore.BURST, (18 + 11 * radius) * k, n, 1f)) continue;
+                if (Carnage.hit(owner, (LivingEntity) e, Gore.BURST, (18 + 11 * radius) * k, n, 1f, true)) continue;
                 e.setDeltaMovement(n.scale(0.4 + 0.9 * k));
                 e.hurtMarked = true;
             }

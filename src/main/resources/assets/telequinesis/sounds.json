@@ -198,5 +198,95 @@
         "name": "telequinesis:seleccion"
       }
     ]
+  },
+  "metal_sale": {
+    "subtitle": "subtitles.telequinesis.metal_sale",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_sale"
+      }
+    ]
+  },
+  "metal_canta": {
+    "subtitle": "subtitles.telequinesis.metal_canta",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_canta"
+      }
+    ]
+  },
+  "metal_silba": {
+    "subtitle": "subtitles.telequinesis.metal_silba",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_silba"
+      }
+    ]
+  },
+  "metal_clava": {
+    "subtitle": "subtitles.telequinesis.metal_clava",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_clava"
+      }
+    ]
+  },
+  "metal_golpe": {
+    "subtitle": "subtitles.telequinesis.metal_golpe",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_golpe"
+      }
+    ]
+  },
+  "metal_cruje": {
+    "subtitle": "subtitles.telequinesis.metal_cruje",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_cruje"
+      }
+    ]
+  },
+  "metal_lamina": {
+    "subtitle": "subtitles.telequinesis.metal_lamina",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_lamina"
+      }
+    ]
+  },
+  "metal_junta": {
+    "subtitle": "subtitles.telequinesis.metal_junta",
+    "sounds": [
+      {
+        "name": "telequinesis:metal_junta"
+      }
+    ]
+  },
+  "iman": {
+    "subtitle": "subtitles.telequinesis.iman",
+    "sounds": [
+      {
+        "name": "telequinesis:iman"
+      }
+    ]
+  },
+  "meteoro": {
+    "subtitle": "subtitles.telequinesis.meteoro",
+    "sounds": [
+      {
+        "name": "telequinesis:meteoro",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "meteoro_cae": {
+    "subtitle": "subtitles.telequinesis.meteoro_cae",
+    "sounds": [
+      {
+        "name": "telequinesis:meteoro_cae",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

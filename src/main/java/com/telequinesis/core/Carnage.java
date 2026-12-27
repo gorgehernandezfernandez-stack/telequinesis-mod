@@ -31,15 +31,20 @@ public final class Carnage {
      * @return true si murió
      */
     public static boolean hit(ServerPlayer owner, LivingEntity v, Gore how, double damage, Vec3 dir, float power) {
+        return hit(owner, v, how, damage, dir, power, how.dry());
+    }
+
+    /** @param dry con poca sangre: los golpes del metal */
+    public static boolean hit(ServerPlayer owner, LivingEntity v, Gore how, double damage, Vec3 dir, float power, boolean dry) {
         if (!v.isAlive() || v.isRemoved()) return false;
         ServerLevel level = (ServerLevel) v.level();
         v.invulnerableTime = 0;
         boolean hurt = v.hurt(ModRegistry.damage(level, null, owner), (float) (damage * Config.DAMAGE.get()));
         if (!v.isDeadOrDying()) {
-            if (hurt && !v.isRemoved()) Net.gore(level, Gore.BLEED, v, owner, dir, (float) Mth.clamp(damage / 20.0, 0.25, 1.6));
+            if (hurt && !v.isRemoved()) Net.gore(level, Gore.BLEED, v, owner, dir, (float) Mth.clamp(damage / 20.0, 0.25, 1.6), dry);
             return false;
         }
-        Net.gore(level, how, v, owner, dir, power);
+        Net.gore(level, how, v, owner, dir, power, dry);
         // sin la caída de siempre: del cuerpo se encargan los efectos (lo que tira al morir ya salió)
         if (!(v instanceof Player) && !(v instanceof WitherBoss) && !v.isRemoved()) v.remove(Entity.RemovalReason.KILLED);
         scare(level, v.position(), owner);

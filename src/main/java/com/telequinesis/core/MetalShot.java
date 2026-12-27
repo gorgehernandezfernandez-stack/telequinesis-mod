@@ -134,7 +134,7 @@ final class MetalShot {
     /** @return true si ahí se quedó clavada. */
     private boolean strike(LivingEntity v, Vec3 at) {
         boolean big = shape >= MetalPath.LANCE;
-        boolean dead = Carnage.hit(owner, v, shape == MetalPath.METEOR ? Gore.MIST : Gore.STAB, damage(), dir, big ? 1.4f : 1f);
+        boolean dead = Carnage.hit(owner, v, shape == MetalPath.METEOR ? Gore.MIST : Gore.STAB, damage(), dir, big ? 1.4f : 1f, true);
         sound(at, ModRegistry.S_STICK.get(), big ? 1.4f : 0.8f, big ? 0.7f : 0.95f + level.random.nextFloat() * 0.25f);
         if (big) {
             if (!dead) push(v, dir.scale(1.3).add(0, 0.25, 0));

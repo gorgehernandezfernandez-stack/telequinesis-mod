@@ -5,8 +5,10 @@ import com.telequinesis.Telequinesis;
 import com.telequinesis.client.gore.ScreenBlood;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.Draw2D;
+import com.telequinesis.client.mag.Uproot;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
+import com.telequinesis.core.Sect;
 import com.telequinesis.entity.DebrisEntity;
 import java.util.EnumMap;
 import java.util.Map;
@@ -24,9 +26,12 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 public class Hud implements IGuiOverlay {
     private static final ResourceLocation VIGNETTE = Telequinesis.id("textures/gui/vineta.png");
     private static final int ROW = 13, WIDTH = 118, HEAD = 17;
+    /** Apartado que se está viendo y ticks desde que cambió: los renglones entran deslizándose. */
+    private static Sect seen = Sect.TELE;
+    private static int since = 100;
     /** Ticks desde que terminó lo último que hizo a la fuerza. */
     private static int sinceAct = 100;
-    private static final Smooth ENERGY = new Smooth(), SHOW = new Smooth(), HOLD = new Smooth(), OFF = new Smooth();
+    private static final Smooth ENERGY = new Smooth(), SHOW = new Smooth(), HOLD = new Smooth(), OFF = new Smooth(), LIFE = new Smooth();
     /** Destello de cada renglón al usarlo. */
     private static final Map<Ability, Integer> FLASH = new EnumMap<>(Ability.class);
 
@@ -40,7 +45,11 @@ public class Hud implements IGuiOverlay {
         SHOW.to(on ? 1f : 0f, 0.25f);
         OFF.to(v != null && v.hasPower() && !on ? 1f : 0f, 0.25f);
         ENERGY.to(v == null || v.state() == null ? 1f : v.state().energy() / PsiData.MAX_ENERGY, 0.35f);
-        HOLD.to(on && v.held() >= 0 ? 1f : 0f, 0.35f);
+        HOLD.to(on && !v.domed() && (v.held() >= 0 || v.armed() || Uproot.aiming()) ? 1f : 0f, 0.35f);
+        Sect now = v == null ? Sect.TELE : v.sect();
+        since = now == seen ? since + 1 : 0;
+        seen = now;
+        LIFE.to(Minecraft.getInstance().player == null ? 1f : Minecraft.getInstance().player.getHealth() / Minecraft.getInstance().player.getMaxHealth(), 0.35f);
         FLASH.replaceAll((k, t) -> Math.max(0, t - 1));
         sinceAct = Minecraft.getInstance().player != null && Victims.of(Minecraft.getInstance().player.getId()) != null ? 0 : sinceAct + 1;
     }
@@ -69,20 +78,32 @@ public class Hud implements IGuiOverlay {
     // ------------------------------------------------------------------ la lista
 
     private static void list(GuiGraphics g, Font font, PsiVisual v, float pt, float show, int width, int height) {
-        int h = HEAD + ROW * Ability.LISTED + 4;
+        Sect sect = v.sect();
+        int rows = sect.size() + (sect == Sect.GOLEM ? 0 : 1), h = HEAD + ROW * rows + 4;
         // si la ventana es chica, el cuadro se encoge para no tapar la barra de abajo
-        float k = (float) Math.min(Config.LIST_SIZE.get(), (height - 46.0) / h);
+        int tall = HEAD + ROW * (Sect.SLOTS + 1) + 4;
+        float k = (float) Math.min(Config.LIST_SIZE.get(), (height - 46.0) / tall);
         boolean left = Config.LIST_LEFT.get();
         float slide = (1f - show) * (WIDTH + 10) * k;
         g.pose().pushPose();
-        g.pose().translate(left ? 5 - slide : width - 5 - WIDTH * k + slide, Math.max(4, (height - h * k) * 0.42f), 0);
+        g.pose().translate(left ? 5 - slide : width - 5 - WIDTH * k + slide, Math.max(4, (height - tall * k) * 0.42f), 0);
         g.pose().scale(k, k, 1f);
         Draw2D.glass(g, 0, 0, WIDTH, h, show);
 
         g.pose().pushPose();
         g.pose().translate(6, 4, 0);
         g.pose().scale(0.75f, 0.75f, 1f);
-        g.drawString(font, Component.translatable("hud.telequinesis.title"), 0, 0, Draw2D.argb(0.92f * show, 0xFFFFFF), false);
+        g.drawString(font, Component.translatable(sect.nameKey()), 0, 0, Draw2D.argb(0.92f * show, 0xFFFFFF), false);
+        // cuál apartado es y con qué letra se pasa al que sigue
+        if (sect != Sect.GOLEM) {
+            String next = Keys.text(Keys.NEXT);
+            int w = Math.max(11, font.width(next) + 5), x = (int) ((WIDTH - 12) / 0.75f) - w;
+            Draw2D.keycap(g, font, next, x, -2, 0.3f, show);
+            for (int i = 0; i < Sect.PICK; i++) {
+                int px = x - 6 * (Sect.PICK - i) - 1;
+                g.fill(px, 2, px + 4, 6, Draw2D.argb((i == sect.ordinal() ? 0.95f : 0.28f) * show, 0xFFFFFF));
+            }
+        }
         g.pose().popPose();
         // energía: una línea que se vacía
         float e = Mth.clamp(ENERGY.get(pt), 0f, 1f);
@@ -90,31 +111,51 @@ public class Hud implements IGuiOverlay {
         g.fill(6, 12, WIDTH - 6, 14, Draw2D.argb(0.16f * show, 0xFFFFFF));
         g.fill(6, 12, 6 + Math.round((WIDTH - 12) * e), 14, Draw2D.argb((tired ? 0.9f : 0.85f) * show, tired || e < 0.2f ? 0xE24A4A : 0xFFFFFF));
 
-        for (int i = 0; i < Ability.LISTED; i++) {
-            Ability a = Ability.ALL[i];
-            int y = HEAD + i * ROW;
-            int wait = v.cooldown(i);
-            boolean using = a == Ability.GRAB && v.held() >= 0 || a == Ability.FLIGHT && v.flying();
-            float flash = Math.max(0f, (FLASH.getOrDefault(a, 0) - pt) / 8f);
-            boolean ready = wait <= 0 && !tired;
-            float bright = using ? 1f : flash;
-            if (using) g.fill(3, y, WIDTH - 3, y + ROW - 1, Draw2D.argb(0.16f * show, 0xFFFFFF));
-            if (flash > 0f) g.fill(3, y, WIDTH - 3, y + ROW - 1, Draw2D.argb(0.34f * flash * show, 0xFFFFFF));
-            if (wait > 0) {
-                float t = 1f - Mth.clamp((wait - pt) / a.cooldown, 0f, 1f);
-                g.fill(3, y, 3 + Math.round((WIDTH - 6) * t), y + ROW - 1, Draw2D.argb(0.12f * show, 0xFFFFFF));
-            }
-            float dim = ready || using ? 1f : 0.45f;
-            int kw = Draw2D.keycap(g, font, Keys.label(a), 5, y + 1, bright, show * dim);
-            String key = a == Ability.GRAB && using ? "ability.telequinesis.soltar" : a.nameKey();
-            boolean speed = a == Ability.FLIGHT && using;
-            if (!speed) text(g, font, Component.translatable(key).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - (wait > 8 ? 18 : 0), Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
-            if (wait > 8 || speed) {
-                String s = speed ? Math.round(FlightController.speed() * 72) + " km/h" : String.format(java.util.Locale.ROOT, "%.1f", wait / 20f);
-                g.drawString(font, s, WIDTH - 6 - font.width(s), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
-            }
+        for (int i = 0; i < rows; i++) {
+            Ability a = i < sect.size() ? sect.slot(i) : Ability.FLIGHT;
+            float in = Mth.clamp((since + pt - i * 0.7f) / 5f, 0f, 1f), s = show * in;
+            g.pose().pushPose();
+            g.pose().translate((1f - in) * (left ? -16 : 16), 0, 0);
+            row(g, font, v, sect, a, HEAD + i * ROW, pt, s, tired);
+            g.pose().popPose();
         }
         g.pose().popPose();
+    }
+
+    private static boolean using(PsiVisual v, Ability a) {
+        return switch (a) {
+            case GRAB -> v.held() >= 0;
+            case FLIGHT -> v.flying();
+            case BLADES -> v.ammo() > 0 || v.lance();
+            case SHIELD -> v.shielded();
+            case UPROOT -> Uproot.aiming() || v.clod();
+            case STRIP -> v.held() >= 0;
+            case METEOR -> v.meteor();
+            case DOME -> v.domed();
+            default -> false;
+        };
+    }
+
+    private static void row(GuiGraphics g, Font font, PsiVisual v, Sect sect, Ability a, int y, float pt, float show, boolean tired) {
+        int wait = v.cooldown(a.ordinal());
+        boolean using = using(v, a);
+        float flash = Math.max(0f, (FLASH.getOrDefault(a, 0) - pt) / 8f);
+        boolean ready = wait <= 0 && !tired;
+        float bright = using ? 1f : flash;
+        if (using) g.fill(3, y, WIDTH - 3, y + ROW - 1, Draw2D.argb(0.16f * show, 0xFFFFFF));
+        if (flash > 0f) g.fill(3, y, WIDTH - 3, y + ROW - 1, Draw2D.argb(0.34f * flash * show, 0xFFFFFF));
+        if (wait > 0) {
+            float t = 1f - Mth.clamp((wait - pt) / Math.max(1, a.cooldown), 0f, 1f);
+            g.fill(3, y, 3 + Math.round((WIDTH - 6) * t), y + ROW - 1, Draw2D.argb(0.12f * show, 0xFFFFFF));
+        }
+        float dim = ready || using ? 1f : 0.45f;
+        int kw = Draw2D.keycap(g, font, Keys.label(sect, a), 5, y + 1, bright, show * dim);
+        boolean speed = a == Ability.FLIGHT && using, held = using && (a == Ability.GRAB || a == Ability.STRIP);
+        // lo que se dice del lado derecho: velocidad, cuántas piezas quedan o cuánto falta
+        String note = speed ? Math.round(FlightController.speed() * 72) + " km/h" : a == Ability.BLADES && v.ammo() > 0 ? String.valueOf(v.ammo()) : wait > 8 ? String.format(java.util.Locale.ROOT, "%.1f", wait / 20f) : "";
+        int nw = note.isEmpty() ? 0 : font.width(note) + 3;
+        if (!speed) text(g, font, Component.translatable(held ? "ability.telequinesis.soltar" : a.nameKey()).getString(), 5 + Math.max(kw, 14) + 4, y + 3, WIDTH - 14 - Math.max(kw, 14) - nw, Draw2D.argb((0.62f + 0.38f * Math.max(bright, 0.75f)) * dim * show, 0xFFFFFF));
+        if (!note.isEmpty()) g.drawString(font, note, WIDTH - 6 - font.width(note), y + 3, Draw2D.argb(0.75f * show, 0xFFFFFF), false);
     }
 
     /** Escribe y, si no cabe, encoge la letra. */
@@ -152,16 +193,79 @@ public class Hud implements IGuiOverlay {
             return;
         }
         if (sinceAct < 12) return;
-        Entity e = mc.level == null ? null : mc.level.getEntity(v.held());
-        boolean block = e instanceof DebrisEntity;
-        String l = Component.translatable(block ? "ability.telequinesis.pulverizar" : Ability.TEAR.nameKey()).getString();
-        String r = Component.translatable(block ? "ability.telequinesis.aventar" : Ability.HURL.nameKey()).getString();
-        int wl = font.width(l) + 20, wr = font.width(r) + 20, y = cy + 20;
-        Draw2D.glass(g, cx - 5 - wl, y, wl, 15, show);
-        Draw2D.mouse(g, cx - 5 - wl + 4, y + 2, false, 0.6f, show);
-        g.drawString(font, l, cx - 5 - wl + 16, y + 4, Draw2D.argb(0.95f * show, 0xFFFFFF), false);
-        Draw2D.glass(g, cx + 5, y, wr, 15, show);
-        Draw2D.mouse(g, cx + 9, y + 2, true, 0.6f, show);
-        g.drawString(font, r, cx + 21, y + 4, Draw2D.argb(0.95f * show, 0xFFFFFF), false);
+        String l, r = null, extra = null;
+        if (v.held() >= 0) {
+            Entity e = mc.level == null ? null : mc.level.getEntity(v.held());
+            if (e instanceof DebrisEntity d && d.isBall()) {
+                l = "ability.telequinesis.aventar";
+            } else {
+                boolean block = e instanceof DebrisEntity;
+                l = block ? "ability.telequinesis.pulverizar" : v.strips() ? "ability.telequinesis.quitar" : Ability.TEAR.nameKey();
+                r = block ? "ability.telequinesis.aventar" : Ability.HURL.nameKey();
+            }
+        } else if (Uproot.aiming()) {
+            l = "ability.telequinesis.arrancar";
+            r = "ability.telequinesis.cancelar";
+            extra = Component.translatable("hud.telequinesis.size", Keys.label(Sect.MAG1, Ability.UPROOT), String.format(java.util.Locale.ROOT, "%.0f", Uproot.radius() * 2 + 1)).getString();
+        } else if (v.clod()) {
+            l = "ability.telequinesis.aventar";
+        } else if (v.meteor()) {
+            l = "ability.telequinesis.caer";
+        } else if (v.lance()) {
+            l = "ability.telequinesis.pico";
+        } else if (v.ammo() > 0) {
+            l = "ability.telequinesis.tirar";
+            r = Ability.GATHER.nameKey();
+        } else {
+            return;
+        }
+        int y = cy + 20;
+        if (r == null) {
+            int w = font.width(Component.translatable(l)) + 20;
+            prompt(g, font, l, cx - w / 2, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
+        } else {
+            int w = font.width(Component.translatable(l)) + 20;
+            prompt(g, font, l, cx - 5 - w, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
+            prompt(g, font, r, cx + 5, y, true, show, FLASH.getOrDefault(Ability.HURL, 0) / 8f);
+        }
+        if (extra != null) {
+            int w = font.width(extra) + 12;
+            Draw2D.glass(g, cx - w / 2, y + 18, w, 14, show * 0.85f);
+            g.drawString(font, extra, cx - w / 2 + 6, y + 21, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
+        }
+    }
+
+    private static void prompt(GuiGraphics g, Font font, String key, int x, int y, boolean right, float show, float flash) {
+        String s = Component.translatable(key).getString();
+        int w = font.width(s) + 20;
+        Draw2D.glass(g, x, y, w, 15, show);
+        if (flash > 0f) g.fill(x + 1, y + 1, x + w - 1, y + 14, Draw2D.argb(0.30f * flash * show, 0xFFFFFF));
+        Draw2D.mouse(g, x + 4, y + 2, right, 0.6f, show);
+        g.drawString(font, s, x + 16, y + 4, Draw2D.argb(0.95f * show, 0xFFFFFF), false);
+    }
+
+    // ------------------------------------------------------------------ vida
+
+    /** Barra de vida para cuando hay demasiada para dibujarla con corazones. @return false si se quedan los corazones */
+    static boolean health(GuiGraphics g) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.getMaxHealth() <= 80f || !(mc.gui instanceof ForgeGui gui)) return false;
+        if (mc.options.hideGui || !gui.shouldDrawSurvivalElements()) return true;
+        float hp = mc.player.getHealth(), max = mc.player.getMaxHealth(), k = Mth.clamp(hp / max, 0f, 1f), slow = Mth.clamp(LIFE.get(mc.getFrameTime()), 0f, 1f);
+        int w = 81, x = g.guiWidth() / 2 - 91, y = g.guiHeight() - gui.leftHeight;
+        gui.leftHeight += 11;
+        Draw2D.glass(g, x, y, w, 10, 1f);
+        // lo que acaba de perder se queda un instante más claro
+        if (slow > k) g.fill(x + 1, y + 1, x + 1 + Math.round((w - 2) * slow), y + 9, 0x80FFFFFF);
+        int full = Math.round((w - 2) * k);
+        g.fillGradient(x + 1, y + 1, x + 1 + full, y + 9, 0xE0D8323A, 0xE08E1620);
+        g.fill(x + 1, y + 1, x + 1 + full, y + 3, 0x40FFFFFF);
+        String s = Mth.ceil(hp) + " / " + Math.round(max);
+        g.pose().pushPose();
+        g.pose().translate(x + w / 2f, y + 2.2f, 0);
+        g.pose().scale(0.75f, 0.75f, 1f);
+        g.drawString(mc.font, s, -mc.font.width(s) / 2, 0, 0xFFFFFFFF, true);
+        g.pose().popPose();
+        return true;
     }
 }

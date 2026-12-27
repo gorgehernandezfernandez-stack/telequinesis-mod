@@ -205,5 +205,133 @@ public final class Clips {
                 .key(10, OUT).head(-18, 0, 0).body(-10, 0, 0).arms(20, -2, 14, 0, 5, 0).rLeg(5, 2, 2, 5).lLeg(-4, 2, 2, 14)
                 .key(18, SMOOTH).head(0, 0, 0).body(-3, 0, 0).arms(6, 0, 24, -10, 16, 0).rLeg(5, 3, 3, 12).lLeg(-9, 4, 3, 30)
                 .done());
+
+        // ================================================================== magnetismo
+
+        // Cambia de apartado: las palmas llaman al metal de los dos lados y se cierran en puño.
+        ALL.put(ClipId.ATTRACT, new Clip(24, 2.5f, 9)
+                .key(0, LINEAR).head(0, 0, 0).body(2, 0, 0).arms(-8, 0, 20, 0, 30, 0).rLeg(6, 7, 5, 8).lLeg(-9, 6, 5, 12).ground(1)
+                .key(5, SMOOTH).head(-8, 0, 0).body(-9, 0, 0).arms(-34, -46, 44, -50, 14, 0).rLeg(9, 8, 6, 8).lLeg(-11, 6, 6, 14).ground(1)
+                .key(9, SNAP).head(5, 0, 0).body(9, 0, 0).arms(-58, 22, 8, 34, 104, 0.2f).rLeg(12, 8, 6, 18).lLeg(-16, 6, 6, 26).ground(1)
+                .key(14, OUT).head(4, 0, 0).body(7, 0, 0).arms(-55, 21, 9, 32, 108, 0.2f).rLeg(11, 8, 6, 17).lLeg(-15, 6, 6, 25).ground(1)
+                .key(24, SMOOTH).head(-3, 0, 0).body(-2, 0, 0).arms(-27, -8, 26, -46, 44, 0.1f).rLeg(5, 6, 5, 6).lLeg(-7, 6, 5, 7).ground(1)
+                .done());
+
+        // Aventar una cuchilla: la muñeca hace todo, primero una mano y luego la otra.
+        ALL.put(ClipId.FLICK_RIGHT, new Clip(11, 0.7f, 5)
+                .key(0, LINEAR).body(2, 14, 0).rArm(-74, -22, 14, -20, 98, 0.5f)
+                .key(1.9f, SNAP).head(1, 0, 0).body(8, -24, 0).rArm(-94, 8, 0, 20, 3, 1).lArm(-34, 2, 24, -20, 66, 0.2f)
+                .key(4.5f, OUT).body(7, -21, 0).rArm(-88, 14, 1, 34, 14, 0.9f).lArm(-34, 2, 24, -20, 66, 0.2f)
+                .key(11, SMOOTH).head(0, 0, 0).body(2, 0, 0).rArm(-56, 6, 13, -24, 62, 0.4f).lArm(-56, 4, 13, -24, 62, 0.4f)
+                .done());
+
+        ALL.put(ClipId.FLICK_LEFT, new Clip(11, 0.7f, 5)
+                .key(0, LINEAR).body(2, -14, 0).lArm(-74, -22, 14, -20, 98, 0.5f)
+                .key(1.9f, SNAP).head(1, 0, 0).body(8, 24, 0).lArm(-94, 8, 0, 20, 3, 1).rArm(-34, 2, 24, -20, 66, 0.2f)
+                .key(4.5f, OUT).body(7, 21, 0).lArm(-88, 14, 1, 34, 14, 0.9f).rArm(-34, 2, 24, -20, 66, 0.2f)
+                .key(11, SMOOTH).head(0, 0, 0).body(2, 0, 0).lArm(-56, 6, 13, -24, 62, 0.4f).rArm(-56, 4, 13, -24, 62, 0.4f)
+                .done());
+
+        // El pico gigante: se echa hacia atrás con todo el cuerpo y lo suelta como jabalina.
+        ALL.put(ClipId.SPEAR, new Clip(24, 1.5f, 9)
+                .key(0, LINEAR).head(0, 0, 0).body(-3, -10, 0).rArm(-158, 4, 10, -12, 24, 0.2f).lArm(-40, -8, 30, -20, 40, 0.3f).rLeg(13, 9, 7, 16).lLeg(-19, 7, 7, 27).ground(1)
+                .key(4.5f, SMOOTH).head(-4, 0, 0).body(-22, 34, -6).rArm(-150, -34, 24, -20, 68, 0.1f).lArm(-92, 6, 8, 0, 8, 0.8f).rLeg(28, 10, 7, 40).lLeg(-16, 6, 7, 8).ground(1)
+                .key(7.6f, SNAP).head(8, 0, 0).body(30, -40, 6).rArm(-84, 10, -2, 10, 1, 1).lArm(34, -4, 34, 10, 40, 0).rLeg(36, 8, 6, 12).lLeg(-46, 5, 6, 54).ground(1)
+                .key(12, OUT).head(6, 0, 0).body(36, -46, 6).rArm(-50, 30, -4, 24, 10, 0.5f).lArm(38, -4, 32, 10, 42, 0).rLeg(38, 8, 6, 16).lLeg(-47, 5, 6, 56).ground(1)
+                .key(24, SMOOTH).head(0, 0, 0).body(2, 0, 0).rArm(-24, -4, 22, -30, 44, 0.1f).lArm(-20, -6, 24, -34, 40, 0.1f).rLeg(6, 7, 5, 8).lLeg(-9, 6, 5, 12).ground(1)
+                .done());
+
+        // El escudo sale de cruzar los brazos y abrirlos de golpe.
+        ALL.put(ClipId.SHIELD_ON, new Clip(22, 1.5f, 9)
+                .key(0, LINEAR).head(0, 0, 0).body(3, 0, 0).arms(-30, 6, 16, 0, 50, 0.2f).rLeg(6, 7, 6, 10).lLeg(-9, 6, 6, 14).ground(1)
+                .key(4.6f, SMOOTH).head(10, 0, 0).body(17, 0, 0).arms(-84, 40, 4, 30, 82, 0.2f).rLeg(-12, 9, 8, 40).lLeg(-24, 7, 8, 50).ground(1)
+                .key(7.6f, SNAP).head(-6, 0, 0).body(-11, 0, 0).arms(-74, -58, 20, -30, 6, 0.3f).rLeg(15, 10, 11, 10).lLeg(-18, 8, 11, 22).ground(1)
+                .key(13, OUT).head(-5, 0, 0).body(-9, 0, 0).arms(-70, -54, 22, -30, 12, 0.3f).rLeg(14, 10, 10, 11).lLeg(-17, 8, 10, 22).ground(1)
+                .key(22, SMOOTH).head(-2, 0, 0).body(-1, 0, 0).rArm(-30, -8, 25, -46, 46, 0.1f).lArm(-62, 14, 9, 30, 64, 0.3f).rLeg(5, 6, 5, 7).lLeg(-8, 6, 5, 9).ground(1)
+                .done());
+
+        ALL.put(ClipId.SHIELD_OFF, new Clip(14, 1.5f, 7)
+                .key(0, LINEAR).arms(-66, 0, 16, 10, 50, 0.3f)
+                .key(4, SNAP).head(4, 0, 0).body(6, 0, 0).arms(-18, -14, 30, -40, 12, 0)
+                .key(14, SMOOTH).head(0, 0, 0).body(0, 0, 0).arms(-24, -8, 25, -46, 42, 0.1f)
+                .done());
+
+        // Lluvia: se agacha, arranca el metal del suelo, lo sube y se queda aguantándolo arriba.
+        ALL.put(ClipId.RAIN_UP, new Clip(52, 2, 6)
+                .key(0, LINEAR).head(2, 0, 0).body(6, 0, 0).arms(-14, 0, 18, -40, 26, 0).rLeg(4, 9, 7, 12).lLeg(-10, 7, 7, 18).ground(1)
+                .key(5.5f, SMOOTH).head(16, 0, 0).body(38, 0, 0).arms(-22, -10, 30, -60, 12, 0).rLeg(-36, 11, 10, 74).lLeg(-48, 9, 10, 88).ground(1)
+                .key(7, SMOOTH).head(17, 0, 0).body(40, 0, 0).arms(-24, -10, 31, -60, 16, 0).rLeg(-38, 11, 10, 77).lLeg(-50, 9, 10, 91).ground(1)
+                .key(14, BACK).head(-24, 0, 0).body(-16, 0, 0).arms(-160, 0, -22, -40, 6, 0).rLeg(11, 9, 9, 8).lLeg(-12, 7, 9, 14).ground(1)
+                .key(24, SMOOTH).head(-26, 0, 0).body(-18, 0, 0).arms(-166, 0, -30, -40, 4, 0).rLeg(12, 9, 9, 9).lLeg(-13, 7, 9, 15).ground(1)
+                .key(34, SMOOTH).head(-23, 0, 0).body(-15, 2, 0).arms(-160, 0, -20, -20, 10, 0).rLeg(11, 9, 9, 9).lLeg(-12, 7, 9, 15).ground(1)
+                .key(43, SMOOTH).head(-26, 0, 0).body(-21, 0, 0).arms(-176, 0, -26, 0, 20, 0).rLeg(13, 9, 9, 11).lLeg(-13, 7, 9, 13).ground(1)
+                .key(52, SMOOTH).head(-10, 0, 0).body(-8, 0, 0).arms(-120, -10, 20, -10, 30, 0).rLeg(8, 8, 7, 9).lLeg(-10, 6, 7, 13).ground(1)
+                .done());
+
+        ALL.put(ClipId.RAIN_DOWN, new Clip(26, 0.6f, 10)
+                .key(0, LINEAR).head(-24, 0, 0).body(-21, 0, 0).arms(-176, 0, -26, 0, 20, 0).rLeg(13, 9, 9, 11).lLeg(-13, 7, 9, 13).ground(1)
+                .key(3.6f, SNAP).head(14, 0, 0).body(40, 0, 0).arms(-38, -6, 16, 20, 4, 0).rLeg(-28, 11, 10, 66).lLeg(-42, 9, 10, 82).ground(1)
+                .key(12, OUT).head(10, 0, 0).body(36, 0, 0).arms(-34, -8, 19, 16, 10, 0).rLeg(-25, 11, 10, 61).lLeg(-39, 9, 10, 77).ground(1)
+                .key(26, SMOOTH).head(0, 0, 0).body(2, 0, 0).arms(-20, -6, 23, -34, 38, 0.1f).rLeg(5, 6, 5, 7).lLeg(-8, 6, 5, 9).ground(1)
+                .done());
+
+        // Prisión: la mano sube los barrotes y se cierra en garra.
+        ALL.put(ClipId.CAGE, new Clip(20, 1.5f, 8)
+                .key(0, LINEAR).head(0, 0, 0).body(4, 6, 0).rArm(-16, 4, 18, -50, 40, 0.2f).lArm(-10, 0, 22, 0, 34, 0).rLeg(10, 8, 6, 14).lLeg(-13, 6, 6, 20).ground(1)
+                .key(2.6f, SMOOTH).head(4, 0, 0).body(13, 14, 0).rArm(-26, 0, 24, -64, 20, 0.4f).lArm(-20, 0, 26, 0, 44, 0).rLeg(4, 8, 6, 26).lLeg(-20, 6, 6, 34).ground(1)
+                .key(6.6f, SNAP).head(0, 0, 0).body(3, -28, 0).rArm(-96, 4, 1, 40, 22, 1).lArm(22, -4, 30, 0, 44, 0).rLeg(24, 8, 6, 12).lLeg(-28, 6, 6, 36).ground(1)
+                .key(11, OUT).head(1, 0, 0).body(4, -25, 0).rArm(-90, 6, 2, 62, 40, 0.9f).lArm(20, -4, 29, 0, 44, 0).rLeg(22, 8, 6, 13).lLeg(-26, 6, 6, 35).ground(1)
+                .key(20, SMOOTH).head(0, 0, 0).body(1, 0, 0).rArm(-28, -6, 24, -44, 46, 0.1f).lArm(-22, -8, 26, -44, 42, 0.1f).rLeg(5, 6, 5, 7).lLeg(-8, 6, 5, 9).ground(1)
+                .done());
+
+        // Jala el metal hacia él: mano abierta, y de regreso ya trae la cuchilla.
+        ALL.put(ClipId.YANK, new Clip(16, 1.2f, 7)
+                .key(0, LINEAR).body(3, 6, 0).rArm(-40, 4, 14, -10, 60, 0.4f).lArm(-14, 0, 22, 0, 34, 0)
+                .key(2.4f, SNAP).head(1, 0, 0).body(12, -30, 0).rArm(-94, 2, 0, -46, 0, 1).lArm(26, -4, 28, 10, 40, 0)
+                .key(3.8f, SMOOTH).head(2, 0, 0).body(11, -28, 0).rArm(-92, 2, 0, -56, 6, 1).lArm(25, -4, 28, 10, 42, 0)
+                .key(6, SNAP).head(-3, 0, 0).body(-9, 30, 0).rArm(-38, -14, 16, -20, 116, 0.4f).lArm(-34, 6, 18, 0, 44, 0.2f)
+                .key(16, SMOOTH).head(0, 0, 0).body(1, 2, 0).rArm(-34, -4, 22, -40, 54, 0.2f).lArm(-24, -8, 25, -44, 42, 0.1f)
+                .done());
+
+        // El pedazo de piso: lo trae arriba, lo lleva atrás y lo avienta con los dos brazos.
+        ALL.put(ClipId.HEAVE, new Clip(26, 1.5f, 10)
+                .key(0, LINEAR).head(-14, 0, 0).body(-9, 0, 0).arms(-160, 0, -19, -12, 9, 0.15f).rLeg(13, 9, 7, 16).lLeg(-19, 7, 7, 27).move(0, 0, 0).ground(1)
+                .key(5, SMOOTH).head(-20, 0, 0).body(-27, 0, 0).arms(-186, 0, -14, -12, 44, 0).rLeg(26, 9, 8, 44).lLeg(-8, 7, 8, 12).move(0, 0, 0).ground(1)
+                .key(8.6f, SNAP).head(6, 0, 0).body(34, 0, 0).arms(-84, 4, 4, 0, 2, 0.7f).rLeg(34, 9, 7, 12).lLeg(-46, 6, 7, 58).move(0, 1, 0).ground(1)
+                .key(14, OUT).head(5, 0, 0).body(37, 0, 0).arms(-58, 2, 8, 0, 10, 0.4f).rLeg(35, 9, 7, 16).lLeg(-47, 6, 7, 60).move(0, 0, 0).ground(1)
+                .key(26, SMOOTH).head(0, 0, 0).body(2, 0, 0).arms(-22, -6, 23, -34, 40, 0.1f).rLeg(6, 7, 5, 8).lLeg(-9, 6, 5, 11).move(0, 0, 0).ground(1)
+                .done());
+
+        // El meteoro: baja los brazos como quien tira una montaña.
+        ALL.put(ClipId.METEOR_THROW, new Clip(34, 2, 12)
+                .key(0, LINEAR).head(-20, 0, 0).body(-10, 0, 0).arms(-160, 0, -19, -20, 9, 0).rLeg(15, 11, 10, 17).lLeg(-20, 8, 10, 29).ground(1)
+                .key(6.5f, SMOOTH).head(-28, 0, 0).body(-28, 0, 0).arms(-194, 0, -20, -20, 32, 0).rLeg(24, 11, 11, 42).lLeg(-10, 8, 11, 14).ground(1)
+                .key(10, SNAP).head(6, 0, 0).body(36, 0, 0).arms(-88, 6, 3, 10, 0, 0.6f).rLeg(30, 10, 9, 14).lLeg(-48, 7, 9, 62).ground(1)
+                .key(20, OUT).head(3, 0, 0).body(39, 0, 0).arms(-74, 4, 6, 10, 6, 0.5f).rLeg(31, 10, 9, 18).lLeg(-50, 7, 9, 65).ground(1)
+                .key(34, SMOOTH).head(0, 0, 0).body(2, 0, 0).arms(-22, -6, 23, -34, 40, 0.1f).rLeg(6, 7, 5, 8).lLeg(-9, 6, 5, 11).ground(1)
+                .done());
+
+        // El muro: lo levanta desde el suelo con las dos palmas.
+        ALL.put(ClipId.WALL, new Clip(24, 1.5f, 9)
+                .key(0, LINEAR).head(2, 0, 0).body(8, 0, 0).arms(-20, 2, 16, -40, 24, 0.1f).rLeg(4, 8, 6, 14).lLeg(-12, 6, 6, 20).ground(1)
+                .key(4.4f, SMOOTH).head(10, 0, 0).body(33, 0, 0).arms(-46, 4, 10, -64, 6, 0.1f).rLeg(-24, 10, 8, 58).lLeg(-40, 8, 8, 74).ground(1)
+                .key(8.6f, SNAP).head(-8, 0, 0).body(-9, 0, 0).arms(-108, -4, 8, -70, 24, 0.3f).rLeg(16, 8, 7, 10).lLeg(-18, 6, 7, 24).ground(1)
+                .key(14, OUT).head(-6, 0, 0).body(-7, 0, 0).arms(-104, -4, 9, -66, 28, 0.3f).rLeg(15, 8, 7, 11).lLeg(-17, 6, 7, 23).ground(1)
+                .key(24, SMOOTH).head(0, 0, 0).body(1, 0, 0).arms(-24, -7, 24, -44, 42, 0.1f).rLeg(5, 6, 5, 7).lLeg(-8, 6, 5, 9).ground(1)
+                .done());
+
+        ALL.put(ClipId.WALL_DOWN, new Clip(16, 1.2f, 8)
+                .key(0, LINEAR).body(-2, 0, 0).arms(-96, 0, 8, 20, 40, 0.3f)
+                .key(4, SNAP).head(8, 0, 0).body(17, 0, 0).arms(-34, 0, 14, 40, 8, 0.1f)
+                .key(16, SMOOTH).head(0, 0, 0).body(1, 0, 0).arms(-24, -7, 24, -40, 42, 0.1f)
+                .done());
+
+        // Sepultar: con las palmas lo termina de meter al suelo.
+        ALL.put(ClipId.BURY_END, new Clip(24, 0.5f, 10)
+                .key(0, LINEAR).head(14, 0, 0).body(34, 0, 0).arms(-52, 15, 3, 34, 40, 0.7f).rLeg(-14, 10, 9, 58).lLeg(-40, 8, 9, 72).ground(1)
+                .key(3, SNAP).head(18, 0, 0).body(50, 0, 0).arms(-40, 6, 8, 50, 2, 0.3f).rLeg(-32, 11, 10, 78).lLeg(-56, 9, 10, 94).ground(1)
+                .key(12, OUT).head(16, 0, 0).body(47, 0, 0).arms(-37, 5, 9, 50, 5, 0.3f).rLeg(-30, 11, 10, 75).lLeg(-54, 9, 10, 91).ground(1)
+                .key(24, SMOOTH).head(0, 0, 0).body(2, 0, 0).arms(-22, -7, 24, -40, 42, 0.1f).rLeg(5, 6, 5, 7).lLeg(-8, 6, 5, 9).ground(1)
+                .done());
     }
 }

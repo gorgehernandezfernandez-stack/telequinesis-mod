@@ -37,6 +37,11 @@ public enum Gore {
 
     private static final Gore[] VALUES = values();
 
+    /** Las del metal ensucian poco. */
+    public boolean dry() {
+        return ordinal() >= STAB.ordinal();
+    }
+
     public static Gore byId(int id) {
         return VALUES[Math.floorMod(id, VALUES.length)];
     }

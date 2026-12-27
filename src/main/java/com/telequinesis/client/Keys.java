@@ -2,34 +2,26 @@ package com.telequinesis.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.telequinesis.core.Ability;
-import java.util.EnumMap;
-import java.util.Map;
-import javax.annotation.Nullable;
+import com.telequinesis.core.Sect;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
-/** Una tecla por poder. Se cambian en Opciones > Controles > Telequinesis, y el cuadro se actualiza solo. */
+/** Nueve letras que se repiten en cada apartado. Se cambian en Opciones > Controles > Telequinesis, y el cuadro se actualiza solo. */
 public final class Keys {
     private static final String CATEGORY = "key.categories.telequinesis";
 
     public static final KeyMapping POWER = key("power", GLFW.GLFW_KEY_V);
     public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
-    private static final Map<Ability, KeyMapping> CAST = new EnumMap<>(Ability.class);
-
-    static {
-        CAST.put(Ability.GRAB, key("agarrar", GLFW.GLFW_KEY_R));
-        CAST.put(Ability.HEAD, key("cabeza", GLFW.GLFW_KEY_Z));
-        CAST.put(Ability.CRUSH, key("triturar", GLFW.GLFW_KEY_X));
-        CAST.put(Ability.SLAM, key("azotar", GLFW.GLFW_KEY_C));
-        CAST.put(Ability.HEART, key("corazon", GLFW.GLFW_KEY_G));
-        CAST.put(Ability.WAVE, key("onda", GLFW.GLFW_KEY_B));
-        CAST.put(Ability.SPIKES, key("empalar", GLFW.GLFW_KEY_H));
-        CAST.put(Ability.SLICE, key("rebanar", GLFW.GLFW_KEY_N));
-        CAST.put(Ability.BLENDER, key("licuadora", GLFW.GLFW_KEY_J));
-    }
+    /** Pasa de un apartado a otro. */
+    public static final KeyMapping NEXT = key("apartado", GLFW.GLFW_KEY_M);
+    /** Las letras del cuadro, en orden. Qué hace cada una depende del apartado. */
+    private static final KeyMapping[] SLOT = {
+            key("agarrar", GLFW.GLFW_KEY_R), key("cabeza", GLFW.GLFW_KEY_Z), key("triturar", GLFW.GLFW_KEY_X),
+            key("azotar", GLFW.GLFW_KEY_C), key("corazon", GLFW.GLFW_KEY_G), key("onda", GLFW.GLFW_KEY_B),
+            key("empalar", GLFW.GLFW_KEY_H), key("rebanar", GLFW.GLFW_KEY_N), key("licuadora", GLFW.GLFW_KEY_J)};
 
     private Keys() {}
 
@@ -37,20 +29,15 @@ public final class Keys {
         return new KeyMapping("key.telequinesis." + name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, code, CATEGORY);
     }
 
-    static Map<Ability, KeyMapping> cast() {
-        return CAST;
-    }
-
-    @Nullable
-    public static KeyMapping of(Ability a) {
-        return CAST.get(a);
+    static KeyMapping[] slots() {
+        return SLOT;
     }
 
     /** Lo que va escrito en el cuadrito de la tecla. */
-    public static String label(Ability a) {
+    public static String label(Sect s, Ability a) {
         if (a == Ability.FLIGHT) return jump() + " x2";
-        KeyMapping k = CAST.get(a);
-        return k == null ? "" : text(k);
+        int i = s.slotOf(a);
+        return i < 0 ? "" : text(SLOT[i]);
     }
 
     public static String text(KeyMapping k) {

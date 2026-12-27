@@ -1,6 +1,7 @@
 package com.telequinesis.client;
 
 import com.telequinesis.client.gore.Victims;
+import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.client.render.MinecraftCanvas;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
@@ -44,6 +45,7 @@ public final class LevelFx {
 
     static void tick(ClientLevel level) {
         clock++;
+        Magnets.tick(level);
         ClientFx w = ClientFx.INSTANCE;
         for (Iterator<Map.Entry<Integer, int[]>> it = THROWN.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, int[]> e = it.next();
@@ -99,11 +101,12 @@ public final class LevelFx {
                 Entity x = level.getEntity(e.getKey());
                 if (x == null) continue;
                 Victims.Act a = Victims.on(x);
-                if (a != null && a.ability == Ability.SLAM) continue;
+                if (a != null && (a.ability == Ability.SLAM || a.ability == Ability.BURY)) continue;
                 float strain = a == null ? 0f : a.progress(pt);
                 Live.cocoon(CANVAS, center(x, pt), x.getBbWidth() * 0.72 + 0.25, x.getBbHeight() * 0.60 + 0.18, Mth.clamp(e.getValue().amount(pt), 0, 1), strain);
             }
             for (Victims.Act a : Victims.vortices()) vortex(level, a, pt);
+            Magnets.render(CANVAS, level, pt, camera);
             ClientFx.INSTANCE.render(CANVAS, pt);
         } finally {
             CANVAS.end();
@@ -172,10 +175,16 @@ public final class LevelFx {
      * La mano en primera persona se dibuja con un campo de visión fijo de 70 grados; el mundo no.
      * Se corrige para que la fuerza nazca exactamente de la palma.
      */
-    private static V3 firstPersonHand(AbstractClientPlayer p, PsiVisual v, float pt) {
+    public static V3 eyesHand(AbstractClientPlayer p, PsiVisual v, float pt, boolean right) {
         v.poseHands(p, pt);
-        double[] c = FirstPersonArms.toCamera(v.handsRig.handR);
+        double[] c = FirstPersonArms.toCamera(right ? v.handsRig.handR : v.handsRig.handL);
         double k = Math.tan(Math.toRadians(worldFov * 0.5)) / Math.tan(Math.toRadians(35));
-        return CANVAS.cam.mad(CANVAS.right, c[0] * k).mad(CANVAS.up, c[1] * k).mad(CANVAS.fwd, -c[2]);
+        // entre cuadro y cuadro la cámara guardada se queda atrás: entonces se mide desde los ojos
+        V3 eye = PsiVisual.v3(p.getEyePosition(pt)), o = CANVAS.cam.dist(eye) < 0.5 ? CANVAS.cam : eye;
+        return o.mad(CANVAS.right, c[0] * k).mad(CANVAS.up, c[1] * k).mad(CANVAS.fwd, -c[2]);
+    }
+
+    private static V3 firstPersonHand(AbstractClientPlayer p, PsiVisual v, float pt) {
+        return eyesHand(p, v, pt, true);
     }
 }

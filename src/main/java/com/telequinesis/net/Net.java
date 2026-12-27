@@ -79,9 +79,9 @@ public final class Net {
     }
 
     /** Tiene que salir antes de que el servidor quite a la criatura: el cliente necesita verla para partirla. */
-    public static void gore(ServerLevel level, Gore how, LivingEntity v, ServerPlayer owner, Vec3 dir, float power) {
+    public static void gore(ServerLevel level, Gore how, LivingEntity v, ServerPlayer owner, Vec3 dir, float power, boolean dry) {
         Vec3 at = v.position();
         CHANNEL.send(near(level, at), new S2CGore(how, v.getId(), owner.getId(), at.x, at.y, at.z,
-                (float) dir.x, (float) dir.y, (float) dir.z, power, level.getRandom().nextInt()));
+                (float) dir.x, (float) dir.y, (float) dir.z, power, level.getRandom().nextInt(), dry));
     }
 }

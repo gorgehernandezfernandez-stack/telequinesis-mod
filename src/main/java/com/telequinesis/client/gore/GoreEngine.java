@@ -7,9 +7,11 @@ import com.telequinesis.client.CameraFx;
 import com.telequinesis.client.ClientFx;
 import com.telequinesis.client.LevelFx;
 import com.telequinesis.client.PsiVisual;
+import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
 import com.telequinesis.core.Gore;
+import com.telequinesis.fx.MetalFx;
 import com.telequinesis.fx.Palette;
 import com.telequinesis.fx.Shapes;
 import com.telequinesis.fx.V3;
@@ -33,6 +35,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -75,6 +78,7 @@ public final class GoreEngine {
         Stains.clear();
         Victims.clear();
         ScreenBlood.clear();
+        Magnets.clear();
     }
 
     /** Para las pruebas: pedazos, gotas y manchas que hay ahora. */
@@ -103,8 +107,8 @@ public final class GoreEngine {
         for (Iterator<Map.Entry<Integer, Float>> it = DIRTY.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, Float> e = it.next();
             Entity p = level.getEntity(e.getKey());
-            // se seca muy despacio; con agua se quita rápido
-            float f = e.getValue() - (p != null && p.isInWaterOrRain() ? 0.02f : 0.0004f);
+            // se limpia solo en un par de segundos, igual que el piso
+            float f = e.getValue() - 0.025f;
             if (p == null || f <= 0f) it.remove();
             else e.setValue(f);
         }
@@ -160,7 +164,7 @@ public final class GoreEngine {
             v.setOldPosAndRot();
         }
         if (m.how() == Gore.BLEED) {
-            if (Config.BLOOD.get()) hurt(level, v, c, dir, m.power(), kind);
+            if (Config.BLOOD.get()) hurt(level, v, c, dir, m.dry() ? m.power() * 0.3f : m.power(), kind);
             return;
         }
         if (!Config.BLOOD.get()) {
@@ -168,6 +172,7 @@ public final class GoreEngine {
             puff(c, 16, v.getBbWidth() * 0.8, 0.12, 0xDADADA, 0.55f);
             Victims.end(v);
             Victims.hide(v, 40);
+            Magnets.sink(v.getId());
             return;
         }
         Victims.Act act = Victims.on(v);
@@ -181,7 +186,19 @@ public final class GoreEngine {
             parts = new ArrayList<>(List.of(Slicer.cube(0, (float) h.y, 0, v.getBbWidth() * 0.4f, (float) h.y * 0.8f, v.getBbWidth() * 0.4f, Part.INNER, kind.ordinal())));
         }
         Case k = new Case(level, mc.player, v, parts, sides, feet, c, dir, m.power(), kind, m.owner());
-        switch (m.how()) {
+        Drops.flow = m.dry() ? DRY : 1f;
+        try {
+            finish(m.how(), k);
+        } finally {
+            Drops.flow = 1f;
+        }
+    }
+
+    /** Lo que sangra alguien a quien mató el metal, comparado con lo normal. */
+    private static final float DRY = 0.26f;
+
+    private static void finish(Gore how, Case k) {
+        switch (how) {
             case TEAR -> tear(k);
             case HEAD -> head(k);
             case CRUSH -> crush(k);
@@ -191,6 +208,10 @@ public final class GoreEngine {
             case IMPALE -> impale(k);
             case SHRED -> shred(k);
             case MIST -> mist(k);
+            case STAB -> stab(k);
+            case BURY -> bury(k);
+            case SPLINTER, BALL -> scrap(k, how == Gore.SPLINTER ? 16 : 7);
+            case DISMANTLE -> dismantle(k);
             default -> burst(k);
         }
     }
@@ -376,7 +397,7 @@ public final class GoreEngine {
         }
         Drops.spray(k.c, d, 0.55, 1.05 * k.power, 120, 0.052f, k.kind);
         for (int i = 0; i < Drops.scaled(10); i++) Drops.jet(k.c, d.scale(0.5 + 0.6 * RND.nextDouble()).add(Drops.ball(0.3)), 0.09, 8, 0.07f, k.kind);
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < 26 * Math.max(0.35f, Drops.flow); i++) {
             Vec3 v = d.scale(0.35 * RND.nextDouble()).add(Drops.ball(0.16));
             fog(k.c.add(Drops.ball(k.size() * 0.45)), v, 0.35f + RND.nextFloat() * 0.35f, 1.1f + RND.nextFloat() * 1.1f, 18 + RND.nextInt(26), k.kind, 0.62f);
         }
@@ -464,6 +485,74 @@ public final class GoreEngine {
         fling(k, d, 6, 7, 0.8f);
         wrapUp(k, 1.0f, 0.8f);
         sound(k, SoundEvents.SLIME_BLOCK_BREAK, 1.2f, 0.7f);
+    }
+
+    // ------------------------------------------------------------------ metal
+
+    /** Atravesado: se queda un instante de pie y cae entero hacia donde iba la pieza. */
+    private static void stab(Case k) {
+        Vec3 d = k.dir.lengthSqr() < 0.01 ? new Vec3(0, -1, 0) : k.dir.normalize();
+        Vec3 way = new Vec3(d.x, 0, d.z);
+        if (way.lengthSqr() < 0.05) way = Drops.ball(1).multiply(1, 0, 1);
+        Piece b = new Piece(k.parts, k.feet, Vec3.ZERO, k.kind);
+        if (k.kind.liquid) b.bleed(k.c, new Vec3(-d.x, 0.15, -d.z), 34, 0.20f);
+        PIECES.add(b.stand(5, k.feet, way));
+        Drops.spray(k.c, d, 0.5, 0.42, 34, 0.05f, k.kind);
+        Drops.jet(k.c, d.scale(0.34).add(0, 0.08, 0), 0.05, 6, 0.06f, k.kind);
+        chips(k.c, k.kind.liquid ? 2 : 6, 0.2, k.kind);
+        fling(k, d, 6, 7, 0.6f);
+        wrapUp(k, 0.45f * k.power, 0.16f);
+        sound(k, ModRegistry.S_FLESH.get(), 1.0f, 1.1f);
+    }
+
+    /** Se lo tragó la tierra: solo escurre un poco por las orillas. */
+    private static void bury(Case k) {
+        Magnets.sink(k.v.getId());
+        for (int i = 0; i < 3; i++) {
+            Vec3 o = Drops.ball(1).multiply(1, 0, 1).normalize();
+            Drops.jet(k.feet.add(o.scale(0.5)).add(0, 0.5, 0), o.scale(0.16).add(0, 0.12, 0), 0.05, 5, 0.06f, k.kind);
+        }
+        chips(k.feet.add(0, 0.6, 0), k.kind.liquid ? 2 : 6, 0.2, k.kind);
+        pool(k, 0.8f, 30);
+        wrapUp(k, 1.1f, 0.1f);
+        sound(k, ModRegistry.S_BURST.get(), 0.9f, 0.7f);
+    }
+
+    /** El gólem deja de ser gólem: lo que queda de él ya lo trae el metal en la mano. */
+    private static void scrap(Case k, int n) {
+        chips(k.c, n, 0.24, k.kind);
+        MetalFx.sparks(ClientFx.INSTANCE, PsiVisual.v3(k.c), V3.UP, n, 0.34);
+        CameraFx.shake(PsiVisual.v3(k.c), 1.2f, 11, 26);
+        sound(k, SoundEvents.IRON_GOLEM_DAMAGE, 1.4f, 0.7f);
+    }
+
+    /** Cabeza, brazos, piernas y torso, cada quien por su lado. */
+    private static void dismantle(Case k) {
+        for (List<Part> g : groups(k.parts)) {
+            Vec3 v = away(g, k, 0.36 + 0.14 * RND.nextDouble()).add(0, 0.12 + 0.12 * RND.nextDouble(), 0).add(Drops.ball(0.05));
+            piece(k, g, v.scale(k.power), 0.5);
+        }
+        chips(k.c, 12, 0.24, k.kind);
+        MetalFx.sparks(ClientFx.INSTANCE, PsiVisual.v3(k.c), V3.UP, 18, 0.36);
+        Drops.spray(k.c, new Vec3(0, 0.4, 0), 1.0, 0.4, 40, 0.05f, k.kind);
+        CameraFx.shake(PsiVisual.v3(k.c), 1.5f, 12, 28);
+        sound(k, SoundEvents.IRON_GOLEM_DEATH, 1.4f, 0.8f);
+    }
+
+    /** Una pieza de armadura se le desprende y sale volando. */
+    public static void strip(LivingEntity v, int slot, Vec3 dir) {
+        EquipmentSlot s = EquipmentSlot.values()[Math.floorMod(slot, EquipmentSlot.values().length)];
+        Vec3 feet = v.position(), mid = feet.add(0, v.getBbHeight() * 0.55, 0);
+        Drops.flow = 0f;
+        try {
+            for (Part p : Victims.armor(v, s)) {
+                Vec3 at = new Vec3(p.cx, p.cy, p.cz).add(feet), out = at.subtract(mid);
+                out = out.lengthSqr() < 0.01 ? Drops.ball(1) : out.normalize();
+                PIECES.add(new Piece(List.of(p), feet, out.scale(0.16).add(dir.scale(-0.10)).add(Drops.ball(0.08)).add(0, 0.20, 0), Blood.HIERRO).spin(0.8));
+            }
+        } finally {
+            Drops.flow = 1f;
+        }
     }
 
     // ------------------------------------------------------------------ pedazos

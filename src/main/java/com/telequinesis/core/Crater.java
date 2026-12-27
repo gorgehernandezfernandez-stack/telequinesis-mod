@@ -33,7 +33,7 @@ final class Crater {
             double d = Aim.center(e).distanceTo(at), k = 1 - d / HURT;
             if (k <= 0) continue;
             Vec3 out = Aim.center(e).subtract(at).add(0, 1.2, 0).normalize();
-            if (e instanceof LivingEntity l && Carnage.hit(owner, l, d < 5 ? Gore.MIST : Gore.BURST, 8 + 190 * k * k, out, (float) (0.8 + k))) continue;
+            if (e instanceof LivingEntity l && Carnage.hit(owner, l, d < 5 ? Gore.MIST : Gore.BURST, 8 + 190 * k * k, out, (float) (0.8 + k), true)) continue;
             Vec3 v = out.scale(0.5 + 2.4 * k * (1.2 - Mass.strain(Mass.of(e)) * 0.8));
             e.setDeltaMovement(v);
             e.hurtMarked = true;
