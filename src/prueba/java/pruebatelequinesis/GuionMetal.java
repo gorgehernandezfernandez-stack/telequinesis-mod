@@ -707,8 +707,14 @@ final class GuionMetal {
         d.shot("m50-apagado");
         d.shots();
         d.check("sin poder encendido sigue teniendo 500", () -> d.mc.player.getMaxHealth() == 500f);
+        d.run("sale del End como lo hace el juego", () -> d.onServer(s -> {
+            ServerPlayer p = sp();
+            p.setHealth(300f);
+            p.connection.player = s.getPlayerList().respawn(p, true);
+        }));
+        d.pause(30);
+        d.until("al volver del End conserva nucleo y vida", 60, () -> d.mc.player.getMaxHealth() == 500f && Math.abs(d.mc.player.getHealth() - 300f) < 25f && PsiData.of(sp()).hasPower());
         d.command("kill @p");
-        d.run("energia para comparar", () -> d.onServer(s -> PsiData.of(sp()).energy = 100f));
         d.until("pantalla de muerte", 60, () -> d.mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
         d.run("revive", () -> d.mc.player.respawn());
         d.until("revive con la vida llena", 120, () -> d.mc.screen == null && d.mc.player != null && d.mc.player.isAlive() && d.mc.player.getMaxHealth() == 500f && d.mc.player.getHealth() == 500f);
