@@ -18,13 +18,18 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue AIR_WARP;
     public static final ForgeConfigSpec.BooleanValue BLOOD;
     public static final ForgeConfigSpec.DoubleValue BLOOD_AMOUNT;
-    public static final ForgeConfigSpec.IntValue REMAINS;
+    public static final ForgeConfigSpec.DoubleValue FLOOR_SECONDS;
     public static final ForgeConfigSpec.BooleanValue SCREEN_BLOOD;
     public static final ForgeConfigSpec.BooleanValue LIST;
     public static final ForgeConfigSpec.BooleanValue LIST_LEFT;
     public static final ForgeConfigSpec.DoubleValue LIST_SIZE;
 
     private Config() {}
+
+    /** Lo que dura algo tirado en el piso, en ticks. */
+    public static int floorTicks() {
+        return (int) Math.round(FLOOR_SECONDS.get() * 20);
+    }
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -40,7 +45,7 @@ public final class Config {
         b.push("sangre");
         BLOOD = b.comment("Sangre y pedazos. En false los mobs mueren sin nada de eso").define("mostrarSangre", true);
         BLOOD_AMOUNT = b.comment("Cantidad de sangre. Bajalo si el juego va lento, subelo si quieres mas").defineInRange("cantidadDeSangre", 1.0, 0.1, 3.0);
-        REMAINS = b.comment("Segundos que duran las manchas y los pedazos").defineInRange("segundosDeRestos", 60, 5, 600);
+        FLOOR_SECONDS = b.comment("Segundos que duran la sangre, los pedazos y las grietas despues de tocar el piso").defineInRange("segundosEnElPiso", 2.0, 0.5, 600.0);
         SCREEN_BLOOD = b.comment("Salpicaduras en la pantalla").define("salpicarPantalla", true);
         b.pop();
         b.push("cuadro");

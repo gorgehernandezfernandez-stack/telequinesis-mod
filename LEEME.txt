@@ -36,7 +36,7 @@ VOLAR
 AJUSTES: config/telequinesis-common.toml
   mostrarSangre            false = sin sangre ni pedazos
   cantidadDeSangre         bajalo si el juego va lento
-  segundosDeRestos         cuanto duran las manchas
+  segundosEnElPiso         cuanto duran la sangre y los pedazos ya en el piso (2)
   mostrarCuadro, cuadroALaIzquierda, tamanoDelCuadro
   deformarElAire           apagalo si ves cosas raras con shaders
   cuerpoResistente, dano, gastoDeEnergia, velocidadDeVuelo, romperBloques,

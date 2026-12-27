@@ -52,6 +52,7 @@ jobs:
           cp build/libs/telequinesis-*.jar mc/mods/
           JAVA_TOOL_OPTIONS=-Dprueba.modo=abrir timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > salida/actualizado.txt 2>&1 || true
           cat mc/prueba/resultado.txt || true
+          cp mc/config/telequinesis-common.toml salida/ajustes.txt || true
       - name: Abrir el juego y probar los poderes
         run: |
           mkdir -p mc/mods

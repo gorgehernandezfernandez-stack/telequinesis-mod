@@ -32,6 +32,8 @@ import org.joml.Vector3f;
 final class Piece {
     static final RenderType MEAT = RenderType.entityCutoutNoCull(Telequinesis.id("textures/entity/carne.png"));
     private static final Random RND = new Random();
+    /** Tope para lo que nunca llega al piso, y lo que tarda en irse. */
+    private static final int AIR = 300, SINK = 10;
 
     private final List<Poly> polys = new ArrayList<>();
     private final float[] half = new float[3];
@@ -41,7 +43,10 @@ final class Piece {
     private final Vector3f spin = new Vector3f();
     private final Vector3f t1 = new Vector3f(), t2 = new Vector3f();
     private int age;
-    final int life;
+    /** Ticks que le quedan: la cuenta corta empieza cuando toca el piso. */
+    private int ttl = AIR;
+    private boolean down;
+    private final int seed = RND.nextInt(11);
     private boolean resting, stained, thud;
     private int light = 0xF000F0, restCheck;
     private int bounces;
@@ -63,7 +68,6 @@ final class Piece {
     Piece(List<Part> parts, Vec3 origin, Vec3 vel, Blood kind) {
         this.kind = kind;
         this.vel = vel;
-        this.life = Config.REMAINS.get() * 20 + RND.nextInt(100);
         Part big = null;
         for (Part p : parts) if (!p.shell && (big == null || p.area > big.area)) big = p;
         if (big == null) big = parts.get(0);
@@ -156,8 +160,18 @@ final class Piece {
 
     // ------------------------------------------------------------------ física
 
+    /** Llegó al piso: de aquí en adelante solo le quedan un par de segundos. */
+    private void touch() {
+        if (down) return;
+        down = true;
+        ttl = Config.floorTicks();
+        // ya tirado, deja de echar sangre: si no, seguiría ensuciando cuando él ya no está
+        wound = Math.min(wound, 5);
+    }
+
     boolean tick(ClientLevel level, LocalPlayer who) {
-        if (++age >= life) return false;
+        age++;
+        if (--ttl <= 0) return false;
         old = pos;
         rotO.set(rot);
         if (age % 5 == 1) light = kind == Blood.LAVA ? 0xF000F0 : LevelRenderer.getLightColor(level, BlockPos.containing(pos.x, pos.y + 0.1, pos.z));
@@ -181,7 +195,10 @@ final class Piece {
 
     private void fly(ClientLevel level, LocalPlayer who) {
         vel = new Vec3(vel.x * 0.985, vel.y * 0.985 - 0.048, vel.z * 0.985);
-        if (!level.getFluidState(BlockPos.containing(pos)).isEmpty()) vel = vel.scale(0.82).add(0, 0.028, 0);
+        if (!level.getFluidState(BlockPos.containing(pos)).isEmpty()) {
+            vel = vel.scale(0.82).add(0, 0.028, 0);
+            touch();
+        }
         swirl();
         double speed = vel.length();
         if (speed > 0.16 && kind.liquid && age < 50 && RND.nextInt(2) == 0) {
@@ -198,6 +215,7 @@ final class Piece {
             Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
             double vn = vel.dot(n);
             pos = hit.getLocation().subtract(d.scale(r));
+            if (hit.getDirection() == Direction.UP) touch();
             if (vn < 0) {
                 bounce(level, hit, n, -vn);
                 Vec3 slide = vel.subtract(n.scale(vn));
@@ -210,13 +228,14 @@ final class Piece {
         float h = reach(0, 1, 0);
         BlockHitResult floor = level.clip(new ClipContext(pos.add(0, 0.05, 0), pos.add(0, -h - 0.02, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
         if (floor.getType() == HitResult.Type.BLOCK && !floor.isInside() && floor.getDirection() == Direction.UP) {
+            touch();
             pos = new Vec3(pos.x, floor.getLocation().y + h, pos.z);
             if (vel.y < 0) vel = new Vec3(vel.x, 0, vel.z);
             vel = new Vec3(vel.x * 0.72, vel.y, vel.z * 0.72);
             if (vel.length() < 0.11) settle(floor.getLocation(), level);
             else spin.mul(0.80f);
         }
-        if (pos.y < level.getMinBuildHeight() - 20) age = life;
+        if (pos.y < level.getMinBuildHeight() - 20) ttl = 0;
     }
 
     private void bounce(ClientLevel level, BlockHitResult hit, Vec3 n, double force) {
@@ -261,7 +280,7 @@ final class Piece {
             if (!stained) {
                 stained = true;
                 float big = (float) Math.sqrt(half[(best + 1) % 3] * half[(best + 2) % 3]);
-                Stains.pool(level, floor, Mth.clamp(big * 2.6f, 0.16f, 1.7f), 50 + RND.nextInt(60), kind);
+                Stains.pool(level, floor, Mth.clamp(big * 2.6f, 0.16f, 1.7f), 16, kind, ttl);
             }
         }
     }
@@ -289,8 +308,9 @@ final class Piece {
                 tip = end;
                 if (!thud) {
                     thud = true;
+                    touch();
                     level.playLocalSound(pos.x, pos.y, pos.z, ModRegistry.S_SPLAT.get(), SoundSource.PLAYERS, 0.8f, 0.75f, false);
-                    Stains.pool(level, pivot.add(arm.y * tipDir.x, 0.0, arm.y * tipDir.z), 1.1f + half[0], 130, kind);
+                    Stains.pool(level, pivot.add(arm.y * tipDir.x, 0.0, arm.y * tipDir.z), 1.1f + half[0], 20, kind, ttl);
                 }
                 place(end);
                 if (tipSpeed > 0) tipSpeed = 0;
@@ -317,11 +337,16 @@ final class Piece {
         if (Drops.vortex == null) return;
         double dx = Drops.vortex.x - pos.x, dz = Drops.vortex.z - pos.z, d = Math.sqrt(dx * dx + dz * dz);
         if (d > Drops.vortexRadius || Math.abs(pos.y - Drops.vortex.y - 3) > 6 || d < 0.05) return;
+        // otra vez en el aire: la cuenta empieza de nuevo cuando caiga
+        if (pos.y > Drops.vortex.y + 1.2) {
+            down = false;
+            ttl = AIR;
+        }
         double k = 1 - d / (Drops.vortexRadius + 0.5), w = 0.35 + 0.8 * k;
         dx /= d;
         dz /= d;
         // cada pedazo busca su altura dentro del embudo
-        double want = Drops.vortex.y + 1.2 + (life % 11) * 0.42, h = Math.max(0, (pos.y - Drops.vortex.y) / 6.8), r = (d - 0.9 - 2.4 * h * h) * 0.18;
+        double want = Drops.vortex.y + 1.2 + seed * 0.42, h = Math.max(0, (pos.y - Drops.vortex.y) / 6.8), r = (d - 0.9 - 2.4 * h * h) * 0.18;
         vel = vel.lerp(new Vec3(-dz * w + dx * r, Mth.clamp((want - pos.y) * 0.10, -0.25, 0.30) + 0.05, dx * w + dz * r), 0.26);
         spin.lerp(new Vector3f(0.25f, 0.35f, 0.15f), 0.1f);
     }
@@ -343,8 +368,8 @@ final class Piece {
     // ------------------------------------------------------------------ dibujo
 
     void render(PoseStack ps, MultiBufferSource buffers, Vec3 cam, float pt) {
-        float left = life - age - pt;
-        float sink = left < 40 ? (1f - left / 40f) * 2.1f * Math.min(half[0], Math.min(half[1], half[2])) : 0f;
+        float left = ttl - pt;
+        float sink = left < SINK ? (1f - left / SINK) * 2.1f * Math.min(half[0], Math.min(half[1], half[2])) : 0f;
         Quaternionf q = new Quaternionf(rotO).slerp(rot, pt);
         float x = (float) (Mth.lerp(pt, old.x, pos.x) - cam.x), y = (float) (Mth.lerp(pt, old.y, pos.y) - cam.y) - sink, z = (float) (Mth.lerp(pt, old.z, pos.z) - cam.z);
         ps.pushPose();

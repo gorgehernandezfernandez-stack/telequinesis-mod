@@ -22,7 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
-/** Todo lo que se dibuja en el mundo cada cuadro: el aire que se dobla, estelas y remolinos. */
+/** Todo lo que se dibuja en el mundo cada cuadro: el aire que se dobla y los remolinos. */
 public final class LevelFx {
     private static final MinecraftCanvas CANVAS = new MinecraftCanvas();
     private static final Map<Integer, int[]> THROWN = new HashMap<>();
@@ -71,16 +71,6 @@ public final class LevelFx {
             PsiVisual v = e.getValue();
             V3 go = moved(p);
             double speed = go.len();
-            float s = v.flying() ? (float) Mth.clamp((speed - 0.22) * 1.6, 0, 1) : 0f;
-            // las estelas guardan la posición de manos y pies al final de cada tick
-            if (v.flyAmount(1f) > 0.05f || v.trailFootR.visible()) {
-                v.pose(p, 1f);
-                v.endPose();
-                v.trailHandR.push(v.point(p, v.rig.handR, 1f), s);
-                v.trailHandL.push(v.point(p, v.rig.handL, 1f), s);
-                v.trailFootR.push(v.point(p, v.rig.footR, 1f), s);
-                v.trailFootL.push(v.point(p, v.rig.footL, 1f), s);
-            }
             if (!v.active() || p.isInvisible()) continue;
             if (v.flying() && speed > 0.55) Scenes.wake(w, PsiVisual.feet(p, 1f), go);
             // piedritas del suelo que se levantan solas mientras el poder está encendido
@@ -136,7 +126,7 @@ public final class LevelFx {
 
     private static void player(Minecraft mc, AbstractClientPlayer p, PsiVisual v, float pt, Camera camera) {
         float power = v.powerAmount(pt) * (v.active() ? 1f : 0.6f);
-        if (power <= 0.01f && !v.trailFootR.visible()) return;
+        if (power <= 0.01f) return;
         boolean first = p == mc.player && !camera.isDetached();
         V3 look = PsiVisual.v3(p.getViewVector(pt));
 
@@ -151,36 +141,12 @@ public final class LevelFx {
             Entity x = p.level().getEntity(v.held());
             if (x != null) Live.tether(CANVAS, handR, look, center(x, pt), hold * (first ? 0.8f : 1f), Math.max(v.strainAmount(pt), force));
         }
-        if (p.isInvisible() || p.isSpectator()) return;
-        float fly = v.flyAmount(pt), turbo = v.turboAmount(pt) * fly;
-        if (first) {
-            float fast = fly * Mth.clamp((float) (moved(p).len() - 0.5) * 1.1f, 0f, 1f);
-            if (fast > 0.03f) Live.rush(CANVAS, look, fast * (0.35f + 0.65f * turbo), v.time(pt));
-            return;
-        }
+        if (first || p.isInvisible() || p.isSpectator()) return;
         V3 handL = v.point(p, v.rig.handL, pt);
-        float busy = Math.max(hold, force);
-        Live.hand(CANVAS, handR, power * (0.35f + 0.65f * busy), 0.9f + 0.5f * force);
-        Live.hand(CANVAS, handL, power * (0.35f + 0.65f * force), 0.9f + 0.5f * force);
-
-        if (fly <= 0.02f && !v.trailFootR.visible()) return;
-        V3 footR = v.point(p, v.rig.footR, pt), footL = v.point(p, v.rig.footL, pt), chest = v.point(p, v.rig.chest, pt);
-        // el empuje apunta hacia donde quedan los pies respecto al pecho
-        V3 jet = footR.lerp(footL, 0.5).sub(chest).norm();
-        float len = 0.7f + 1.0f * Math.max(0f, v.forwardAmount(pt)) + 1.3f * turbo;
-        Live.jet(CANVAS, footR, jet, len, 0.13f, fly, 1);
-        Live.jet(CANVAS, footL, jet, len, 0.13f, fly, 2);
-        Live.jet(CANVAS, handL, jet, len * 0.6f, 0.09f, fly * 0.9f, 3);
-        if (turbo < 0.5f) Live.jet(CANVAS, handR, jet, len * 0.6f, 0.09f, fly * 0.9f * (1f - turbo * 2f), 4);
-        float now = v.flying() ? Mth.clamp((float) (moved(p).len() - 0.22) * 1.6f, 0f, 1f) : 0f;
-        v.trailFootR.render(CANVAS, footR, now, pt, 0.16f, 0.34f);
-        v.trailFootL.render(CANVAS, footL, now, pt, 0.16f, 0.34f);
-        v.trailHandL.render(CANVAS, handL, now, pt, 0.10f, 0.30f);
-        v.trailHandR.render(CANVAS, handR, now, pt, 0.10f, 0.30f);
-        if (turbo > 0.02f) {
-            V3 dir = chest.sub(footR.lerp(footL, 0.5)).norm();
-            Live.cone(CANVAS, handR.mad(dir, 0.45), dir, turbo);
-        }
+        // volando no sale nada del cuerpo, ni líneas ni estelas: solo truena al despegar y al acelerar
+        float busy = Math.max(hold, force), idle = 0.35f * (1f - v.flyAmount(pt));
+        Live.hand(CANVAS, handR, power * (idle + 0.65f * busy), 0.9f + 0.5f * force);
+        Live.hand(CANVAS, handL, power * (idle + 0.65f * force), 0.9f + 0.5f * force);
     }
 
     /** Dónde está la mano derecha de alguien, se vea como se vea. */
