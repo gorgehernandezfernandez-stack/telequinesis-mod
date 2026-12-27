@@ -1,8 +1,9 @@
 name: Probar dentro del juego
 
+# Abre el juego de verdad y usa cada poder. En la rama principal solo corre si se pide a mano.
 on:
   push:
-    branches: ['**']
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:

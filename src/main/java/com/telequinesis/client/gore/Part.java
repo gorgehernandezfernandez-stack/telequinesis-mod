@@ -12,6 +12,8 @@ final class Part {
     int group;
     int kind;
     float cx, cy, cz, area;
+    /** Volumen aproximado: las cosas planas (alas, bigotes, alas de sombrero) casi no cuentan. */
+    float volume;
     final float[] min = new float[3], max = new float[3];
 
     Part(List<Poly> faces) {
@@ -51,6 +53,8 @@ final class Part {
         cx = (float) (sx / n);
         cy = (float) (sy / n);
         cz = (float) (sz / n);
+        volume = 0;
+        for (Poly p : faces) volume += Math.abs((p.v[0] - cx) * p.nx + (p.v[1] - cy) * p.ny + (p.v[2] - cz) * p.nz) * p.area() / 3f;
     }
 
     /** Qué fracción de las esquinas de la otra caja queda dentro de esta. */

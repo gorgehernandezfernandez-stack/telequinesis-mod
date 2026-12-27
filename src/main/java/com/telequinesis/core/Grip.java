@@ -96,7 +96,7 @@ public final class Grip {
             Vec3 look = owner.getLookAngle();
             double want = Math.max(dist, minDist());
             if (close) {
-                dist += (3.6 + target.getBbWidth() * 1.2 - dist) * 0.14;
+                dist += (2.9 + target.getBbWidth() * 1.2 - dist) * 0.14;
                 want = Math.max(dist, minDist());
             }
             if (windup > 0) want = Math.max(minDist(), want * 0.55);

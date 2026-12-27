@@ -135,7 +135,8 @@ public final class Victims {
         }
         Act a = new Act(m);
         if (a.ability == Ability.BLENDER) {
-            VORTICES.put(a.player, a);
+            if (m.ticks() <= 0) VORTICES.remove(a.player);
+            else VORTICES.put(a.player, a);
         } else {
             ACTS.put(a.player, a);
         }

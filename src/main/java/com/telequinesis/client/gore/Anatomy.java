@@ -91,38 +91,53 @@ final class Anatomy {
             }
         }
         double yaw = Math.toRadians(bodyYaw);
-        float fx = (float) -Math.sin(yaw), fz = (float) Math.cos(yaw);
-        float total = 0;
-        float[] area = new float[n], cy = new float[n], cf = new float[n];
+        float fx = (float) -Math.sin(yaw), fz = (float) Math.cos(yaw), total = 0;
+        float[] mass = new float[n], cy = new float[n], cf = new float[n];
         for (int i = 0; i < n; i++) {
             Part p = parts.get(i);
             p.group = find(root, i);
             if (p.shell) continue;
-            area[p.group] += p.area;
-            cy[p.group] += p.cy * p.area;
-            cf[p.group] += (p.cx * fx + p.cz * fz) * p.area;
-            total += p.area;
+            mass[p.group] += p.volume;
+            cy[p.group] += p.cy * p.volume;
+            cf[p.group] += (p.cx * fx + p.cz * fz) * p.volume;
+            total += p.volume;
         }
+        // la cabeza es lo que está más arriba y más adelante, sin contar lo que casi no tiene cuerpo
         int head = -1, torso = -1;
         float best = -Float.MAX_VALUE;
         for (int g = 0; g < n; g++) {
-            if (area[g] < total * 0.05f || area[g] <= 0) continue;
-            float score = cy[g] / area[g] + 0.6f * cf[g] / area[g];
+            if (mass[g] < total * 0.02f || mass[g] <= 0) continue;
+            float score = cy[g] / mass[g] + 0.6f * cf[g] / mass[g];
             if (score > best) {
                 best = score;
                 head = g;
             }
         }
-        for (int g = 0; g < n; g++) if (g != head && area[g] > 0 && (torso < 0 || area[g] > area[torso])) torso = g;
-        // hocico, pico y orejas se van con la cabeza
-        for (Part p : parts) {
-            if (head < 0 || p.group == head || p.group == torso || area[p.group] > area[head] * 0.45f) continue;
+        // si eso va montado en algo más grande (hocico, pico, sombrero), la cabeza es lo que lo carga
+        for (int round = 0; round < 3 && head >= 0; round++) {
+            int under = -1;
             for (Part h : parts) {
-                if (h.group == head && h.holds(p, 0.09f) >= 0.4f) {
-                    int old = p.group;
-                    for (Part o : parts) if (o.group == old) o.group = head;
-                    break;
-                }
+                if (h.shell || h.group == head || mass[h.group] < mass[head] * 0.9f) continue;
+                for (Part p : parts) if (p.group == head && !p.shell && h.holds(p, 0.09f) >= 0.4f) under = h.group;
+            }
+            if (under < 0) break;
+            int old = head;
+            for (Part o : parts) if (o.group == old) o.group = under;
+            mass[under] += mass[old];
+            mass[old] = 0;
+            head = under;
+        }
+        for (int g = 0; g < n; g++) if (g != head && mass[g] > 0 && (torso < 0 || mass[g] > mass[torso])) torso = g;
+        // orejas, cuernos, picos y alas de sombrero se van con la cabeza
+        for (Part p : parts) {
+            if (head < 0 || p.group == head || p.group == torso) continue;
+            for (Part h : parts) {
+                if (h.group != head || h.shell) continue;
+                boolean stuck = mass[p.group] < mass[head] * 0.5f && p.cy > h.min[1] - 0.03f && h.holds(p, 0.09f) >= 0.4f;
+                if (!stuck && !h.contains(p.cx, p.cy, p.cz, 0.05f)) continue;
+                int old = p.group;
+                for (Part o : parts) if (o.group == old) o.group = head;
+                break;
             }
         }
         for (Part p : parts) p.kind = p.group == head ? Part.HEAD : p.group == torso ? Part.TORSO : Part.LIMB;

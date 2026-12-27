@@ -697,7 +697,7 @@ public final class GoreEngine {
         }
 
         private Vec3 where(ClientLevel level, float pt) {
-            Vec3 to = level.getEntity(owner) instanceof AbstractClientPlayer p ? LevelFx.hand(p, pt) : from;
+            Vec3 to = level.getEntity(owner) instanceof AbstractClientPlayer p ? LevelFx.hand(p, pt).add(0, 0.13, 0) : from;
             float t = Math.min(1f, (age + pt - 1) / 8f), e = t * t * (3 - 2 * t);
             return from.lerp(to, e).add(0, 0.35 * Math.sin(Math.PI * t) + 0.06 * e, 0);
         }

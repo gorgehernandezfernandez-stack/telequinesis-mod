@@ -197,6 +197,20 @@ final class Guion {
         d.shot("14-cabeza-despues");
         d.shots();
 
+        // ---- cabezas de formas raras: de una en una, de cerca
+        for (String kind : new String[]{"villager", "witch", "wolf", "chicken", "horse", "skeleton"}) {
+            clean(0, 12);
+            mob(kind, 0.5, 4.2, "");
+            d.cam(-2.6, -58.3, 2.6, 0.5, -59.0, 4.3);
+            d.pause(8);
+            d.tap(GLFW.GLFW_KEY_Z);
+            d.pause(9);
+            d.burst("14b-" + kind, 8, 1);
+            d.until("14b-" + kind + ": murio", 60, () -> alive() <= 0);
+            d.shots();
+            d.pause(14);
+        }
+
         // ---- X: triturar
         clean(0, 2);
         mob("iron_golem", 0.5, 6.5, "");

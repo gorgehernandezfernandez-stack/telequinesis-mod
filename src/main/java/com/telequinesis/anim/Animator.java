@@ -117,7 +117,7 @@ public final class Animator {
         if (in.clip == ClipId.HEART) {
             float w = smooth((in.clipTime - 13.5f) / 5f) * smooth((37f - in.clipTime) / 7f), squeeze = smooth((in.clipTime - 26f) / 2.5f);
             a.clear();
-            a.rArm(-79f + s * 1.2f, 6f, 3f, -46f, 40f + 16f * squeeze + noise(t * 3f, 2f) * 2.5f * squeeze, 1);
+            a.rArm(-77f + s * 1.2f, 13f, 3f, -46f, 26f + 16f * squeeze + noise(t * 3f, 2f) * 2.5f * squeeze, 1);
             out.lerp(a, w, Pose.RARM);
         }
         // el torso solo acompaña un poco: si gira completo, los brazos se salen de la vista

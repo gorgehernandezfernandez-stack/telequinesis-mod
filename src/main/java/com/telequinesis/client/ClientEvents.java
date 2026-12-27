@@ -136,7 +136,7 @@ public final class ClientEvents {
                 toggle = true;
                 jumpTimer = 0;
             } else {
-                jumpTimer = 8;
+                jumpTimer = 9;
             }
         }
         jumpDown = down;

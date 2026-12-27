@@ -204,6 +204,7 @@ public final class ServerPsi {
         letGo();
         headKey = false;
         stuck.clear();
+        if (vortex != null) Net.act(player, Ability.BLENDER, 0, -1, vortex);
         vortex = null;
         setFlying(false);
     }

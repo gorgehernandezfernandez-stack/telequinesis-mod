@@ -1,46 +1,48 @@
-TELEQUINESIS - Mod para Minecraft 1.20.1 (Forge 47)
-====================================================
-
-COMO SACAR EL .JAR
-  Windows: doble clic en COMPILAR.bat. Descarga solo lo que falte, compila y
-           deja el mod en la carpeta LISTO. Al final ofrece copiarlo a tus mods.
-  Mac/Linux: instala Java 17 y ejecuta compilar.sh
-  GitHub: sube este proyecto (o el .zip) a un repositorio con el archivo
-          .github/workflows/compilar.yml y descarga el .jar en la pestana Actions.
-
-  Luego pon el .jar en la carpeta "mods" de Minecraft con Forge 1.20.1.
+TELEQUINESIS 2 - Mod para Minecraft Java 1.20.1 (Forge 47)
+==========================================================
 
 COMO CONSEGUIR EL PODER
-  1. Abre tu inventario (E) y toca la pestana brillante de Poderes (o presiona K).
-  2. Agarra el Nucleo y ponlo en el zocalo azul (o shift + clic).
-  3. Presiona V para encender el poder.
+  1. Abre tu inventario (E) y toca la pestana de la esfera de vidrio (o presiona K).
+  2. Agarra el Nucleo y ponlo en "Equipado" (o shift + clic).
+  3. Presiona V para encender el poder. Sale el cuadro con la lista y sus letras.
   Tambien esta en la pestana "Telequinesis" del modo creativo, y se puede fabricar.
 
-CONTROLES (se cambian en Opciones > Controles > Telequinesis)
-  V                        encender o apagar el poder
-  Clic derecho (mantener)  agarrar criaturas, bloques y objetos (mano vacia)
-  Clic izquierdo           lanzar lo que sostienes / golpear si no sostienes nada
-  Rueda del raton          acercar o alejar lo que sostienes
-  C (mantener)             comprimir lo que sostienes
-  G                        volar. Espacio sube, Shift baja, Ctrl enciende el turbo
-  R (mantener)             rueda de habilidades
-  Z                        usar la habilidad elegida
-  K                        apartado de poderes
-  Cofres, puertas y botones funcionan normal; agachado los tratas como bloques.
+AGARRAR
+  R                 agarra al mob al que apuntas (otra vez R lo suelta)
+  Clic izquierdo    haces fuerza y lo abres a la mitad hasta que explota
+  Clic derecho      tomas vuelo y lo estrellas contra lo que tengas enfrente
+  Rueda del raton   lo acerca o lo aleja
+  Shift + R         agarra un bloque (izquierdo lo pulveriza, derecho lo avienta)
 
-HABILIDADES
-  De la rueda: Onda de choque, Atraccion, Escudo psiquico, Tormenta de escombros,
-               Impacto sismico, Gravedad cero, Singularidad, Sentido psiquico
-  Innatas:     Agarre mental, Lanzamiento, Compresion, Vuelo con propulsion,
-               Puno cinetico
+LOS DEMAS PODERES, CADA UNO CON SU LETRA
+  Z   Reventar cabeza    (deja Z apretada y sigue con los demas)
+  X   Triturar
+  C   Azotar
+  G   Arrancar corazon
+  B   Onda brutal
+  H   Empalar
+  N   Rebanar
+  J   Licuadora
+  Clic izquierdo con la mano vacia: punetazos
 
-AJUSTES
-  config/telequinesis-common.toml: dano, gasto de energia, velocidad de vuelo,
-  si se rompen bloques, si se puede agarrar jugadores, temblor de camara y
-  brazos en primera persona.
+VOLAR
+  Doble salto       despega (otra vez doble salto para dejar de volar)
+  Espacio / Shift   sube / baja
+  Ctrl              turbo: a esa velocidad atraviesas a los mobs
 
-DONDE ESTA CADA COSA EN EL CODIGO
-  anim/    animaciones (Clips.java tiene los golpes y movimientos cuadro por cuadro)
-  fx/      efectos visuales (Scenes.java arma cada explosion, onda y destello)
-  core/    reglas de cada habilidad, fisica y masas
-  client/  controles, vuelo, camara e interfaz
+  Las letras se cambian en Opciones > Controles > Telequinesis, y el cuadro se
+  actualiza solo.
+
+AJUSTES: config/telequinesis-common.toml
+  mostrarSangre            false = sin sangre ni pedazos
+  cantidadDeSangre         bajalo si el juego va lento
+  segundosDeRestos         cuanto duran las manchas
+  mostrarCuadro, cuadroALaIzquierda, tamanoDelCuadro
+  deformarElAire           apagalo si ves cosas raras con shaders
+  cuerpoResistente, dano, gastoDeEnergia, velocidadDeVuelo, romperBloques,
+  agarrarJugadores, temblorDeCamara, brazosPrimeraPersona
+
+COMO SACAR EL .JAR
+  GitHub lo compila solo cada vez que cambia el proyecto y lo deja en Releases.
+  Windows: doble clic en COMPILAR.bat (deja el mod en la carpeta LISTO).
+  Mac/Linux: instala Java 17 y ejecuta compilar.sh
