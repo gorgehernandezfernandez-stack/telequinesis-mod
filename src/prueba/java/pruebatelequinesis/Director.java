@@ -223,6 +223,9 @@ public final class Director {
         });
     }
 
+    /** true = nadie le detiene la cámara: la mueve el juego. */
+    boolean loose;
+
     void aim(float yaw, float pitch) {
         lookYaw = yaw;
         lookPitch = pitch;
@@ -248,8 +251,10 @@ public final class Director {
                 lookPitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
             }
         }
-        mc.player.setYRot(lookYaw);
-        mc.player.setXRot(lookPitch);
+        if (!loose) {
+            mc.player.setYRot(lookYaw);
+            mc.player.setXRot(lookPitch);
+        }
         mc.player.yRotO = lookYaw;
         mc.player.xRotO = lookPitch;
     }

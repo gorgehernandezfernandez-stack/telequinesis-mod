@@ -220,6 +220,11 @@ final class GuionMetal {
         d.pause(24);
         d.shot("m10-flotando-ojos");
         d.shots();
+        d.cam(-2.6, -58.0, 4.2, 0.5, -58.9, 0.6);
+        d.burst("m10-una-mano", 4, 10);
+        d.shots();
+        d.eyes();
+        d.pause(4);
         g.mob("vindicator", 0.5, 9.5, "");
         d.pause(6);
         d.click(0);
@@ -746,6 +751,7 @@ final class GuionMetal {
         d.eyes();
         d.command("summon ravager 3.5 -60 4.5 {Tags:[\"prueba\"],NoAI:1b,Health:100f}");
         d.pause(10);
+        d.run("suelta la camara", () -> d.loose = true);
         d.note("  grados antes", () -> off(first()));
         d.click(0);
         d.pause(10);
@@ -760,15 +766,30 @@ final class GuionMetal {
         d.shots();
         d.until("con el boton apretado lo golpea hasta matarlo", 160, () -> first() == null);
         d.button(0, false);
+        d.pause(40);
+        // si jala la vista hacia otro lado, se le suelta
+        d.command("summon ravager 0.5 -60 4.5 {Tags:[\"prueba\"],NoAI:1b,Health:400f}");
+        d.pause(8);
+        d.click(0);
+        d.pause(6);
+        d.run("voltea a proposito", () -> d.mc.player.setYRot(d.mc.player.getYRot() + 120));
+        d.pause(14);
+        d.check("si volteas, te suelta", () -> off(first()) > 80);
+        d.run("otra vez fija", () -> d.loose = false);
+        d.command("kill @e[tag=prueba]");
         clear("m32");
         stage(0, 60);
         d.command("summon cow 2.5 -60 0.5 {Tags:[\"prueba\"],NoAI:1b}");
         d.pause(6);
         float[] y = new float[1];
-        d.run("mira el piso", () -> y[0] = d.mc.player.getYRot());
+        d.run("mira el piso", () -> {
+            d.loose = true;
+            y[0] = d.mc.player.getYRot();
+        });
         d.click(0);
         d.pause(10);
         d.check("junto a una vaca no le mueve la mira", () -> Math.abs(d.mc.player.getYRot() - y[0]) < 0.5f);
+        d.run("otra vez fija", () -> d.loose = false);
     }
 
     // ------------------------------------------------------------------ sepultar
