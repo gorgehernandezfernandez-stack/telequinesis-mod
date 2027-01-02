@@ -6,6 +6,7 @@ import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.client.mag.Uproot;
 import com.telequinesis.client.gui.PowerScreen;
 import com.telequinesis.core.Ability;
+import com.telequinesis.menu.PowerMenu;
 import com.telequinesis.core.PsiData;
 import com.telequinesis.core.Sect;
 import com.telequinesis.entity.ClodEntity;
@@ -135,13 +136,13 @@ final class GuionMetal {
         d.pause(8);
         d.check("sin el nucleo magnetico M no hace nada", () -> me().active() && me().sect() == Sect.TELE);
         d.tap(GLFW.GLFW_KEY_K);
-        d.until("abre la telequinesis", 60, () -> d.mc.screen instanceof PowerScreen s && !s.getMenu().metal);
+        d.until("abre la telequinesis", 60, () -> d.mc.screen instanceof PowerScreen && !menu().metal);
         hoja("m01-tele-poderes", 97 + 20, 10);
         hoja("m01-tele-golem", 97 + 76, 10);
         d.run("toca el iman", () -> toca(211 + 30, 10));
-        d.until("abre el magnetismo", 60, () -> d.mc.screen instanceof PowerScreen s && s.getMenu().metal);
+        d.until("abre el magnetismo", 60, () -> d.mc.screen instanceof PowerScreen && menu().metal);
         d.pause(6);
-        d.check("ahi espera su nucleo", () -> ((PowerScreen) d.mc.screen).getMenu().altarFull() && !((PowerScreen) d.mc.screen).getMenu().equipped());
+        d.check("ahi espera su nucleo", () -> menu().altarFull() && !menu().equipped());
         d.shot("m01-iman-sin-equipar");
         d.shots();
         d.run("shift + clic lo equipa", () -> d.mc.gameMode.handleInventoryMouseClick(d.mc.player.containerMenu.containerId, 0, 0, ClickType.QUICK_MOVE, d.mc.player));
@@ -448,6 +449,10 @@ final class GuionMetal {
         d.until("no se pierde ningun lingote", 160, () -> has(Items.GOLD_INGOT) + near(ItemEntity.class, 90).stream().mapToInt(i -> i.getItem().getCount()).sum() == 4);
         d.check("ni se queda nada flotando", () -> Magnets.counts()[0] == 0);
         wake();
+    }
+
+    private PowerMenu menu() {
+        return (PowerMenu) d.mc.player.containerMenu;
     }
 
     private void toca(double x, double y) {
@@ -832,6 +837,8 @@ final class GuionMetal {
         d.pause(4);
         d.check("dos avisos: uno por poder", () -> me().hasMind() && me().hasIron());
         d.shot("m50-apagado");
+        d.pause(40);
+        d.shot("m50-avisos");
         d.shots();
         d.check("sin poder encendido sigue teniendo 500", () -> d.mc.player.getMaxHealth() == 500f);
         wake();
