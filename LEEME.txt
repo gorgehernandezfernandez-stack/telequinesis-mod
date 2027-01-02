@@ -2,11 +2,13 @@ TELEQUINESIS 3 - Mod para Minecraft Java 1.20.1 (Forge 47)
 ==========================================================
 
 COMO CONSEGUIR EL PODER
-  1. Abre tu inventario (E) y toca la pestana de la esfera de vidrio (o presiona K).
-  2. Agarra el Nucleo y ponlo en "Equipado" (o shift + clic).
-  3. Presiona V para encender el poder. Sale el cuadro con la lista y sus letras.
-  4. Con M pasas de un apartado a otro: Telequinesis, Magnetismo 1 y Magnetismo 2.
-  Con el Nucleo equipado tienes 500 de vida, como un Warden.
+  Son dos poderes aparte, cada uno con su icono: la esfera es la Telequinesis
+  y el iman es el Magnetismo.
+  1. Abre tu inventario (E) y toca el icono del poder que quieras.
+  2. Agarra su Nucleo y ponlo en "Equipado" (o shift + clic). Puedes traer los dos.
+  3. V enciende la Telequinesis. M enciende el Magnetismo, y otra vez M pasa a su
+     otro apartado. Con cualquiera encendido, V lo apaga.
+  Con un Nucleo equipado tienes 500 de vida, como un Warden.
   Tambien esta en la pestana "Telequinesis" del modo creativo, y se puede fabricar.
 
 ------------------------- TELEQUINESIS -------------------------

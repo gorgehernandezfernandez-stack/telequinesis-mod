@@ -17,15 +17,20 @@ public class PowerMenu extends AbstractContainerMenu {
     public static final int ALTAR_X = 20, SOCKET_X = 64, CORE_Y = 114;
     public static final int INV_X = 47, INV_Y = 150, HOTBAR_Y = 208;
 
+    /** De cuál poder es: false telequinesis, true magnetismo. */
+    public final boolean metal;
+
     /** En el cliente: el contenido real llega por la sincronización normal de contenedores. */
-    public PowerMenu(int id, Inventory inventory) {
-        this(id, inventory, new ItemStackHandler(2));
+    public PowerMenu(int id, Inventory inventory, boolean metal) {
+        this(id, inventory, new ItemStackHandler(PsiData.SLOTS), metal);
     }
 
-    public PowerMenu(int id, Inventory inventory, IItemHandler items) {
+    public PowerMenu(int id, Inventory inventory, IItemHandler items, boolean metal) {
         super(ModRegistry.POWER_MENU.get(), id);
-        addSlot(new CoreSlot(items, PsiData.ALTAR, ALTAR_X, CORE_Y));
-        addSlot(new CoreSlot(items, PsiData.SOCKET, SOCKET_X, CORE_Y));
+        this.metal = metal;
+        int first = metal ? PsiData.METAL : 0;
+        addSlot(new CoreSlot(items, first + PsiData.ALTAR, ALTAR_X, CORE_Y));
+        addSlot(new CoreSlot(items, first + PsiData.SOCKET, SOCKET_X, CORE_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * 18, INV_Y + row * 18));
@@ -54,7 +59,7 @@ public class PowerMenu extends AbstractContainerMenu {
             moved = moveItemStackTo(stack, PsiData.SOCKET, PsiData.SOCKET + 1, false) || moveItemStackTo(stack, 2, slots.size(), true);
         } else if (index == PsiData.SOCKET) {
             moved = moveItemStackTo(stack, PsiData.ALTAR, PsiData.ALTAR + 1, false) || moveItemStackTo(stack, 2, slots.size(), true);
-        } else if (stack.is(ModRegistry.CORE.get())) {
+        } else if (stack.is(ModRegistry.core(metal))) {
             moved = moveItemStackTo(stack, PsiData.SOCKET, PsiData.SOCKET + 1, false);
         } else if (index < 29) {
             moved = moveItemStackTo(stack, 29, 38, false);
@@ -72,14 +77,14 @@ public class PowerMenu extends AbstractContainerMenu {
         return player.isAlive();
     }
 
-    private static final class CoreSlot extends SlotItemHandler {
+    private final class CoreSlot extends SlotItemHandler {
         CoreSlot(IItemHandler items, int index, int x, int y) {
             super(items, index, x, y);
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return stack.is(ModRegistry.CORE.get());
+            return stack.is(ModRegistry.core(metal));
         }
 
         @Override

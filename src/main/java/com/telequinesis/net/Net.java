@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Comunicación cliente-servidor. */
 public final class Net {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Telequinesis.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 

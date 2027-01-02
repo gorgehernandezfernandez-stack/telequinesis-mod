@@ -118,6 +118,8 @@ final class Mundos {
         d.look(0, 14);
         d.tap(GLFW.GLFW_KEY_V);
         d.until("enciende para salirse", 60, () -> data().active);
+        d.check("el nucleo de antes sigue y las ranuras nuevas existen", () -> data().has(false) && !data().has(true) && data().items.getSlots() == PsiData.SLOTS);
+        d.run("equipa el magnetico", () -> d.onServer(s -> data().items.setStackInSlot(PsiData.METAL + PsiData.SOCKET, new ItemStack(ModRegistry.MAGNET_CORE.get()))));
         d.pause(6);
         d.tap(GLFW.GLFW_KEY_M);
         d.until("magnetismo", 30, () -> Guion.me().sect() == Sect.MAG1);

@@ -12,7 +12,7 @@ public enum Sect {
     GOLEM(Ability.GRAB, Ability.CRUSH, Ability.SPLINTER, Ability.BALL, Ability.DISMANTLE);
 
     private static final Sect[] VALUES = values();
-    /** Los que se recorren con la tecla; el del gólem sale solo. */
+    /** Los que se eligen; el del gólem sale solo. */
     public static final int PICK = 3;
     /** Cuántas letras hay. */
     public static final int SLOTS = 9;

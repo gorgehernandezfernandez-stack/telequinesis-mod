@@ -21,13 +21,21 @@ public class PsiData {
     public static final Capability<PsiData> CAP = CapabilityManager.get(new CapabilityToken<>() {});
 
     public static final float MAX_ENERGY = 100f;
-    /** Ranura 0: altar donde espera el núcleo. Ranura 1: zócalo donde se equipa. */
-    public static final int ALTAR = 0, SOCKET = 1;
+    /** Ranura 0: altar donde espera el núcleo. Ranura 1: zócalo donde se equipa. Las dos que siguen son las del magnetismo. */
+    public static final int ALTAR = 0, SOCKET = 1, METAL = 2, SLOTS = 4;
 
-    public final ItemStackHandler items = new ItemStackHandler(2) {
+    public final ItemStackHandler items = new ItemStackHandler(SLOTS) {
         @Override
         public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-            return stack.is(ModRegistry.CORE.get());
+            return stack.is(ModRegistry.core(slot >= METAL));
+        }
+
+        /** Las partidas de antes solo tenían dos ranuras. */
+        @Override
+        public void deserializeNBT(CompoundTag tag) {
+            CompoundTag t = tag.copy();
+            t.putInt("Size", SLOTS);
+            super.deserializeNBT(t);
         }
 
         @Override
@@ -36,11 +44,11 @@ public class PsiData {
         }
     };
 
-    private boolean claimed;
+    private boolean claimed, claimedMetal;
     public boolean active;
     public float energy = MAX_ENERGY;
     public final int[] cooldown = new int[Ability.ALL.length];
-    /** El apartado elegido con la tecla. */
+    /** El último apartado que se usó; también dice cuál de los dos poderes es. */
     public Sect sect = Sect.TELE;
     /** Qué tan llena estaba la vida, de 0 a 1; negativo = no se sabe. */
     public float life = -1f;
@@ -54,15 +62,20 @@ public class PsiData {
     }
 
     public boolean hasPower() {
-        return !items.getStackInSlot(SOCKET).isEmpty();
+        return has(false) || has(true);
     }
 
-    /** La primera vez que se abre el apartado de poderes, el altar ya tiene su núcleo. */
-    public void fillAltar() {
-        if (!claimed) {
-            claimed = true;
-            if (Config.FREE_CORE.get() && !hasPower()) items.setStackInSlot(ALTAR, new ItemStack(ModRegistry.CORE.get()));
-        }
+    /** Si trae equipado el núcleo de la telequinesis o el del magnetismo. */
+    public boolean has(boolean metal) {
+        return !items.getStackInSlot(metal ? METAL + SOCKET : SOCKET).isEmpty();
+    }
+
+    /** La primera vez que se abre cada poder, su altar ya tiene su núcleo. */
+    public void fillAltar(boolean metal) {
+        if (metal ? claimedMetal : claimed) return;
+        if (metal) claimedMetal = true;
+        else claimed = true;
+        if (Config.FREE_CORE.get() && !has(metal)) items.setStackInSlot(metal ? METAL + ALTAR : ALTAR, new ItemStack(ModRegistry.core(metal)));
     }
 
     public ServerPsi server(ServerPlayer player) {
@@ -82,6 +95,7 @@ public class PsiData {
     public void save(CompoundTag tag) {
         tag.put("Items", items.serializeNBT());
         tag.putBoolean("Claimed", claimed);
+        tag.putBoolean("ClaimedMetal", claimedMetal);
         tag.putFloat("Energy", energy);
         tag.putByte("Sect", (byte) sect.ordinal());
         tag.putFloat("Life", life);
@@ -90,6 +104,7 @@ public class PsiData {
     public void load(CompoundTag tag) {
         items.deserializeNBT(tag.getCompound("Items"));
         claimed = tag.getBoolean("Claimed");
+        claimedMetal = tag.getBoolean("ClaimedMetal");
         energy = Math.max(0f, Math.min(MAX_ENERGY, tag.getFloat("Energy")));
         active = false;
         sect = Sect.byId(tag.getByte("Sect") % Sect.PICK);

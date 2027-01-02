@@ -86,12 +86,17 @@ public final class ServerPsi {
 
     public void handle(Action action, int arg) {
         if (action == Action.OPEN_MENU) {
-            openMenu();
+            openMenu(arg == 2 ? data.sect.metal() : arg == 1);
             return;
         }
         if (player.isSpectator()) return;
         if (action == Action.TOGGLE_POWER) {
             toggle();
+            return;
+        }
+        if (action == Action.SECT && !data.active) {
+            if (data.has(true)) wake(true);
+            else say("no_magnet");
             return;
         }
         if (!data.active) return;
@@ -116,9 +121,11 @@ public final class ServerPsi {
         }
     }
 
-    private void openMenu() {
-        data.fillAltar();
-        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inv, p) -> new PowerMenu(id, inv, data.items), Component.translatable("screen.telequinesis.title")));
+    /** Cada poder tiene su propio apartado en el inventario. */
+    private void openMenu(boolean metal) {
+        data.fillAltar(metal);
+        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inv, p) -> new PowerMenu(id, inv, data.items, metal),
+                Component.translatable(metal ? "power.telequinesis.iron" : "power.telequinesis.mind")), buf -> buf.writeBoolean(metal));
     }
 
     /** El apartado que se está viendo: con un gólem en la mano sale el suyo. */
@@ -126,15 +133,23 @@ public final class ServerPsi {
         return grip != null && grip.target instanceof IronGolem ? Sect.GOLEM : data.sect;
     }
 
-    /** Pasa al siguiente apartado. */
+    /** La tecla del magnetismo: si ya lo está usando pasa al otro apartado; si está con la telequinesis, la deja y lo enciende. */
     private void turn() {
         if (grip != null && grip.target instanceof IronGolem) return;
-        data.sect = Sect.byId((data.sect.ordinal() + 1) % Sect.PICK);
-        sound(ModRegistry.S_TICK.get(), 0.6f, data.sect == Sect.TELE ? 0.9f : 1.2f);
-        if (data.sect == Sect.MAG1) {
-            anim(ClipId.ATTRACT);
-            sound(ModRegistry.S_RING.get(), 0.7f, 1f);
+        if (data.sect.metal()) {
+            data.sect = data.sect == Sect.MAG1 ? Sect.MAG2 : Sect.MAG1;
+            sound(ModRegistry.S_TICK.get(), 0.6f, 1.2f);
+            return;
         }
+        if (!data.has(true)) {
+            say("no_magnet");
+            return;
+        }
+        // son dos poderes aparte: lo que traía con uno se suelta; el vuelo sigue
+        dropAll();
+        data.sect = Sect.MAG1;
+        anim(ClipId.ATTRACT);
+        sound(ModRegistry.S_RING.get(), 0.7f, 1f);
     }
 
     private void cast(Ability a, boolean sneaking) {
@@ -242,7 +257,14 @@ public final class ServerPsi {
             say("no_power");
             return;
         }
+        // enciende la telequinesis; si solo trae el núcleo magnético, el magnetismo
+        wake(!data.has(false));
+    }
+
+    private void wake(boolean metal) {
+        data.sect = metal ? Sect.MAG1 : Sect.TELE;
         data.active = true;
+        if (metal) sound(ModRegistry.S_RING.get(), 0.7f, 1f);
         anim(ClipId.AWAKEN);
         sound(ModRegistry.S_AWAKEN.get(), 1.1f, 0.85f);
         later(ClipId.AWAKEN.strike, () -> {
@@ -263,6 +285,12 @@ public final class ServerPsi {
     }
 
     private void stopAll() {
+        dropAll();
+        setFlying(false);
+    }
+
+    /** Suelta todo, menos el vuelo. */
+    private void dropAll() {
         cancelAct();
         letGo();
         headKey = false;
@@ -270,7 +298,6 @@ public final class ServerPsi {
         stuck.clear();
         if (vortex != null) Net.act(player, Ability.BLENDER, 0, -1, vortex);
         vortex = null;
-        setFlying(false);
     }
 
     /** Si cruzó un portal, lo que estaba haciendo se quedó del otro lado. Solo sigue volando. */
@@ -307,7 +334,7 @@ public final class ServerPsi {
         for (int i = 0; i < data.cooldown.length; i++) if (data.cooldown[i] > 0) data.cooldown[i]--;
         if (punchWait > 0) punchWait--;
         if (comboTimer > 0 && --comboTimer == 0) combo = 0;
-        if (data.active && (!data.hasPower() || player.isSpectator() || !player.isAlive())) deactivate();
+        if (data.active && (!data.has(data.sect.metal()) || player.isSpectator() || !player.isAlive())) deactivate();
 
         for (Task t : new ArrayList<>(tasks)) {
             if (--t.left[0] <= 0) {
@@ -1074,6 +1101,8 @@ public final class ServerPsi {
     public S2CState snapshot() {
         int f = 0;
         if (data.hasPower()) f |= S2CState.POWER;
+        if (data.has(false)) f |= S2CState.MIND;
+        if (data.has(true)) f |= S2CState.IRON;
         if (data.active) f |= S2CState.ACTIVE;
         if (flying) f |= S2CState.FLYING;
         if (turbo) f |= S2CState.TURBO;

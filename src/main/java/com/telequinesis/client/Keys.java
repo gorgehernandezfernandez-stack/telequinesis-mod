@@ -15,7 +15,7 @@ public final class Keys {
 
     public static final KeyMapping POWER = key("power", GLFW.GLFW_KEY_V);
     public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
-    /** Pasa de un apartado a otro. */
+    /** Enciende el magnetismo; ya encendido, pasa a su otro apartado. */
     public static final KeyMapping NEXT = key("apartado", GLFW.GLFW_KEY_M);
     /** Las letras del cuadro, en orden. Qué hace cada una depende del apartado. */
     private static final KeyMapping[] SLOT = {

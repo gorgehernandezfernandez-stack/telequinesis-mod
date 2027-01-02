@@ -6,10 +6,12 @@ Mod para **Minecraft Java 1.20.1** con **Forge 47**.
 
 ## Empezar
 
-1. Abre tu inventario y toca la pestaña de la esfera de vidrio (o presiona **K**).
-2. Pon el Núcleo en **Equipado**. Desde ahí tienes 500 de vida, como un Warden.
-3. Presiona **V** para encender el poder.
-4. Con **M** pasas de un apartado a otro: son las mismas letras, pero hacen otra cosa.
+Son dos poderes aparte, cada uno con su icono en el inventario: la **esfera** es la telequinesis y el **imán** es el magnetismo.
+
+1. Abre tu inventario y toca el icono del poder que quieras.
+2. Pon su Núcleo en **Equipado**. Puedes traer los dos. Con cualquiera tienes 500 de vida, como un Warden.
+3. **V** enciende la telequinesis. **M** enciende el magnetismo, y otra vez **M** pasa a su otro apartado.
+4. Con cualquiera encendido, **V** lo apaga.
 
 ## Letras
 

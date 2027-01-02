@@ -42,7 +42,10 @@ public final class ModRegistry {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Telequinesis.ID);
 
     public static final RegistryObject<Item> CORE = ITEMS.register("nucleo",
-            () -> new CoreItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+            () -> new CoreItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), false));
+    /** El magnetismo es otro poder, con su propio núcleo. */
+    public static final RegistryObject<Item> MAGNET_CORE = ITEMS.register("nucleo_magnetico",
+            () -> new CoreItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC), true));
     public static final RegistryObject<Item> SHARD = ITEMS.register("fragmento",
             () -> new ShardItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
@@ -59,7 +62,7 @@ public final class ModRegistry {
                     .sized(1F, 1F).clientTrackingRange(10).updateInterval(1).fireImmune().noSave().build("terron"));
 
     public static final RegistryObject<MenuType<PowerMenu>> POWER_MENU = MENUS.register("poderes",
-            () -> IForgeMenuType.create((id, inventory, data) -> new PowerMenu(id, inventory)));
+            () -> IForgeMenuType.create((id, inventory, data) -> new PowerMenu(id, inventory, data.readBoolean())));
 
     public static final RegistryObject<SoundEvent> S_AWAKEN = sound("despertar");
     public static final RegistryObject<SoundEvent> S_SLEEP = sound("dormir");
@@ -105,6 +108,7 @@ public final class ModRegistry {
                     .icon(() -> new ItemStack(CORE.get()))
                     .displayItems((params, output) -> {
                         output.accept(CORE.get());
+                        output.accept(MAGNET_CORE.get());
                         output.accept(SHARD.get());
                     })
                     .build());
@@ -112,6 +116,11 @@ public final class ModRegistry {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Telequinesis.id("telequinesis"));
 
     private ModRegistry() {}
+
+    /** El núcleo de cada poder. */
+    public static Item core(boolean metal) {
+        return (metal ? MAGNET_CORE : CORE).get();
+    }
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Telequinesis.id(name)));

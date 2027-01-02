@@ -122,9 +122,8 @@ public final class ClientEvents {
         PsiVisual v = Visuals.local();
         boolean on = v != null && v.active();
         while (Keys.POWER.consumeClick()) Net.send(Action.TOGGLE_POWER);
-        while (Keys.MENU.consumeClick()) Net.send(Action.OPEN_MENU);
+        while (Keys.MENU.consumeClick()) Net.send(Action.OPEN_MENU, 2);
         while (Keys.NEXT.consumeClick()) {
-            if (!on) continue;
             Uproot.cancel();
             Net.send(Action.SECT);
         }
@@ -430,7 +429,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void screen(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof InventoryScreen || event.getScreen() instanceof CreativeModeInventoryScreen) {
-            event.addListener(new PowerTab((AbstractContainerScreen<?>) event.getScreen()));
+            event.addListener(new PowerTab((AbstractContainerScreen<?>) event.getScreen(), false));
+            event.addListener(new PowerTab((AbstractContainerScreen<?>) event.getScreen(), true));
         }
     }
 }

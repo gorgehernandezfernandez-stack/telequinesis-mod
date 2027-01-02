@@ -16,10 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** Núcleo Telequinético: el poder en forma de objeto. Clic derecho lo equipa directo en el zócalo. */
+/** Un núcleo, el telequinético o el magnético: el poder en forma de objeto. Clic derecho lo equipa directo en el zócalo. */
 public class CoreItem extends Item {
-    public CoreItem(Properties p) {
+    private final boolean metal;
+
+    public CoreItem(Properties p, boolean metal) {
         super(p);
+        this.metal = metal;
     }
 
     @Override
@@ -28,13 +31,13 @@ public class CoreItem extends Item {
         if (player instanceof ServerPlayer sp) {
             PsiData data = PsiData.of(sp);
             if (data == null) return InteractionResultHolder.pass(stack);
-            if (data.hasPower()) {
+            if (data.has(metal)) {
                 sp.displayClientMessage(Component.translatable("message.telequinesis.already"), true);
                 return InteractionResultHolder.fail(stack);
             }
-            data.items.setStackInSlot(PsiData.SOCKET, stack.copyWithCount(1));
+            data.items.setStackInSlot(metal ? PsiData.METAL + PsiData.SOCKET : PsiData.SOCKET, stack.copyWithCount(1));
             if (!sp.getAbilities().instabuild) stack.shrink(1);
-            sp.displayClientMessage(Component.translatable("message.telequinesis.equipped", Component.keybind("key.telequinesis.power")), true);
+            sp.displayClientMessage(Component.translatable("message.telequinesis.equipped", Component.keybind(metal ? "key.telequinesis.apartado" : "key.telequinesis.power")), true);
             level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), ModRegistry.S_EQUIP.get(), SoundSource.PLAYERS, 1f, 1.2f);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -42,7 +45,7 @@ public class CoreItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.telequinesis.nucleo.tip1").withStyle(ChatFormatting.WHITE));
+        lines.add(Component.translatable(getDescriptionId() + ".tip1").withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable("item.telequinesis.nucleo.tip2").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -7,6 +7,8 @@ import com.telequinesis.client.Visuals;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.Sect;
 import com.telequinesis.menu.PowerMenu;
+import com.telequinesis.net.Action;
+import com.telequinesis.net.Net;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +18,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 /** Apartado de poderes, todo de vidrio: aquí se agarra el núcleo, se equipa y se ve la lista completa con sus letras. */
 public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
@@ -43,9 +46,14 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
             {new Cell(Ability.STRIP), new Cell("quitar", Ability.STRIP, 1), new Cell(Ability.METEOR), new Cell("caer", Ability.METEOR, 1), new Cell(Ability.WALL), new Cell(Ability.DOME),
                     new Cell(Ability.BURY), new Cell(Ability.FLIGHT)},
             {new Cell("soltar", Ability.GRAB, 0), new Cell("lata", Ability.CRUSH, 0), new Cell(Ability.SPLINTER), new Cell(Ability.BALL), new Cell(Ability.DISMANTLE)}};
-    private static final int TAB_W = 38, TAB_H = 12, TAB_Y = 5;
+    /** Las hojas de cada poder: la telequinesis tiene la suya y la del gólem; el magnetismo, sus dos apartados. */
+    private static final int[][] TABS = {{0, 3}, {1, 2}};
+    private static final int TAB_W = 56, TAB_H = 12, TAB_Y = 5;
+    /** Los iconos de los dos poderes, arriba a la derecha. */
+    private static final int ICON_X = 211, ICON_W = 20, ICON_H = 14, ICON_Y = 4;
     private static final int LIST_X = 97, LIST_Y = 19, CELL_W = 76, CELL_H = 14, ROWS = 6;
 
+    private final ItemStack mind = new ItemStack(ModRegistry.core(false)), iron = new ItemStack(ModRegistry.core(true));
     private int hover = -1, page;
 
     private Cell[] cells() {
@@ -61,16 +69,31 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         imageWidth = PowerMenu.WIDTH;
         imageHeight = PowerMenu.HEIGHT;
         PsiVisual v = Visuals.local();
-        if (v != null) page = v.sect().ordinal();
+        page = tabs()[0];
+        if (v != null) for (int t : tabs()) if (t == v.sect().ordinal()) page = t;
+    }
+
+    private int[] tabs() {
+        return TABS[menu.metal ? 1 : 0];
+    }
+
+    private int iconAt(double mx, double my) {
+        double x = mx - leftPos - ICON_X, y = my - topPos - ICON_Y;
+        return x < 0 || y < 0 || x >= ICON_W * 2 || y >= ICON_H ? -1 : (int) (x / ICON_W);
     }
 
     private int tabAt(double mx, double my) {
         double x = mx - leftPos - LIST_X, y = my - topPos - TAB_Y;
-        return x < 0 || y < 0 || x >= TAB_W * PAGES.length || y >= TAB_H ? -1 : (int) (x / TAB_W);
+        return x < 0 || y < 0 || x >= TAB_W * tabs().length || y >= TAB_H ? -1 : tabs()[(int) (x / TAB_W)];
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        int icon = iconAt(mx, my);
+        if (icon >= 0) {
+            if (icon != (menu.metal ? 1 : 0)) Net.send(Action.OPEN_MENU, icon);
+            return true;
+        }
         int t = tabAt(mx, my);
         if (t < 0) return super.mouseClicked(mx, my, button);
         if (t != page && minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModRegistry.S_TICK.get(), 1.1f));
@@ -92,6 +115,8 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         hover = cellAt(mx, my);
         super.render(g, mx, my, pt);
         renderTooltip(g, mx, my);
+        int icon = iconAt(mx, my);
+        if (icon >= 0) g.renderTooltip(font, Component.translatable(icon == 1 ? "power.telequinesis.iron" : "power.telequinesis.mind"), mx, my);
     }
 
     @Override
@@ -120,8 +145,19 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
 
         // lista de poderes
         Draw2D.glass(g, x + LIST_X - 2, y + LIST_Y - 1, CELL_W * 2 + 4, CELL_H * ROWS + 3, 0.8f);
-        for (int i = 0; i < PAGES.length; i++) {
-            int tx = x + LIST_X - 1 + i * TAB_W, ty = y + TAB_Y;
+        for (int k = 0; k < 2; k++) {
+            int ix = x + ICON_X + k * ICON_W, iy = y + ICON_Y;
+            boolean here = k == (menu.metal ? 1 : 0), hot = iconAt(mx, my) == k;
+            Draw2D.glass(g, ix, iy, ICON_W - 1, ICON_H, here ? 1f : 0.5f);
+            if (here || hot) g.fill(ix + 1, iy + 1, ix + ICON_W - 2, iy + ICON_H - 1, Draw2D.argb(here ? 0.22f : 0.12f, 0xFFFFFF));
+            g.pose().pushPose();
+            g.pose().translate(ix + 3.5f, iy + 1, 0);
+            g.pose().scale(0.75f, 0.75f, 1f);
+            g.renderItem(k == 1 ? iron : mind, 0, 0);
+            g.pose().popPose();
+        }
+        for (int n = 0; n < tabs().length; n++) {
+            int i = tabs()[n], tx = x + LIST_X - 1 + n * TAB_W, ty = y + TAB_Y;
             boolean here = i == page, hot = tabAt(mx, my) == i;
             Draw2D.glass(g, tx, ty, TAB_W - 1, TAB_H, here ? 1f : 0.5f);
             if (here || hot) g.fill(tx + 1, ty + 1, tx + TAB_W - 2, ty + TAB_H - 1, Draw2D.argb(here ? 0.22f : 0.12f, 0xFFFFFF));
@@ -170,8 +206,8 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         Component text;
         if (hover >= 0) text = Component.translatable(cells()[hover].name() + ".desc");
         else if (on && sect() == Sect.GOLEM) text = Component.translatable("screen.telequinesis.hint_golem");
-        else if (on) text = Component.translatable(page == 0 ? "screen.telequinesis.hint_on" : "screen.telequinesis.hint_metal", Keys.text(page == 0 ? Keys.POWER : Keys.NEXT));
-        else text = Component.translatable(menu.altarFull() ? "screen.telequinesis.hint_take" : "screen.telequinesis.hint_empty");
+        else if (on) text = Component.translatable(menu.metal ? "screen.telequinesis.hint_metal" : "screen.telequinesis.hint_on", Keys.text(menu.metal ? Keys.NEXT : Keys.POWER), Keys.text(Keys.POWER));
+        else text = Component.translatable(menu.altarFull() ? "screen.telequinesis.hint_take" : menu.metal ? "screen.telequinesis.hint_empty_metal" : "screen.telequinesis.hint_empty");
         lines(g, text, LIST_X + 3, 111, CELL_W * 2 - 6, 0xE6FFFFFF, 4);
     }
 
