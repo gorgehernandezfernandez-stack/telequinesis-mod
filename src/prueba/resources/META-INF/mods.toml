@@ -11,6 +11,6 @@ description='''Maneja el juego solo para revisar que los poderes funcionen. No v
 [[dependencies.telequinesis_prueba]]
     modId="telequinesis"
     mandatory=true
-    versionRange="[1,)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"

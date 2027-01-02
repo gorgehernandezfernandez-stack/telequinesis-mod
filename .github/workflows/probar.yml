@@ -47,7 +47,7 @@ jobs:
           cp build/libs/telequinesis-*.jar build/prueba/prueba-*.jar mc/mods/
           cp src/prueba/options.txt mc/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
-          timeout 1300 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > juego.txt 2>&1 || true
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash mc/abrir.sh > juego.txt 2>&1 || true
           tail -n 40 juego.txt
           echo "------ resultado ------"
           cat mc/prueba/resultado.txt || true
