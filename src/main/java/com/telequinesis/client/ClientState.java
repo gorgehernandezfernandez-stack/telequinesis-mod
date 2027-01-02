@@ -167,7 +167,7 @@ public final class ClientState {
         Fx.spark(M3.add(d.at, M3.v(0, 1.2, 0)), 60, .4);
         for (int i = 0; i < 60; i++) {
             double a = i * Math.PI * 2 / 60, c = Math.cos(a), s = Math.sin(a), v = Fx.rr(.3, .8);
-            l.addParticle(ParticleTypes.POOF, d.at[0] + c, d.at[1] + .2, d.at[2] + s, c * v, .03, s * v);
+            if (i % 2 == 0) l.addParticle(ParticleTypes.POOF, d.at[0] + c * 3.5, d.at[1] + .15, d.at[2] + s * 3.5, c * v, .02, s * v);
             Fx.add(d.at[0] + c, d.at[1] + .3, d.at[2] + s, c * v * .7, Fx.rr(.1, .35), s * v * .7, Fx.rr(.06, .16), (int) Fx.rr(30, 60), .33f, .23f, .155f);
         }
         shakeFrom(who, 1.6);

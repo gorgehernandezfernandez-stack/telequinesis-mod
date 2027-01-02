@@ -176,6 +176,7 @@ final class Guion {
         d.check("la onda se esta recargando", () -> ClientState.acting(id()) != Act.WAVE);
         d.pause(90);
         clean();
+        d.command("fill -6 -60 17 7 -53 23 air");
         mob("iron_golem", .5, 4.5);
         d.run("mide el empuje", () -> far = 0);
         d.cam(-9, -52, -9, .5, -60, 6);
