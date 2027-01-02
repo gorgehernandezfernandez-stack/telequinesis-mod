@@ -33,6 +33,8 @@ public record S2CMetal(Kind kind, int owner, int id, int a, int b, Vec3 at, Vec3
         ARMOR,
         /** Cayó el meteoro. */
         METEOR,
+        /** Un muro sale del piso ({@code a} 1) o se vuelve a meter (0); {@code ids} son sus bloques, contados desde {@code at}. */
+        WALL,
         /** Se deshizo el pedazo de piso {@code id}. */
         SMASH;
 

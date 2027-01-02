@@ -35,22 +35,23 @@ LOS DEMAS PODERES, CADA UNO CON SU LETRA
   R   Cuchillas          batallas con las manos y salen 30 del piso
         clic izquierdo   avienta una; apretado, todas
         clic derecho     las junta en un pico gigante; otro clic lo avienta
-  Z   Escudo magnetico   no pasan mobs, flechas ni nada (otra vez Z lo quita)
+  Z   Meteoro de hierro  crece mientras dejes apretada la letra; al soltarla lo
+                         avientas a donde mires
   X   Lluvia de metal    sube 20 bloques y cae a 15 bloques a la redonda
   C   Prision magnetica  encierra a un mob (otra vez C lo suelta)
-  G   Hierro a cuchilla  lo que sea de metal se vuelve una cuchilla
-  B   Arrancar piso      sale una rueda en el piso
-        rueda del raton o B    cambia el tamano
-        clic izquierdo         lo arranca
-        clic derecho           lo avienta
+  G   Sepultar           3 laminas aplastan a un mob y se lo llevan abajo
+  B   Muro de hierro     sale del piso, 5 de ancho por 4 de alto (miralo y B lo mete)
+  H   Blindaje           mientras la dejes apretada, 3 laminas te cubren
 
 ------------------------- MAGNETISMO 2 -------------------------
   R   Agarrar por la armadura (hierro, oro, cobre, malla o netherite)
         clic izquierdo   se la quita pieza por pieza
-  Z   Meteoro de hierro  se forma a 15 bloques; un clic lo avienta
-  X   Muro de hierro     5 de ancho por 4 de alto (miralo y X para bajarlo)
-  C   Blindaje           mientras la dejes apretada, 3 laminas te cubren
-  G   Sepultar           3 laminas aplastan a un mob y se lo llevan abajo
+  Z   Escudo magnetico   no pasan mobs, flechas ni nada (otra vez Z lo quita)
+  X   Hierro a cuchilla  lo que sea de metal se vuelve una cuchilla
+  C   Arrancar piso      sale una rueda en el piso
+        rueda del raton o C    cambia el tamano
+        clic izquierdo         lo arranca
+        clic derecho           lo avienta
 
 -------------------- CON UN GOLEM AGARRADO ----------------------
   El cuadro cambia solo cuando agarras a un golem de hierro.
@@ -73,6 +74,8 @@ AJUSTES: config/telequinesis-common.toml
   segundosEnElPiso         cuanto duran la sangre y los pedazos ya en el piso (2)
   mostrarCuadro, cuadroALaIzquierda, tamanoDelCuadro
   deformarElAire           apagalo si ves cosas raras con shaders
+  autoapuntado             false = la mira ya no se va sola al golpear
+  hoyoMaximo               lo mas grande del hoyo del meteoro (24); bajalo si se traba
   vida                     500 = Warden, 20 = la normal
   cuerpoResistente, dano, gastoDeEnergia, velocidadDeVuelo, romperBloques,
   agarrarJugadores, temblorDeCamara, brazosPrimeraPersona

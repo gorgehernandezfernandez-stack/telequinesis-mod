@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Las cuchillas que flotan alrededor de alguien: salen del suelo, se acomodan en arco, y unas cuantas bailan entre sus manos. */
+/** Las cuchillas que flotan alrededor de alguien: salen del suelo, se acomodan en arco y ahí esperan. */
 public final class Swarm {
     /** Desde dónde mira y qué tiene en las manos el dueño, en un instante. */
     public static final class Frame {
@@ -22,7 +22,7 @@ public final class Swarm {
         double floor;
     }
 
-    private static final int HANDS = 6, OUT = 8;
+    private static final int OUT = 8;
 
     private final List<Bit> bits = new ArrayList<>();
     private final Random rnd = new Random();
@@ -79,23 +79,10 @@ public final class Swarm {
 
     // ------------------------------------------------------------------ dónde va cada una
 
-    private static boolean juggled(int i, int n) {
-        return n >= HANDS + 2 && i < HANDS;
-    }
-
     private static V3 slot(Frame f, int i, int n, float t) {
-        if (juggled(i, n)) {
-            // tres por mano, en círculo, al mismo paso que la mano
-            boolean r = (i & 1) == 0;
-            double a = t * 0.42 * (r ? 1 : -1) + (i >> 1) * 2.0944;
-            V3 h = r ? f.handR : f.handL;
-            double k = f.first ? 0.46 : 1;
-            return h.mad(f.right, Math.cos(a) * 0.30 * k).add(0, (0.34 + Math.sin(a) * 0.30) * k, 0).mad(f.look, 0.16 * k);
-        }
-        int j = n >= HANDS + 2 ? i - HANDS : i, m = n >= HANDS + 2 ? n - HANDS : n;
         // un arco a su alrededor que deja libre lo que tiene enfrente
-        double u = (j + 0.5) / m, a = Math.toRadians(-36 + 252 * u) + 0.09 * Math.sin(t * 0.045 + j * 0.7);
-        double q = 1.42 + 0.30 * (j % 3) + 0.07 * Math.sin(t * 0.09 + j * 1.9), deep = (f.first ? 2.0 : 0.9) + 0.42 * (j * 2 % 3) + 0.05 * Math.sin(t * 0.07 + j);
+        double u = (i + 0.5) / n, a = Math.toRadians(-36 + 252 * u) + 0.09 * Math.sin(t * 0.045 + i * 0.7);
+        double q = 1.42 + 0.30 * (i % 3) + 0.07 * Math.sin(t * 0.09 + i * 1.9), deep = (f.first ? 2.0 : 0.9) + 0.42 * (i * 2 % 3) + 0.05 * Math.sin(t * 0.07 + i);
         V3 p = f.eye.mad(f.look, deep).mad(f.right, Math.cos(a) * q * 1.18).mad(f.up, Math.sin(a) * q + 0.12);
         return p.y < f.feet.y + 0.28 ? new V3(p.x, f.feet.y + 0.28, p.z) : p;
     }
@@ -121,21 +108,14 @@ public final class Swarm {
                 continue;
             }
             V3 goal = slot(f, i, n, f.time);
-            boolean hand = juggled(i, n);
             // recién salida tarda más en acomodarse
-            double fresh = Math.min(1, (b.age - (b.how == 0 ? OUT : 2)) / 16.0), pull = hand ? 0.34 : 0.05 + 0.10 * Math.max(0, fresh), damp = hand ? 0.45 : 0.74;
+            double fresh = Math.min(1, (b.age - (b.how == 0 ? OUT : 2)) / 16.0), pull = 0.05 + 0.10 * Math.max(0, fresh), damp = 0.74;
             if (b.how == 1 && b.age < 4) pull = 0.01;
             b.v = b.v.mul(damp).mad(goal.sub(b.p), pull);
             if (b.v.len() > 1.7) b.v = b.v.norm().mul(1.7);
             b.p = b.p.add(b.v).add(move);
-            V3 want;
-            if (hand) {
-                double a = f.time * 0.75 + b.seed;
-                want = f.right.mul(Math.cos(a)).mad(f.up, Math.sin(a)).norm();
-            } else {
-                want = aim.sub(b.p).norm();
-            }
-            b.d = b.d.lerp(want, hand ? 0.55 : 0.12 + 0.20 * Math.max(0, fresh)).norm();
+            V3 want = aim.sub(b.p).norm();
+            b.d = b.d.lerp(want, 0.12 + 0.20 * Math.max(0, fresh)).norm();
         }
     }
 
@@ -147,8 +127,7 @@ public final class Swarm {
         for (int i = 0; i < n; i++) {
             Bit b = bits.get(i);
             V3 p = b.o.lerp(b.p, pt), d = b.od.lerp(b.d, pt).norm();
-            boolean hand = juggled(i, n);
-            double size = b.size * (hand ? (f.first ? 0.17 : 0.50) : 1);
+            double size = b.size;
             if (g > 0f) {
                 // en espiral, cada una por su turno
                 double k = Math.max(0, Math.min(1, g * 1.5 - 0.5 * i / n)), e = k * k * (3 - 2 * k), a = i * 2.4 + t * 0.55, r = 0.16 + 1.5 * (1 - e);

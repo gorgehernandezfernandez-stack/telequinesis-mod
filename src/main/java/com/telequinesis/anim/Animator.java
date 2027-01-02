@@ -24,7 +24,8 @@ public final class Animator {
         if (in.crouch > 0f) out.lerp(crouching(a, in), smooth(in.crouch));
         if (in.air > 0f) out.lerp(airborne(a, in), smooth(in.air));
         if (in.magnet > 0f) {
-            float w = smooth(in.magnet), g = w * (1f - smooth(in.crouch)) * (1f - smooth(in.air));
+            // solo de pie: al caminar y correr los brazos van como los de cualquiera
+            float g = smooth(in.magnet) * (1f - smooth(in.crouch)) * (1f - smooth(in.air)) * (1f - clamp01(Math.max(in.walk, in.run)));
             out.lerp(magnetic(a, in), g, Pose.HEAD | Pose.TORSO | Pose.ARMS);
         }
         if (in.fly > 0f) {
@@ -37,7 +38,7 @@ public final class Animator {
         float still = 1f - clamp01(busy);
 
         if (in.guard > 0f) out.lerp(guarding(a, in), 0.85f * smooth(in.guard), Pose.LARM);
-        if (in.juggle > 0f) out.lerp(juggling(a, in, 1f), smooth(in.juggle) * (1f - 0.25f * clamp01(in.run)), Pose.TORSO | Pose.ARMS);
+        if (in.juggle > 0f) out.lerp(raising(a, in), smooth(in.juggle), Pose.RARM);
         if (in.carry > 0f || in.carryBoth > 0f) {
             float w = smooth(Math.max(in.carry, in.carryBoth));
             carrying(a, in);
@@ -95,7 +96,7 @@ public final class Animator {
             a.clear();
             a.rArm(-51f + 4f * s * m - 7f * cr * move, -1f + 3f * s2, 14f + 2f * s, -34f, 40f + 5f * s2 * m, 1);
             a.lArm(-51f + 4f * s2 * m + 7f * cr * move, -1f + 3f * s, 14f + 2f * s2, -34f, 40f + 5f * s * m, 1);
-            out.lerp(a, smooth(in.magnet), Pose.ARMS);
+            out.lerp(a, smooth(in.magnet) * (1f - move), Pose.ARMS);
         }
         // vuelo: suspendido con las palmas abajo, turbo con el puño al frente
         if (in.fly > 0f) {
@@ -114,11 +115,9 @@ public final class Animator {
             out.lerp(a, 0.9f * smooth(in.guard), Pose.LARM);
         }
         if (in.juggle > 0f) {
-            float f = t * JUGGLE;
             a.clear();
-            a.rArm(-57f + 10f * sin(f), 5f + 6f * cos(f), 11f, -16f + 10f * cos(f), 50f + 12f * cos(f), 1);
-            a.lArm(-57f - 10f * sin(f), 5f - 6f * cos(f), 11f, -16f - 10f * cos(f), 50f - 12f * cos(f), 1);
-            out.lerp(a, smooth(in.juggle), Pose.ARMS);
+            a.rArm(-100f + s, -12f, 10f, -14f, 16f - s, 1);
+            out.lerp(a, smooth(in.juggle), Pose.RARM);
         }
         if (in.carry > 0f || in.carryBoth > 0f) {
             float n = noise(t * 2.1f, 4f) * 1.4f, w = smooth(Math.max(in.carry, in.carryBoth));
@@ -353,38 +352,17 @@ public final class Animator {
 
     // ------------------------------------------------------------------ magnetismo
 
-    /** Radianes por tick de los malabares; el metal que gira en las manos va al mismo paso. */
-    public static final float JUGGLE = 0.21f;
-
-    /** Cómo se para, camina y corre quien mueve el metal: erguido, sin prisa, con las palmas abiertas. */
+    /** Cómo se para quien mueve el metal: erguido, sin prisa, con las palmas abiertas y cerca del cuerpo. */
     private static Pose magnetic(Pose p, AnimInput in) {
-        float t = in.time, f = in.stride, cr = cos(f), sr = sin(f);
+        float t = in.time;
         float s = sin(t * 0.062f), s2 = sin(t * 0.047f + 1.1f), br = sin(t * 0.085f);
         // de pie: las manos dibujan círculos lentos a la altura de la cintura
         p.clear();
         p.head(-3f + br, 0, s2).body(-2f + br * 1.2f, s2 * 3f, s * 1.2f);
-        p.rArm(-30f + 7f * s, -8f + 5f * s2, 25f + 4f * s2, -46f, 46f + 9f * s, 0.1f);
-        p.lArm(-24f - 7f * s, -8f - 5f * s2, 27f - 4f * s2, -46f, 42f - 9f * s, 0.1f);
-        // caminando: pecho arriba, los brazos casi no se balancean y una mano va por delante
-        if (in.walk > 0f) {
-            a_step.clear();
-            a_step.head(-2f, 0, 0).body(1.5f + 1.2f * cos(2 * f), -6f * cr, 2f * sr);
-            a_step.rArm(-22f - 12f * cr, -6f, 23f + 3f * sr, -50f, 40f + 8f * cr, 0.1f);
-            a_step.lArm(-6f + 12f * cr, -8f, 25f - 3f * sr, -54f, 26f - 7f * cr, 0.1f);
-            p.lerp(a_step, in.walk);
-        }
-        // corriendo: brazos atrás y abiertos, como si empujara el suelo con ellos
-        if (in.run > 0f) {
-            a_step.clear();
-            a_step.head(-4f, 0, 0).body(17f + 2.4f * cos(2 * f + 0.6f), -7f * cr, 2.5f * sr);
-            a_step.rArm(38f - 9f * cr, -4f, 27f + 4f * sr, -40f, 20f + 6f * cr, 0);
-            a_step.lArm(38f + 9f * cr, -4f, 27f - 4f * sr, -40f, 20f - 6f * cr, 0);
-            p.lerp(a_step, in.run);
-        }
+        p.rArm(-24f + 4f * s, 2f + 3f * s2, 12f + 2f * s2, -30f, 46f + 9f * s, 0.1f);
+        p.lArm(-18f - 4f * s, 2f - 3f * s2, 12f - 2f * s2, -30f, 42f - 9f * s, 0.1f);
         return p;
     }
-
-    private static final Pose a_step = new Pose();
 
     /** Volando va de pie sobre las láminas: se inclina hacia donde avanza y equilibra con las manos. */
     private static Pose standing(Pose p, AnimInput in) {
@@ -409,14 +387,11 @@ public final class Animator {
         return p;
     }
 
-    /** Malabares: cada mano sube y baja su propio círculo, siempre a destiempo de la otra. */
-    private static Pose juggling(Pose p, AnimInput in, float k) {
-        float f = in.time * JUGGLE, s = sin(f), q = cos(f);
+    /** Con las cuchillas en el aire: una mano levantada las sostiene, y nada más. */
+    private static Pose raising(Pose p, AnimInput in) {
+        float s = sin(in.time * 0.06f);
         p.clear();
-        p.body(1f + 2f * sin(2 * f) * k, 7f * s * k, 2f * q * k);
-        p.rArm(-58f + 19f * s * k, 4f + 13f * q * k, 13f, -30f + 14f * q, 62f + 20f * q * k, 0.35f);
-        p.lArm(-58f - 19f * s * k, 4f - 13f * q * k, 13f, -30f - 14f * q, 62f - 20f * q * k, 0.35f);
-        return p;
+        return p.rArm(-148f + 1.5f * s, 2f, 6f, -12f, 16f - 1.5f * s, 0.1f);
     }
 
     /** Algo enorme flotando arriba de él: un brazo (o los dos) lo aguanta desde abajo. */

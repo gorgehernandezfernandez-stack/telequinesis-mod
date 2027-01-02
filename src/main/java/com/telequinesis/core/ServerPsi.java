@@ -116,7 +116,7 @@ public final class ServerPsi {
             case SCROLL -> {
                 if (grip != null) grip.scroll(arg > 0 ? 1 : -1);
             }
-            case PUNCH -> punch();
+            case PUNCH -> punch(arg - 1);
             default -> { }
         }
     }
@@ -157,8 +157,8 @@ public final class ServerPsi {
             if (!mag.domed()) grabKey(sneaking);
             return;
         }
-        // a la mitad de un esfuerzo no se puede empezar otro; el meteoro sí se puede cancelar y el escudo siempre se puede poner
-        if (act != null && a != Ability.SHIELD && !(a == Ability.METEOR && act.ability == Ability.METEOR) || mag.domed() && a != Ability.DOME) return;
+        // a la mitad de un esfuerzo no se puede empezar otro; el escudo siempre se puede poner
+        if (act != null && a != Ability.SHIELD || mag.domed() && a != Ability.DOME) return;
         if (mag.cast(a)) return;
         switch (a) {
             case HEAD -> {
@@ -882,7 +882,8 @@ public final class ServerPsi {
 
     private static final ClipId[] COMBO = {ClipId.PUNCH_RIGHT, ClipId.PUNCH_LEFT, ClipId.UPPERCUT, ClipId.PUNCH_LEFT, ClipId.KICK};
 
-    private void punch() {
+    /** @param foe con quién está peleando, o -1 */
+    private void punch(int foe) {
         if (punchWait > 0 || grip != null || act != null || !player.getMainHandItem().isEmpty()) return;
         ClipId clip = COMBO[combo];
         boolean heavy = clip == ClipId.UPPERCUT || clip == ClipId.KICK;
@@ -899,7 +900,14 @@ public final class ServerPsi {
             Vec3 at = player.getEyePosition().add(look.scale(1.7)).add(0, -0.25, 0);
             Vec3 way = clip == ClipId.UPPERCUT ? new Vec3(look.x * 0.4, 1, look.z * 0.4).normalize() : look;
             int n = 0;
-            for (Entity e : Aim.cone(player, 5.0, 0.76, x -> Aim.movable(x, player) && !(x instanceof DebrisEntity))) {
+            List<Entity> near = new ArrayList<>(Aim.cone(player, 5.0, 0.76, x -> Aim.movable(x, player) && !(x instanceof DebrisEntity)));
+            // primero el que trae en la mira
+            Entity mark = foe < 0 ? null : player.level().getEntity(foe);
+            if (mark instanceof LivingEntity && Aim.movable(mark, player) && Aim.center(mark).distanceTo(player.getEyePosition()) < 5.5 + mark.getBbWidth() && player.hasLineOfSight(mark)) {
+                near.remove(mark);
+                near.add(0, mark);
+            }
+            for (Entity e : near) {
                 if (n++ >= (heavy ? 4 : 2)) break;
                 if (n == 1) at = Aim.center(e).subtract(look.scale(e.getBbWidth() * 0.6));
                 if (e instanceof LivingEntity l && Carnage.hit(player, l, Gore.BURST, base, way, heavy ? 1.4f : 1.1f)) continue;

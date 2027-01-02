@@ -8,6 +8,8 @@ public final class Config {
 
     public static final ForgeConfigSpec.BooleanValue BREAK_BLOCKS;
     public static final ForgeConfigSpec.BooleanValue GRAB_PLAYERS;
+    public static final ForgeConfigSpec.DoubleValue MAX_HOLE;
+    public static final ForgeConfigSpec.BooleanValue AUTO_AIM;
     public static final ForgeConfigSpec.BooleanValue FREE_CORE;
     public static final ForgeConfigSpec.DoubleValue DAMAGE;
     public static final ForgeConfigSpec.DoubleValue ENERGY_COST;
@@ -37,6 +39,8 @@ public final class Config {
         b.push("poder");
         BREAK_BLOCKS = b.comment("Permite arrancar y romper bloques del mundo con la mente").define("romperBloques", true);
         GRAB_PLAYERS = b.comment("Permite agarrar a otros jugadores").define("agarrarJugadores", true);
+        MAX_HOLE = b.comment("Lo mas grande que puede ser el hoyo del meteoro, en bloques del centro a la orilla. Bajalo si se traba").defineInRange("hoyoMaximo", 24.0, 4.0, 64.0);
+        AUTO_AIM = b.comment("Al golpear, la mira se va sola hacia el enemigo con el que peleas").define("autoapuntado", true);
         FREE_CORE = b.comment("El apartado de poderes ya trae un nucleo listo para agarrar").define("nucleoGratis", true);
         DAMAGE = b.comment("Multiplicador de dano de todas las habilidades").defineInRange("dano", 1.0, 0.0, 20.0);
         ENERGY_COST = b.comment("Multiplicador del gasto de energia psiquica (0 = infinita)").defineInRange("gastoDeEnergia", 1.0, 0.0, 10.0);

@@ -29,6 +29,8 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -83,6 +85,8 @@ public final class ClientEvents {
         keys(mc, mc.player);
         if (mc.isPaused()) return;
         if (punchWait > 0) punchWait--;
+        Focus.tick(mc.player);
+        keepPunching(mc, mc.player);
         GoreEngine.tick(mc.level, mc.player);
         Visuals.tick(mc.level);
         LevelFx.tick(mc.level);
@@ -91,6 +95,36 @@ public final class ClientEvents {
         Hud.tick();
         FlightController.tick(mc.player, Visuals.local());
         loops(mc);
+    }
+
+    @SubscribeEvent
+    public static void frame(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) Focus.turn(Minecraft.getInstance());
+    }
+
+    /** Con el botón apretado sigue golpeando al mismo. */
+    private static void keepPunching(Minecraft mc, LocalPlayer p) {
+        PsiVisual v = Visuals.local();
+        if (punchWait > 0 || leftSpent || mc.screen != null || !mc.options.keyAttack.isDown() || Focus.target() == null) return;
+        if (v == null || !v.active() || v.held() >= 0 || v.armed() || v.domed() || Uproot.aiming() || !p.getMainHandItem().isEmpty()) return;
+        punch(Focus.strike(p, true));
+    }
+
+    private static void punch(LivingEntity at) {
+        punchWait = 5;
+        Net.send(Action.PUNCH, at == null ? 0 : at.getId() + 1);
+    }
+
+    /** Golpe normal del juego, con arma o con el poder apagado: si está a la mano le da aunque la mira todavía no llegue. */
+    private static void hit(InputEvent.InteractionKeyMappingTriggered event, Minecraft mc, LocalPlayer p) {
+        boolean onHim = mc.hitResult instanceof EntityHitResult;
+        LivingEntity at = Focus.strike(p, false);
+        if (at == null || onHim || mc.gameMode == null) return;
+        event.setSwingHand(false);
+        event.setCanceled(true);
+        if (p.getAttackStrengthScale(0.5f) < 0.6f) return;
+        if (at.getBoundingBox().distanceToSqr(p.getEyePosition()) < 9) mc.gameMode.attack(p, at);
+        p.swing(InteractionHand.MAIN_HAND);
     }
 
     /** Al cambiar de mundo se olvida todo lo anterior. También se llama al recibir datos del servidor. */
@@ -107,6 +141,7 @@ public final class ClientEvents {
         GoreEngine.clear();
         ClientFx.INSTANCE.clear();
         FlightController.reset();
+        Focus.clear();
         LOOPS.clear();
         leftSpent = rightSpent = firing = jumpDown = wasGameFlying = false;
         heldKey = -1;
@@ -156,7 +191,7 @@ public final class ClientEvents {
         }
         Uproot.cancel();
         Net.send(Action.CAST, a.ordinal() + (p.isShiftKeyDown() ? 100 : 0));
-        if (a == Ability.HEAD || a == Ability.DOME) {
+        if (a == Ability.HEAD || a == Ability.DOME || a == Ability.METEOR) {
             heldKey = key;
             heldFor = a;
         }
@@ -199,7 +234,11 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         PsiVisual v = Visuals.local();
-        if (p == null || v == null || !v.active()) return;
+        if (p == null || v == null) return;
+        if (!v.active()) {
+            if (event.isAttack() && v.hasPower()) hit(event, mc, p);
+            return;
+        }
         boolean holding = v.held() >= 0, aiming = !holding && Uproot.aiming(), armed = !holding && !aiming && v.armed();
         if (event.isAttack()) {
             if (v.domed()) {
@@ -217,13 +256,14 @@ public final class ClientEvents {
                 Net.send(Action.TRIGGER, 0);
                 Hud.pressed(Ability.TEAR);
             } else if (!holding && !leftSpent) {
-                if (!p.getMainHandItem().isEmpty()) return;
-                boolean block = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK;
-                if (block && !v.flying()) return;
-                if (punchWait == 0) {
-                    punchWait = 5;
-                    Net.send(Action.PUNCH);
+                if (!p.getMainHandItem().isEmpty()) {
+                    hit(event, mc, p);
+                    return;
                 }
+                LivingEntity at = Focus.strike(p, true);
+                boolean block = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK;
+                if (at == null && block && !v.flying()) return;
+                if (punchWait == 0) punch(at);
             }
             event.setSwingHand(false);
             event.setCanceled(true);

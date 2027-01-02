@@ -2,6 +2,7 @@ package com.telequinesis.client;
 
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.mag.Magnets;
+import com.telequinesis.client.mag.Walls;
 import com.telequinesis.client.render.MinecraftCanvas;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.Blood;
@@ -92,6 +93,7 @@ public final class LevelFx {
         if (level == null) return;
         float pt = event.getPartialTick();
         Camera camera = event.getCamera();
+        Walls.render(event.getPoseStack(), camera.getPosition(), level, pt);
         CANVAS.begin(event.getPoseStack(), camera, clock + pt);
         try {
             for (Map.Entry<Integer, PsiVisual> e : Visuals.all().entrySet()) {

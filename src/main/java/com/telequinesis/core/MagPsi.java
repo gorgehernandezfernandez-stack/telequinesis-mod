@@ -82,8 +82,17 @@ final class MagPsi {
 
     private static final class Meteor {
         double lift, ahead;
-        boolean ready, going;
+        /** {@code let}: ya soltó la tecla. */
+        boolean ready, going, let;
         int age;
+
+        boolean roof() {
+            return lift < 14.5;
+        }
+
+        double radius() {
+            return MetalPath.meteorRadius(age, roof());
+        }
     }
 
     private final List<Blade> swarm = new ArrayList<>();
@@ -146,6 +155,7 @@ final class MagPsi {
 
     void lift(Ability a) {
         if (a == Ability.DOME) domeKey = false;
+        if (a == Ability.METEOR && meteor != null) meteor.let = true;
     }
 
     void trigger(int what) {
@@ -902,22 +912,12 @@ final class MagPsi {
 
     private Vec3 meteorAt() {
         double y = Math.toRadians(player.getYRot());
-        return player.position().add(-Math.sin(y) * meteor.ahead, meteor.lift, Math.cos(y) * meteor.ahead);
+        double r = meteor.radius(), ahead = meteor.ahead + (meteor.ahead > 0 ? MetalPath.meteorAhead(r) : 0);
+        return player.position().add(-Math.sin(y) * ahead, meteor.lift + MetalPath.meteorUp(r), Math.cos(y) * ahead);
     }
 
     private void meteor() {
-        if (meteor != null) {
-            if (meteor.ready) {
-                psi.say("meteor");
-                return;
-            }
-            // dos toques seguidos no lo cancelan
-            if (meteor.age < 12) return;
-            psi.cancelAct();
-            meteor = null;
-            send(S2CMetal.Kind.DROP, 2, 0, player.position());
-            return;
-        }
+        if (meteor != null) return;
         double free = room(player.position().add(0, 1.8, 0), 22) + 1.8;
         if (free < 9) {
             psi.say("no_sky");
@@ -946,12 +946,24 @@ final class MagPsi {
     private void tickMeteor() {
         if (meteor == null) return;
         // si lo interrumpieron a la mitad, se deshace
-        if (!meteor.ready && !psi.doing(Ability.METEOR) || ++meteor.age > 900) {
+        if (!meteor.ready && !psi.doing(Ability.METEOR)) {
             meteor = null;
             send(S2CMetal.Kind.DROP, 2, 0, player.position());
             return;
         }
-        psi.spend(0.03);
+        meteor.age++;
+        // sostenerlo no gasta energía, para que pueda crecer lo que él quiera
+        psi.spend(0);
+        if (meteor.going) return;
+        if (meteor.let && meteor.age >= 20) {
+            meteor.ready = true;
+            psi.cancelAct();
+            throwMeteor();
+        } else if (meteor.ready && meteor.age % 18 == 0) {
+            float deep = (float) Math.max(0.5, 0.9 - meteor.radius() * 0.03);
+            psi.soundAt(meteorAt(), ModRegistry.S_GATHER.get(), 3f, deep);
+            psi.soundAt(meteorAt(), ModRegistry.S_CLANG.get(), 2f, deep);
+        }
     }
 
     private void throwMeteor() {
@@ -962,13 +974,14 @@ final class MagPsi {
         after(ClipId.METEOR_THROW.strike, () -> {
             if (meteor != m) return;
             Vec3 from = meteorAt();
+            float size = (float) (m.radius() / MetalPath.METEOR_RADIUS);
             meteor = null;
             LivingEntity v = mark(80, 0.985);
             BlockHitResult h = Aim.block(player, 100);
             Vec3 to = v != null ? v.position() : h.getLocation();
             // si mira a lo lejos y no hay nada, cae al piso de allá en vez de perderse
             if (v == null && h.getType() == HitResult.Type.MISS && player.getLookAngle().y < 0.2) to = new Vec3(to.x, Aim.ground(player, to, 90), to.z);
-            MetalShot.launch(player, next++, MetalPath.METEOR, Alloy.HIERRO, 1f, from, to, ItemStack.EMPTY, v);
+            MetalShot.launch(player, next++, MetalPath.METEOR, Alloy.HIERRO, size, from, to, ItemStack.EMPTY, v);
             psi.soundAt(from, ModRegistry.S_FALL.get(), 4f, 1f);
         });
     }
@@ -993,56 +1006,65 @@ final class MagPsi {
         Direction f = player.getDirection(), s = f.getClockWise();
         // dos bloques libres entre él y el muro
         BlockPos base = player.blockPosition().relative(f, 3);
-        List<List<BlockPos>> rows = new ArrayList<>();
+        List<BlockPos> all = new ArrayList<>();
         int top = base.getY() + 3;
         for (int k = -2; k <= 2; k++) {
             BlockPos.MutableBlockPos q = base.relative(s, k).mutable();
             // si el piso baja, el muro llega hasta él
             while (q.getY() > base.getY() - 3 && level.getBlockState(q.below()).canBeReplaced()) q.move(Direction.DOWN);
-            for (int row = 0; q.getY() <= top; row++, q.move(Direction.UP)) {
-                if (!level.getBlockState(q).canBeReplaced()) continue;
-                while (rows.size() <= row) rows.add(new ArrayList<>());
-                rows.get(row).add(q.immutable());
-            }
+            for (; q.getY() <= top; q.move(Direction.UP)) if (level.getBlockState(q).canBeReplaced() && Terrain.free(player, q)) all.add(q.immutable());
         }
-        if (rows.isEmpty()) {
+        if (all.isEmpty()) {
             psi.say("no_room");
             return;
         }
-        List<BlockPos> all = new ArrayList<>();
         walls.add(all);
         while (walls.size() > 3) sink(walls.get(0));
         Vec3 mid = Vec3.atBottomCenterOf(base);
-        psi.fx(FxType.BREACH, mid, Vec3.ZERO, 0.8f);
-        psi.soundAt(mid, ModRegistry.S_PLATE.get(), 1.7f, 0.8f);
+        psi.fx(FxType.BREACH, mid, Vec3.ZERO, 1.6f);
+        psi.soundAt(mid, ModRegistry.S_SCRAPE.get(), 2f, 0.6f);
+        psi.soundAt(mid, ModRegistry.S_RIP.get(), 1.6f, 0.7f);
         for (Entity e : level.getEntities(player, new AABB(base).inflate(2.2, 3, 2.2), x -> Aim.movable(x, player) && !Grip.isHeld(x))) {
             double ahead = (e.getX() - mid.x) * f.getStepX() + (e.getZ() - mid.z) * f.getStepZ();
             if (Math.abs(ahead) < 0.9) psi.shove(e, Vec3.atLowerCornerOf(f.getNormal()).scale(0.75).add(0, 0.25, 0), true);
         }
-        for (int i = 0; i < rows.size(); i++) {
-            List<BlockPos> row = rows.get(i);
-            after(1 + i, () -> {
-                for (BlockPos p : row) {
-                    if (!level.getBlockState(p).canBeReplaced() || !Terrain.free(player, p)) continue;
-                    level.setBlock(p, ModRegistry.PLATE.get().defaultBlockState(), 3);
-                    level.scheduleTick(p, ModRegistry.PLATE.get(), PlateBlock.LIFE + (p.getY() - base.getY()) * -2);
-                    all.add(p);
-                }
-            });
-        }
-        after(rows.size() + 2, () -> psi.soundAt(mid, ModRegistry.S_CLANG.get(), 1.3f, 0.65f));
+        // sale entero del piso; los bloques de verdad aparecen cuando ya está arriba, justo donde se ve
+        show(all, true);
+        ServerLevel in = level;
+        psi.later(MetalPath.WALL_UP, () -> {
+            for (BlockPos p : all) {
+                if (!in.getBlockState(p).canBeReplaced()) continue;
+                in.setBlock(p, ModRegistry.PLATE.get().defaultBlockState(), 3);
+                in.scheduleTick(p, ModRegistry.PLATE.get(), PlateBlock.LIFE);
+            }
+            in.playSound(null, mid.x, mid.y, mid.z, ModRegistry.S_CLANG.get(), SoundSource.PLAYERS, 1.8f, 0.55f);
+            in.playSound(null, mid.x, mid.y, mid.z, ModRegistry.S_SLAM.get(), SoundSource.PLAYERS, 1.5f, 0.7f);
+        });
+        psi.later(PlateBlock.LIFE - 20, () -> {
+            for (List<BlockPos> w : walls) if (w == all) {
+                sink(w);
+                return;
+            }
+        });
+    }
+
+    /** Avisa que un muro sale o se mete, con todos sus bloques. */
+    private void show(List<BlockPos> w, boolean up) {
+        BlockPos o = w.get(0);
+        int[] cells = w.stream().mapToInt(p -> p.getX() - o.getX() + 16 << 10 | p.getY() - o.getY() + 16 << 5 | p.getZ() - o.getZ() + 16).toArray();
+        Net.metal(level, Vec3.atCenterOf(o), new S2CMetal(S2CMetal.Kind.WALL, player.getId(), 0, up ? 1 : 0, 0, Vec3.atLowerCornerOf(o), Vec3.ZERO, 0f, 0f, cells));
     }
 
     /** Se mete otra vez al piso, de arriba hacia abajo. */
     private void sink(List<BlockPos> w) {
         walls.remove(w);
         if (w.isEmpty()) return;
-        int top = Integer.MIN_VALUE;
-        for (BlockPos p : w) top = Math.max(top, p.getY());
         psi.soundAt(Vec3.atCenterOf(w.get(0)), ModRegistry.S_PLATE.get(), 1.3f, 0.65f);
+        show(w, false);
         ServerLevel in = level;
-        for (BlockPos p : w) psi.later(1 + (top - p.getY()) * 2, () -> {
-            if (in.isLoaded(p) && in.getBlockState(p).is(ModRegistry.PLATE.get())) in.removeBlock(p, false);
+        // se quita de un jalón: el cliente lo sigue dibujando mientras se hunde
+        psi.later(1, () -> {
+            for (BlockPos p : w) if (in.isLoaded(p) && in.getBlockState(p).is(ModRegistry.PLATE.get())) in.removeBlock(p, false);
         });
     }
 
