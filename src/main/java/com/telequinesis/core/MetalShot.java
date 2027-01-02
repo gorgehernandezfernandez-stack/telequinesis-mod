@@ -63,11 +63,11 @@ final class MetalShot {
     static void launch(ServerPlayer owner, int id, int shape, Alloy metal, float size, Vec3 from, Vec3 to, ItemStack item, @Nullable Entity target) {
         Vec3 d = to.subtract(from);
         d = d.lengthSqr() < 0.01 ? owner.getLookAngle() : d.normalize();
-        double range = Aim.loaded(owner.level(), from, d, shape == MetalPath.METEOR ? 110 : 72);
+        double range = Aim.loaded(owner.level(), from, d, shape == MetalPath.METEOR ? 110 + MetalPath.METEOR_RADIUS * size * 2 : 72);
         BlockHitResult hit = owner.level().clip(new ClipContext(from, from.add(d.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
         boolean wall = hit.getType() == HitResult.Type.BLOCK;
         double len = wall ? hit.getLocation().distanceTo(from) : range;
-        if (shape == MetalPath.METEOR) len = Math.max(0.5, len - MetalPath.METEOR_RADIUS * 0.45);
+        if (shape == MetalPath.METEOR) len = Math.max(0.5, len - MetalPath.METEOR_RADIUS * size * 0.45);
         MetalShot s = new MetalShot(owner, id, shape, size, from, d, len, wall, item, target == null ? -1 : target.getId());
         NEW.add(s);
         Net.metal(s.level, from, new S2CMetal(S2CMetal.Kind.SHOT, owner.getId(), id, metal.ordinal(), shape, from, d, size, (float) len, new int[]{wall ? 1 : 0}));
@@ -77,6 +77,7 @@ final class MetalShot {
         ALL.addAll(NEW);
         NEW.clear();
         ALL.removeIf(s -> !s.tick());
+        Crater.tickAll();
     }
 
     /** Suelta de una vez todos los objetos que siguen en el aire o clavados. */
@@ -92,6 +93,7 @@ final class MetalShot {
     }
 
     static void clear() {
+        Crater.clear();
         ALL.clear();
         NEW.clear();
     }
@@ -106,7 +108,7 @@ final class MetalShot {
     private double damage() {
         return switch (shape) {
             case MetalPath.LANCE -> 60 + 90 * size;
-            case MetalPath.METEOR -> 260;
+            case MetalPath.METEOR -> 260 * size;
             case MetalPath.SPIKE -> 24;
             default -> 17 * size;
         };
@@ -115,7 +117,7 @@ final class MetalShot {
     private double reach() {
         return switch (shape) {
             case MetalPath.LANCE -> 0.55;
-            case MetalPath.METEOR -> MetalPath.METEOR_RADIUS;
+            case MetalPath.METEOR -> MetalPath.METEOR_RADIUS * size;
             default -> 0.28;
         };
     }
@@ -180,7 +182,7 @@ final class MetalShot {
                     if (k > 0 && !Carnage.hit(owner, (LivingEntity) e, Gore.STAB, 45 * k, dir, 1f)) push(e, Aim.center(e).subtract(at).normalize().scale(0.7).add(0, 0.3, 0));
                 }
             }
-            case MetalPath.METEOR -> Crater.blow(owner, level, at);
+            case MetalPath.METEOR -> Crater.blow(owner, level, at, size);
             default -> {
                 Terrain.shatter(owner, at.add(dir.scale(0.3)), 0.8, 0.35f, 3);
                 sound(at, ModRegistry.S_STICK.get(), 0.7f, 1.1f + level.random.nextFloat() * 0.35f);

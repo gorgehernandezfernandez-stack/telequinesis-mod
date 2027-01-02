@@ -6,8 +6,8 @@ import javax.annotation.Nullable;
 /** Los apartados del cuadro: en cada uno, las mismas letras hacen otra cosa. */
 public enum Sect {
     TELE(Ability.GRAB, Ability.HEAD, Ability.CRUSH, Ability.SLAM, Ability.HEART, Ability.WAVE, Ability.SPIKES, Ability.SLICE, Ability.BLENDER),
-    MAG1(Ability.BLADES, Ability.SHIELD, Ability.RAIN, Ability.CAGE, Ability.FORGE, Ability.UPROOT),
-    MAG2(Ability.STRIP, Ability.METEOR, Ability.WALL, Ability.DOME, Ability.BURY),
+    MAG1(Ability.BLADES, Ability.METEOR, Ability.RAIN, Ability.CAGE, Ability.BURY, Ability.WALL, Ability.DOME),
+    MAG2(Ability.STRIP, Ability.SHIELD, Ability.FORGE, Ability.UPROOT),
     /** Solo sale mientras se tiene agarrado a un gólem de hierro. */
     GOLEM(Ability.GRAB, Ability.CRUSH, Ability.SPLINTER, Ability.BALL, Ability.DISMANTLE);
 

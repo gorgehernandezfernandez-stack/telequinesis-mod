@@ -15,7 +15,25 @@ public final class MetalPath {
     public static final float METEOR_RADIUS = 2.7f;
     public static final int METEOR_TICKS = 84;
 
+    /** Ticks que tarda el muro en salir del piso y en volverse a meter. */
+    public static final int WALL_UP = 8, WALL_DOWN = 12;
+
     private MetalPath() {}
+
+    /** Radio del meteoro a los {@code t} ticks de empezar. Mientras siga la tecla apretada no deja de crecer, salvo que no quepa bajo el techo. */
+    public static double meteorRadius(double t, boolean roof) {
+        if (t <= METEOR_TICKS) return 0.3 + (METEOR_RADIUS - 0.3) * t / METEOR_TICKS;
+        return roof ? METEOR_RADIUS : METEOR_RADIUS + (t - METEOR_TICKS) * 0.04;
+    }
+
+    /** Cuánto más arriba y más adelante flota por haber crecido, para que no toque el piso ni lo tape a él. */
+    public static double meteorUp(double r) {
+        return Math.max(0, r - METEOR_RADIUS) * 1.15;
+    }
+
+    public static double meteorAhead(double r) {
+        return Math.max(0, r - METEOR_RADIUS) * 0.6;
+    }
 
     /** Bloques recorridos a los {@code t} ticks de salir. */
     public static double travelled(int shape, double t) {

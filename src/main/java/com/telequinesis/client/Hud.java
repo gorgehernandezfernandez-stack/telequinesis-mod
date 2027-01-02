@@ -6,6 +6,7 @@ import com.telequinesis.client.gore.ScreenBlood;
 import com.telequinesis.client.gore.Victims;
 import com.telequinesis.client.gui.Draw2D;
 import com.telequinesis.client.gui.PowerScreen;
+import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.client.mag.Uproot;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
@@ -226,11 +227,13 @@ public class Hud implements IGuiOverlay {
         } else if (Uproot.aiming()) {
             l = "ability.telequinesis.arrancar";
             r = "ability.telequinesis.cancelar";
-            extra = Component.translatable("hud.telequinesis.size", Keys.label(Sect.MAG1, Ability.UPROOT), String.format(java.util.Locale.ROOT, "%.0f", Uproot.radius() * 2 + 1)).getString();
+            extra = Component.translatable("hud.telequinesis.size", Keys.label(Sect.MAG2, Ability.UPROOT), String.format(java.util.Locale.ROOT, "%.0f", Uproot.radius() * 2 + 1)).getString();
         } else if (v.clod()) {
             l = "ability.telequinesis.aventar";
         } else if (v.meteor()) {
-            l = "ability.telequinesis.caer";
+            // no se usa con clic: se suelta la letra
+            label(g, font, v, Component.translatable("hud.telequinesis.meteor", String.format(java.util.Locale.ROOT, "%.0f", Magnets.meteorWidth(mc.player.getId())), Keys.label(Sect.MAG1, Ability.METEOR)).getString(), cx, cy + 20, show, width, height);
+            return;
         } else if (v.lance()) {
             l = "ability.telequinesis.pico";
         } else if (v.ammo() > 0) {
@@ -251,12 +254,14 @@ public class Hud implements IGuiOverlay {
         if (r != null) xr += covers(v, xr, xr + wr, yr, yr + 15, width, height);
         prompt(g, font, l, xl, y, false, show, FLASH.getOrDefault(Ability.TEAR, 0) / 8f);
         if (r != null) prompt(g, font, r, xr, yr, true, show, FLASH.getOrDefault(Ability.HURL, 0) / 8f);
-        if (extra != null) {
-            int w = font.width(extra) + 12, x = cx - w / 2;
-            x += covers(v, x, x + w, cy - 36, cy - 22, width, height);
-            Draw2D.glass(g, x, cy - 36, w, 14, show * 0.85f);
-            g.drawString(font, extra, x + 6, cy - 33, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
-        }
+        if (extra != null) label(g, font, v, extra, cx, cy - 36, show, width, height);
+    }
+
+    private static void label(GuiGraphics g, Font font, PsiVisual v, String text, int cx, int y, float show, int width, int height) {
+        int w = font.width(text) + 12, x = cx - w / 2;
+        x += covers(v, x, x + w, y, y + 14, width, height);
+        Draw2D.glass(g, x, y, w, 14, show * 0.85f);
+        g.drawString(font, text, x + 6, y + 3, Draw2D.argb(0.9f * show, 0xFFFFFF), false);
     }
 
     /** Cuánto habría que recorrer algo hacia un lado para que no quede encima del cuadro; 0 = no lo toca. */

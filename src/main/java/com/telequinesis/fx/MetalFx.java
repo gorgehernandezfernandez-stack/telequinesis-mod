@@ -50,6 +50,16 @@ public final class MetalFx {
         for (int i = 0; i < 2; i++) w.add(new Shapes.Chunk(36, at.add(0, 0.08, 0), new V3((r.nextDouble() - 0.5) * 0.2, 0.16 + r.nextDouble() * 0.16, (r.nextDouble() - 0.5) * 0.2), 0.03f + r.nextFloat() * 0.035f, m, l, at.y, r));
     }
 
+    /** El piso revienta donde sale algo grande: tierra para arriba, polvo y chispas. */
+    public static void burst(FxWorld w, V3 at, int n) {
+        for (int i = 0; i < n; i++) sprout(w, at.add(ball(w.random(), 0.3).x, 0, ball(w.random(), 0.3).z));
+        int m = w.groundMaterial(at.x, at.y + 0.2, at.z);
+        Random r = w.random();
+        float l = w.light(at.x, at.y + 0.6, at.z);
+        for (int i = 0; i < n && m >= 0; i++) w.add(new Shapes.Chunk(44, at.add(0, 0.1, 0), new V3((r.nextDouble() - 0.5) * 0.5, 0.25 + r.nextDouble() * 0.35, (r.nextDouble() - 0.5) * 0.5), 0.07f + r.nextFloat() * 0.09f, m, l, at.y, r));
+        sparks(w, at.add(0, 0.2, 0), V3.UP, 2, 0.3);
+    }
+
     /** Se clavó: chispas, polvo y una vibración. */
     static void stick(FxWorld w, V3 at, V3 dir, boolean big) {
         Random r = w.random();
@@ -169,8 +179,8 @@ public final class MetalFx {
         private void trail(V3 p) {
             Random r = w.random();
             for (int i = 0; i < 2; i++) {
-                V3 q = p.add(ball(r, MetalPath.METEOR_RADIUS * 0.6));
-                w.add(new Shapes.Puff(18 + r.nextInt(14), q, dir.mul(-0.05), 0.8f, 2.2f, 0x6E6A66, 0.34f, r.nextFloat() * 6.28f, 0.004f, (i & 1) == 0));
+                V3 q = p.add(ball(r, MetalPath.METEOR_RADIUS * size * 0.6));
+                w.add(new Shapes.Puff(18 + r.nextInt(14), q, dir.mul(-0.05), 0.8f * size, 2.2f * size, 0x6E6A66, 0.34f, r.nextFloat() * 6.28f, 0.004f, (i & 1) == 0));
             }
             if (((int) age & 3) == 0) w.add(new Loose(MetalPath.BLADE, r.nextInt(5), SCRAP, 0.5f, p.add(ball(r, 1.6)), dir.mul(0.1), dir, w));
         }
@@ -187,7 +197,7 @@ public final class MetalFx {
                 V3 p = tip(pt);
                 float t = (age + pt) * 0.03f;
                 V3 axis = dir.side(), y = V3.UP.rot(axis, -t), z = axis.cross(y);
-                c.mesh(Metal.METEOR, p, axis, y, z, MetalPath.METEOR_RADIUS, SCRAP, 0.35f + 0.65f * light);
+                c.mesh(Metal.METEOR, p, axis, y, z, MetalPath.METEOR_RADIUS * size, SCRAP, 0.35f + 0.65f * light);
                 return;
             }
             V3 d = body != null ? turn(relDir, body.yaw(pt)) : dir, p = place(pt);
@@ -592,8 +602,12 @@ public final class MetalFx {
         private final FxWorld w;
         private float light = 1f;
 
-        public Meteor(V3 at, FxWorld w) {
+        /** Ya no cabe más abajo de un techo. */
+        private final boolean roof;
+
+        public Meteor(V3 at, boolean roof, FxWorld w) {
             p = o = at;
+            this.roof = roof;
             this.w = w;
         }
 
@@ -605,22 +619,26 @@ public final class MetalFx {
             return p;
         }
 
-        /** @param done 0..1 qué tanto lleva formado */
-        public void tick(V3 goal, V3 feet, float done) {
+        public double radius() {
+            return MetalPath.meteorRadius(age, roof);
+        }
+
+        /** Crece mientras exista. */
+        public void tick(V3 goal, V3 feet) {
             age++;
             o = p;
             rO = r;
             p = p.lerp(goal, 0.16);
-            r = MetalPath.METEOR_RADIUS * (0.10f + 0.90f * pulls(done, 6)) * (done <= 0 ? 0 : 1);
+            r = (float) radius();
             if ((age & 7) == 1) light = w.light(p.x, p.y, p.z);
-            if (done >= 1f) {
+            if (age > MetalPath.METEOR_TICKS) {
                 if (age % 9 == 0) sparks(w, p.add(ball(w.random(), r * 0.8)), new V3(0, -1, 0), 2, 0.12);
-                return;
+                if (roof) return;
             }
             // el metal viene de todo el terreno alrededor
             Random q = w.random();
             for (int i = 0; i < 2; i++) {
-                double a = q.nextDouble() * 6.28, d = 2 + q.nextDouble() * 11, x = feet.x + Math.cos(a) * d, z = feet.z + Math.sin(a) * d;
+                double a = q.nextDouble() * 6.28, d = 2 + q.nextDouble() * (9 + r), x = feet.x + Math.cos(a) * d, z = feet.z + Math.sin(a) * d;
                 V3 g = new V3(x, w.groundY(x, feet.y + 2, z), z);
                 if (i == 0) sprout(w, g);
                 w.add(new Feeder(15 + q.nextInt(8), g, q.nextInt(3) == 0 ? Metal.SLAB[q.nextInt(3)] : Metal.BLADE[q.nextInt(5)], 0.45f + q.nextFloat() * 0.7f, this, w));
@@ -650,7 +668,7 @@ public final class MetalFx {
     /** Impacto del meteoro: tiembla todo y sale fierro para todos lados. */
     public static void meteorHit(FxWorld w, V3 at, double hole) {
         Random r = w.random();
-        float R = (float) hole;
+        float R = (float) hole, big = Math.max(0.6f, Math.min(3.2f, R / 5.6f));
         w.add(new Air.Shock(22, at, 0.6f, R * 2.9f, 1.5f, 0.36f));
         w.add(new Air.Shock(26, at, 0.4f, R * 1.9f, 1.1f, 0.22f).delay(3));
         V3 g = new V3(at.x, at.y + 0.1, at.z);
@@ -659,13 +677,13 @@ public final class MetalFx {
         int dust = Palette.mix(0, w.groundColor(at.x, at.y + 1, at.z), l);
         for (int i = 0; i < 54; i++) {
             V3 d = flat(i * 2.4).add(0, r.nextDouble() * 1.1, 0).norm();
-            w.add(new Shapes.Puff(26 + r.nextInt(30), at.mad(d, 1 + r.nextDouble() * R * 0.5), d.mul(0.25 + r.nextDouble() * 0.75), 0.9f, 2.4f + r.nextFloat() * 1.8f, i % 3 == 0 ? Palette.mix(0, 0x8A8580, l) : dust, 0.5f, r.nextFloat() * 6.28f, 0.004f, (i & 1) == 0));
+            w.add(new Shapes.Puff(26 + r.nextInt(30), at.mad(d, 1 + r.nextDouble() * R * 0.5), d.mul((0.25 + r.nextDouble() * 0.75) * big), 0.9f * big, (2.4f + r.nextFloat() * 1.8f) * big, i % 3 == 0 ? Palette.mix(0, 0x8A8580, l) : dust, 0.5f, r.nextFloat() * 6.28f, 0.004f, (i & 1) == 0));
         }
         int m = w.groundMaterial(at.x, at.y + 1, at.z);
         double fy = w.groundY(at.x, at.y + 1, at.z);
         for (int i = 0; i < 44 && m >= 0; i++) {
             V3 d = flat(r.nextDouble() * 6.28);
-            w.add(new Shapes.Chunk(80, at.mad(d, r.nextDouble() * R * 0.6).add(0, 0.6, 0), d.mul(0.1 + r.nextDouble() * 0.75).add(0, 0.4 + r.nextDouble() * 0.7, 0), 0.07f + r.nextFloat() * 0.17f, m, l, fy, r));
+            w.add(new Shapes.Chunk(80, at.mad(d, r.nextDouble() * R * 0.6).add(0, 0.6, 0), d.mul((0.1 + r.nextDouble() * 0.75) * big).add(0, 0.4 + r.nextDouble() * 0.7 * big, 0), (0.07f + r.nextFloat() * 0.17f) * big, m, l, fy, r));
         }
         for (int i = 0; i < 22; i++) {
             V3 d = flat(r.nextDouble() * 6.28);

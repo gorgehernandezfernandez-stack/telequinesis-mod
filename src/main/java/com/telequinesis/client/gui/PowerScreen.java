@@ -41,10 +41,9 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
     private static final Cell[][] PAGES = {
             {new Cell(Ability.GRAB), click(Ability.TEAR, 1), click(Ability.HURL, 2), new Cell(Ability.HEAD), new Cell(Ability.CRUSH), new Cell(Ability.SLAM),
                     new Cell(Ability.HEART), new Cell(Ability.WAVE), new Cell(Ability.SPIKES), new Cell(Ability.SLICE), new Cell(Ability.BLENDER), new Cell(Ability.FLIGHT)},
-            {new Cell(Ability.BLADES), new Cell("tirar", Ability.BLADES, 1), click(Ability.GATHER, 2), new Cell(Ability.SHIELD), new Cell(Ability.RAIN), new Cell(Ability.CAGE),
-                    new Cell(Ability.FORGE), new Cell(Ability.UPROOT), new Cell(Ability.FLIGHT)},
-            {new Cell(Ability.STRIP), new Cell("quitar", Ability.STRIP, 1), new Cell(Ability.METEOR), new Cell("caer", Ability.METEOR, 1), new Cell(Ability.WALL), new Cell(Ability.DOME),
-                    new Cell(Ability.BURY), new Cell(Ability.FLIGHT)},
+            {new Cell(Ability.BLADES), new Cell("tirar", Ability.BLADES, 1), click(Ability.GATHER, 2), new Cell(Ability.METEOR), new Cell(Ability.RAIN), new Cell(Ability.CAGE),
+                    new Cell(Ability.BURY), new Cell(Ability.WALL), new Cell(Ability.DOME), new Cell(Ability.FLIGHT)},
+            {new Cell(Ability.STRIP), new Cell("quitar", Ability.STRIP, 1), new Cell(Ability.SHIELD), new Cell(Ability.FORGE), new Cell(Ability.UPROOT), new Cell(Ability.FLIGHT)},
             {new Cell("soltar", Ability.GRAB, 0), new Cell("lata", Ability.CRUSH, 0), new Cell(Ability.SPLINTER), new Cell(Ability.BALL), new Cell(Ability.DISMANTLE)}};
     /** Las hojas de cada poder: la telequinesis tiene la suya y la del gólem; el magnetismo, sus dos apartados. */
     private static final int[][] TABS = {{0, 3}, {1, 2}};

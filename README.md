@@ -18,20 +18,22 @@ Son dos poderes aparte, cada uno con su icono en el inventario: la **esfera** es
 | Tecla | Telequinesis | Magnetismo 1 | Magnetismo 2 | Con un gólem agarrado |
 |---|---|---|---|---|
 | **R** | Agarrar a un mob | 30 cuchillas del piso | Agarrar por la armadura | Soltarlo |
-| **Z** | Reventar cabeza | Escudo magnético | Meteoro de hierro | Aplastarlo como lata |
-| **X** | Triturar | Lluvia de metal | Muro de hierro | Volverlo 30 picos |
-| **C** | Azotar | Prisión magnética | Blindaje (dejar apretada) | Hacerlo bola |
-| **G** | Arrancar corazón | Hierro a cuchilla | Sepultar | Separar sus piezas |
-| **B** | Onda brutal | Arrancar piso | | |
-| **H** / **N** / **J** | Empalar / Rebanar / Licuadora | | | |
+| **Z** | Reventar cabeza | Meteoro (dejar apretada, soltar para aventar) | Escudo magnético | Aplastarlo como lata |
+| **X** | Triturar | Lluvia de metal | Hierro a cuchilla | Volverlo 30 picos |
+| **C** | Azotar | Prisión magnética | Arrancar piso | Hacerlo bola |
+| **G** | Arrancar corazón | Sepultar | | Separar sus piezas |
+| **B** | Onda brutal | Muro de hierro | | |
+| **H** | Empalar | Blindaje (dejar apretada) | | |
+| **N** / **J** | Rebanar / Licuadora | | | |
 | Doble salto | Volar (Ctrl = turbo) | Volar sobre metal | Volar sobre metal | |
 
 **Clics**
 
+- Golpear: la mira se va sola hacia el enemigo con el que peleas. Con el botón apretado sigue golpeando. Se apaga con `autoapuntado = false`.
 - Con un mob agarrado: izquierdo lo abre, derecho lo estrella. Si lo agarraste por la armadura, izquierdo se la quita.
 - Con cuchillas o picos flotando: izquierdo avienta uno (apretado, todos) y derecho los junta en un pico gigante.
-- Con el pico, el meteoro, la bola o el pedazo de piso listos: un clic los avienta.
-- Al arrancar piso: la rueda del ratón o la misma **B** cambian el tamaño, izquierdo arranca y derecho cancela.
+- Con el pico, la bola o el pedazo de piso listos: un clic los avienta.
+- Al arrancar piso: la rueda del ratón o la misma **C** cambian el tamaño, izquierdo arranca y derecho cancela.
 
 Las letras se cambian en Opciones > Controles > Telequinesis.
 

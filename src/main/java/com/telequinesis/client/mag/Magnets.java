@@ -63,6 +63,7 @@ public final class Magnets {
         FLYING.clear();
         CAGES.clear();
         PRESSES.clear();
+        Walls.clear();
         Uproot.cancel();
     }
 
@@ -75,6 +76,12 @@ public final class Magnets {
         int n = 0;
         for (Field f : FIELDS.values()) n += f.swarm.size();
         return new int[]{n, FLYING.size(), CAGES.size(), PRESSES.size()};
+    }
+
+    /** De qué ancho va el meteoro de alguien, en bloques; 0 = no tiene. */
+    public static double meteorWidth(int player) {
+        Field f = FIELDS.get(player);
+        return f == null || f.meteor == null ? 0 : f.meteor.radius() * 2;
     }
 
     // ------------------------------------------------------------------ llega del servidor
@@ -155,8 +162,9 @@ public final class Magnets {
             }
             case METEOR -> {
                 MetalFx.meteorHit(w, at, m.size());
-                CameraFx.shake(at, 3f, 40, 90);
+                CameraFx.shake(at, 3f, 40 + Math.round(m.size()), 74 + 3 * m.size());
             }
+            case WALL -> Walls.add(level, m);
             case SMASH -> smash(level, w, m, at, dir);
         }
     }
@@ -194,7 +202,7 @@ public final class Magnets {
             default -> from = f.swarm.take(m.id());
         }
         // si no se veía donde el servidor cree, sale de donde el servidor dice
-        if (from != null && from.dist(at) > 9) from = null;
+        if (from != null && from.dist(at) > 9 + (m.b() == MetalPath.METEOR ? 6 * m.size() : 0)) from = null;
         MetalFx.Flyer s = new MetalFx.Flyer(m.b(), Alloy.byId(m.a()).tint, m.size(), at, dir, m.len(), m.ids().length > 0 && m.ids()[0] == 1, from, w);
         FLYING.put(m.id(), s);
         w.add(s);
@@ -228,10 +236,10 @@ public final class Magnets {
         Ability a = Ability.byId(m.ability());
         if (a == Ability.METEOR) {
             Field f = field(m.player());
-            f.meteor = new MetalFx.Meteor(new V3(m.x(), m.y(), m.z()), ClientFx.INSTANCE);
             Entity o = level.getEntity(m.player());
             f.lift = o == null ? 14 : m.y() - o.getY();
             f.ahead = o == null ? 0 : Math.hypot(m.x() - o.getX(), m.z() - o.getZ());
+            f.meteor = new MetalFx.Meteor(new V3(m.x(), m.y(), m.z()), f.lift < 14.5, ClientFx.INSTANCE);
         } else if (a == Ability.BURY && level.getEntity(m.victim()) instanceof LivingEntity v) {
             MetalFx.Press p = new MetalFx.Press(new EntityBody(v), new V3(m.x(), m.y(), m.z()), ClientFx.INSTANCE);
             PRESSES.put(v.getId(), p);
@@ -299,13 +307,13 @@ public final class Magnets {
             f.lanceAt = f.lanceAt.dist(now.eye) > 9 ? spear(now) : f.lanceAt.lerp(spear(now), f.lanceAge < 0 ? 1 : 0.55);
             if (f.lanceAge >= 0) f.lanceAge++;
             if (f.meteor != null) {
-                Victims.Act a = Victims.of(p.getId());
-                float done = v.meteor() ? 1f : a != null && a.ability == Ability.METEOR ? a.progress(1f) : 1f;
-                f.meteor.tick(now.feet.add(now.right.z * f.ahead, f.lift, -now.right.x * f.ahead), now.feet, done);
-                if (done < 1f && clock % 5 == 0) CameraFx.shake(now.feet, 0.25f + 0.5f * done, 6, 20);
+                double r = f.meteor.radius(), ahead = f.ahead < 0.5 ? 0 : f.ahead + MetalPath.meteorAhead(r);
+                f.meteor.tick(now.feet.add(now.right.z * ahead, f.lift + MetalPath.meteorUp(r), -now.right.x * ahead), now.feet);
+                if (clock % 5 == 0) CameraFx.shake(now.feet, (float) Math.min(0.75, 0.25 + 0.15 * r), 6, 20);
             }
         }
         Uproot.tick(level);
+        Walls.tick(level);
     }
 
     // ------------------------------------------------------------------ cada cuadro
