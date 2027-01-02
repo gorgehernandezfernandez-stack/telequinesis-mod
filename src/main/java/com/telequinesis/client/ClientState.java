@@ -77,7 +77,7 @@ public final class ClientState {
             boolean dirt = Fx.RND.nextInt(3) > 0;
             Fx.add(m.x() - m.dx() * .4 + Fx.rr(-1, 1), m.y() - m.dy() * .4 + Fx.rr(-.8, 1), m.z() - m.dz() * .4 + Fx.rr(-1, 1),
                     -m.dx() * Fx.rr(.05, .4) + Fx.rr(-.18, .18), -m.dy() * .2 + Fx.rr(0, .35), -m.dz() * Fx.rr(.05, .4) + Fx.rr(-.18, .18),
-                    Fx.rr(.08, .26), (int) Fx.rr(40, 100), (dirt ? .46f : r) * s, (dirt ? .32f : g) * s, (dirt ? .21f : b) * s);
+                    Fx.rr(.08, .26), (int) Fx.rr(40, 100), (dirt ? .34f : r * .8f) * s, (dirt ? .235f : g * .8f) * s, (dirt ? .16f : b * .8f) * s);
         }
         for (int i = 0; i < 20; i++) l.addParticle(ParticleTypes.POOF, m.x() + Fx.rr(-1, 1), m.y() + Fx.rr(-1, 1), m.z() + Fx.rr(-1, 1), -m.dx() * .1 + Fx.rr(-.1, .1), Fx.rr(0, .1), -m.dz() * .1 + Fx.rr(-.1, .1));
         Player me = Minecraft.getInstance().player;
@@ -168,7 +168,7 @@ public final class ClientState {
         for (int i = 0; i < 60; i++) {
             double a = i * Math.PI * 2 / 60, c = Math.cos(a), s = Math.sin(a), v = Fx.rr(.3, .8);
             l.addParticle(ParticleTypes.POOF, d.at[0] + c, d.at[1] + .2, d.at[2] + s, c * v, .03, s * v);
-            Fx.add(d.at[0] + c, d.at[1] + .3, d.at[2] + s, c * v * .7, Fx.rr(.1, .35), s * v * .7, Fx.rr(.06, .16), (int) Fx.rr(30, 60), .42f, .3f, .2f);
+            Fx.add(d.at[0] + c, d.at[1] + .3, d.at[2] + s, c * v * .7, Fx.rr(.1, .35), s * v * .7, Fx.rr(.06, .16), (int) Fx.rr(30, 60), .33f, .23f, .155f);
         }
         shakeFrom(who, 1.6);
     }

@@ -112,6 +112,13 @@ public final class Fx {
         /** Liston que mira a la camara, fuerte en medio y transparente en la orilla. */
         void ribbon(double[][] pts, double[] width, float[] alpha, float r, float g, float b) {
             double[] cam = {cx, cy, cz}, la = null, lb = null;
+            // cerca de la camara se adelgaza y se apaga, para no tapar la pantalla
+            width = width.clone(); alpha = alpha.clone();
+            for (int i = 0; i < pts.length; i++) {
+                double near = M3.len(M3.sub(pts[i], cam));
+                width[i] *= Math.min(1, near / 5);
+                alpha[i] *= (float) M3.smooth(.25, 2.2, near);
+            }
             for (int i = 0; i < pts.length; i++) {
                 double[] d = M3.sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]);
                 double[] s = M3.mul(M3.norm(M3.cross(d, M3.sub(pts[i], cam))), width[i]);
@@ -181,7 +188,7 @@ public final class Fx {
             double[][] pts = new double[seg + 1][];
             double[] wide = new double[seg + 1], thin = new double[seg + 1];
             float[] al = new float[seg + 1], core = new float[seg + 1];
-            double size = (.016 + .018 * (i % 3)) * (dark ? 3 : 1), flick = .7 + .3 * Math.sin(t * 17 + i * 3);
+            double size = (.016 + .018 * (i % 3)) * (dark ? 1.7 : 1), flick = .7 + .3 * Math.sin(t * 17 + i * 3);
             for (int j = 0; j <= seg; j++) {
                 double u = j / (double) seg;
                 double[] p;
@@ -199,14 +206,15 @@ public final class Fx {
                 pts[j] = p;
                 double e = (1 - M3.smooth(.85, 1, u)) * k * flick;
                 wide[j] = size * 3.2; thin[j] = size;
-                al[j] = (float) (e * (dark ? .8 : .38)); core[j] = (float) (e * .95);
+                al[j] = (float) (e * (dark ? .6 * (1 - .6 * M3.smooth(.6, .8, u)) : .38)); core[j] = (float) (e * .95);
             }
             if (dark) d.ribbon(pts, wide, al, 0, .03f, .01f);
             else { d.ribbon(pts, wide, al, .03f, .9f, .22f); d.ribbon(pts, thin, core, .45f, 1, .6f); }
         }
         if (!dark) {
-            d.glow(hand, .32 * k, .08f, .9f, .25f, .55f); d.glow(hand, .11 * k, .75f, 1, .8f, .95f);
-            d.glow(mob, (w + h) * .5 * k, .02f, .55f, .12f, .28f);
+            double near = Math.min(1, M3.len(M3.sub(hand, M3.v(d.cx, d.cy, d.cz))) / 3);
+            d.glow(hand, .32 * k * near, .08f, .9f, .25f, .55f); d.glow(hand, .11 * k * near, .75f, 1, .8f, .95f);
+            d.glow(mob, (w + h) * .5 * k, .02f, .55f, .12f, .2f);
         }
     }
 
@@ -233,6 +241,7 @@ public final class Fx {
         if (age < 0 || age > 1) return;
         double f = Math.pow(1 - age, 1.6), u = Math.min(1, age / .6), rad = range * (1 - Math.pow(1 - u, 3)) + age * 1.2;
         double[] cam = {d.cx, d.cy, d.cz};
+        double inside = .3 + .7 * M3.smooth(.8, 1.15, M3.len(M3.sub(cam, o)) / Math.max(rad, .1));
         int n = 40, m = 9;
         if (!dark) {
             double[][][] p = new double[n + 1][m + 1][];
@@ -242,7 +251,7 @@ public final class Fx {
                 double[] q = M3.v(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
                 p[i][j] = M3.add(o, M3.v(q[0] * rad, q[1] * rad * .62 + .05, q[2] * rad));
                 double nd = Math.abs(M3.dot(M3.norm(M3.v(q[0], q[1] / .62, q[2])), M3.norm(M3.sub(cam, p[i][j]))));
-                al[i][j] = (float) ((Math.pow(1 - nd, 2.5) * .75 + .05) * f);
+                al[i][j] = (float) ((Math.pow(1 - nd, 2.5) * .75 + .05) * f * inside);
             }
             for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) {
                 d.v(p[i][j], .05f, .95f, .25f, al[i][j]); d.v(p[i][j + 1], .05f, .95f, .25f, al[i][j + 1]);

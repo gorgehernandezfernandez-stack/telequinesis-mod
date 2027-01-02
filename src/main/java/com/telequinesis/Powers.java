@@ -162,7 +162,7 @@ public final class Powers {
         Net.power(p, on);
         sound(p.serverLevel(), p.position(), on ? ModStuff.WAKE.get() : ModStuff.SLEEP.get(), 1f, 1f);
         tell(p, Component.translatable(on ? "msg.telequinesis.on" : "msg.telequinesis.bye"));
-        p.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 14, 0.5, 0.8, 0.5, 0);
+        p.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 0.1, p.getZ(), 16, 0.8, 0.1, 0.8, 0);
     }
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent ev) {
