@@ -1,0 +1,1 @@
+7c31ba3cdb3fd021f6adf23c5d973c86ae07c37bdd21a5dd6666a675ea24dcc7  build/libs/telequinesis-1.20.1-3.2.0.jar

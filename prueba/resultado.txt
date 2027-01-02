@@ -1,0 +1,580 @@
+== inicio metal ==
+menu principal listo en 8 s
+OK   el mundo cargo (50 ticks)
+     (comando sin efecto: gamerule doDaylightCycle false)
+     (comando sin efecto: gamerule doMobSpawning false)
+     (comando sin efecto: gamerule doWeatherCycle false)
+     (comando sin efecto: gamerule sendCommandFeedback false)
+     (comando sin efecto: gamerule doMobLoot false)
+     (comando sin efecto: weather clear)
+     16 cuadros por segundo
+-- equipa el nucleo
+OK   vida de warden (500)
+OK   enciende el poder (0 ticks)
+OK   sin el nucleo magnetico M no hace nada
+OK   abre la telequinesis (0 ticks)
+-- m01-tele-poderes
+-- m01-tele-golem
+-- toca el iman
+OK   abre el magnetismo (1 ticks)
+OK   ahi espera su nucleo
+-- shift + clic lo equipa
+OK   nucleo magnetico equipado (1 ticks)
+-- m01-iman-1
+-- m01-iman-2
+-- cierra
+-- quiere MAG1
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   salen 30 cuchillas (0 ticks)
+OK   un clic avienta una
+OK   no se mueve la vida del mundo: el mob recibio el golpe
+     46 cuadros por segundo
+OK   m11: murieron todos (17 ticks)
+OK   dejandolo apretado salen todas (23 ticks)
+OK   m11: no queda nada en el aire ni en el piso (70 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   otra vez 30 (22 ticks)
+OK   m12: murieron
+OK   m12: no queda nada en el aire ni en el piso (84 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   30 para juntar (21 ticks)
+OK   se juntan en un pico (25 ticks)
+     61 cuadros por segundo
+OK   m14: atraviesa a los dos (10 ticks)
+OK   m14: no queda nada en el aire ni en el piso (57 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   m16: mueren los que estan a 15 (17 ticks)
+OK   el que esta a 21 bloques sigue vivo
+OK   m16: no queda nada en el aire ni en el piso (60 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+-- espera
+OK   m17: murieron (51 ticks)
+     63 cuadros por segundo
+OK   m17: no queda nada en el aire ni en el piso (61 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   jaula cerrada (4 ticks)
+-- donde esta
+OK   no puede salir
+OK   se abre (0 ticks)
+OK   ya camina
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   el meteoro queda listo (65 ticks)
+     63 cuadros por segundo
+OK   sigue creciendo mientras no suelte
+       ancho: 15.160000095367431
+OK   m27: cae y revienta (32 ticks)
+     bloques destruidos: 1991
+OK   deja un crater
+OK   m27: no queda nada en el aire ni en el piso (22 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   muro de 5 por 4 (9 ticks)
+OK   a dos bloques libres de el
+OK   lo baja (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (1 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   laminas arriba (2 ticks)
+-- vida antes
+OK   ni la explosion ni la flecha le hacen dano
+OK   adentro no camina
+OK   se bajan al soltar (1 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+     54 cuadros por segundo
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   m30: se lo lleva (37 ticks)
+OK   m30: no queda nada en el aire ni en el piso (26 ticks)
+-- listo otra vez
+       warden antes: 500.0 en (0.5, -60.0, 7.5), -1
+       warden a la mitad: 499.0 en (0.5, -60.0, 7.5), 724
+       warden despues: 176.0 en (0.5, -60.0, 7.5), -1
+OK   un warden aguanta, pero herido
+OK   y las laminas se abren (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   vuela (0 ticks)
+OK   deja de volar (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+-- suelta la camara
+       grados antes: 39.564556
+OK   un golpe y la mira se va con el
+     56 cuadros por segundo
+OK   se mueve y la mira lo sigue
+OK   con el boton apretado lo golpea hasta matarlo (6 ticks)
+-- voltea a proposito
+OK   si volteas, te suelta
+-- otra vez fija
+OK   m32: no queda nada en el aire ni en el piso (35 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+-- mira el piso
+OK   junto a una vaca no le mueve la mira
+-- otra vez fija
+-- quiere MAG2
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   lo agarra por la armadura (0 ticks)
+OK   se queda sin armadura (46 ticks)
+OK   las cuatro piezas caen al piso (o las recoge)
+OK   sigue agarrado
+OK   m25: ya sin armadura lo abre (31 ticks)
+OK   a uno sin armadura no lo agarra
+     57 cuadros por segundo
+OK   m25: no queda nada en el aire ni en el piso (55 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+     (comando sin efecto: difficulty hard)
+OK   escudo puesto (5 ticks)
+-- vida antes
+OK   nadie entra al escudo
+OK   nada le hizo dano
+       vida: 500.0
+OK   escudo fuera (0 ticks)
+     (comando sin efecto: difficulty normal)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   el bloque se vuelve cuchilla (3 ticks)
+OK   3 lingotes: 3 cuchillas (3 ticks)
+OK   le quita el hacha de la mano (3 ticks)
+OK   las avienta (13 ticks)
+OK   caen otra vez como objetos (65 ticks)
+       objetos: [1 iron_block, 1 gold_ingot, 1 gold_ingot, 1 gold_ingot, 1 iron_axe]
+OK   en el pasto no hay metal
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+     58 cuadros por segundo
+-- limpia
+OK   puerta de hierro: una cuchilla (3 ticks)
+OK   y no suelta otra puerta
+OK   se apaga (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+OK   al apagar vuelve a su inventario (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   4 lingotes: 4 cuchillas (3 ticks)
+OK   un pico de oro (25 ticks)
+OK   aventar y apagar a la vez (0 ticks)
+       lingotes: 4 en la mano, 0 en el piso
+OK   no se pierde ningun lingote (0 ticks)
+OK   ni se queda nada flotando
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   aparece la rueda (0 ticks)
+-- rueda
+OK   con la rueda del raton crece
+-- rueda
+OK   y con la misma letra tambien
+OK   lo arranca (12 ticks)
+OK   queda el hoyo
+OK   m23: los aplasta (12 ticks)
+OK   ya no hay pedazo
+OK   m23: no queda nada en el aire ni en el piso (41 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+-- quiere TELE
+-- apaga si hace falta
+-- suelta V
+     54 cuadros por segundo
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+OK   agarra al golem y sale su apartado (0 ticks)
+OK   se vuelve 30 picos (25 ticks)
+OK   m41: los mata con los picos (9 ticks)
+OK   m41: salen todos (32 ticks)
+OK   vuelve el apartado de antes (0 ticks)
+OK   golem 0: no queda nada en el aire ni en el piso (83 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   agarra al golem y sale su apartado (0 ticks)
+OK   se vuelve bola y la trae en la mano (31 ticks)
+OK   m42: aplasta a alguien (18 ticks)
+OK   vuelve el apartado de antes (0 ticks)
+     56 cuadros por segundo
+OK   golem 1: no queda nada en el aire ni en el piso (66 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   agarra al golem y sale su apartado (0 ticks)
+OK   m43: queda en piezas (39 ticks)
+OK   vuelve el apartado de antes (0 ticks)
+OK   golem 2: no queda nada en el aire ni en el piso (62 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   agarra al golem y sale su apartado (0 ticks)
+OK   m44: aplastado como lata (27 ticks)
+OK   vuelve el apartado de antes (0 ticks)
+OK   golem 3: no queda nada en el aire ni en el piso (43 ticks)
+-- quiere MAG2
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   una cuchilla para el viaje (3 ticks)
+-- quiere MAG1
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+     62 cuadros por segundo
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+OK   cruza al Nether con el meteoro a medias (45 ticks)
+OK   sigue vivo, con el poder prendido y sin meteoro
+OK   la cuchilla volvio a su inventario
+-- sin espera
+OK   alla tambien se forma (84 ticks)
+OK   y regresa (9 ticks)
+OK   con sus 500 de vida
+-- quiere MAG1
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+-- apaga
+-- suelta V
+OK   apagado (0 ticks)
+     37 cuadros por segundo
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: kill @e[type=!player])
+     (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+     (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+-- limpia
+OK   30 antes de apagar (21 ticks)
+-- quiere MAG2
+-- apaga si hace falta
+-- suelta V
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+OK   escudo antes de apagar (5 ticks)
+OK   al apagar se cae todo (0 ticks)
+OK   dos avisos: uno por poder
+OK   sin poder encendido sigue teniendo 500
+-- tecla del poder
+-- la suelta
+-- tecla del poder
+-- la suelta
+OK   encendido en el apartado que toca (0 ticks)
+     (comando sin efecto: clear @p)
+OK   con una cuchilla de hierro flotando (3 ticks)
+-- trae 300 de vida
+-- sale del End como lo hace el juego
+       vida: 301.0 de 500.0
+OK   al volver del End conserva nucleo y vida (0 ticks)
+OK   y la cuchilla que traia volvio a ser suya
+OK   pantalla de muerte (0 ticks)
+-- revive
+OK   revive con la vida llena (1 ticks)
+OK   y conserva el nucleo
+-- se quita los nucleos
+OK   sin nucleo vuelve a tener 20 (2 ticks)
+     en el piso: 191 pedazos, el que mas duro en el piso 2.0 s; 3386 manchas, la que mas duro 1.95 s
+OK   nada dura mas de 2 segundos en el piso
+== fin ==

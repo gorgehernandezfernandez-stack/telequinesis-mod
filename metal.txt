@@ -1,0 +1,834 @@
+Picked up JAVA_TOOL_OPTIONS: -Dprueba.modo=metal
+2027-01-02 11:15:34,173 main WARN Advanced terminal features are not available in this environment
+[11:15:34] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--username, Prueba, --version, 1.20.1-forge-47.4.32, --gameDir, /home/runner/work/telequinesis-mod/telequinesis-mod/mc, --assetsDir, /home/runner/work/telequinesis-mod/telequinesis-mod/mc/assets, --assetIndex, 5, --uuid, 00000000000000000000000000000000, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, 0, --xuid, 0, --userType, legacy, --versionType, release, --launchTarget, forgeclient, --fml.forgeVersion, 47.4.32, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --width, 854, --height, 480]
+[11:15:34] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[11:15:34] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/config/fml.toml is not correct. Correcting
+[11:15:34] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[11:15:34] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[11:15:34] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[11:15:34] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[11:15:34] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[11:15:34] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[11:15:34] [main/INFO] [EARLYDISPLAY/]: If this message is the only thing at the bottom of your log before a crash, you probably have a driver issue.
+
+Possible solutions:
+A) Make sure Minecraft is set to prefer high performance graphics in the OS and/or driver control panel
+B) Check for driver updates on the graphics brand's website
+C) Try reinstalling your graphics drivers
+D) If still not working after trying all of the above, ask for further help on the Forge forums or Discord
+
+You can safely ignore this message if the game starts up successfully.
+[11:15:35] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[11:15:35] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2388!/ Service=ModLauncher Env=CLIENT
+[11:15:35] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[11:15:36] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.32/fmlcore-1.20.1-47.4.32.jar is missing mods.toml file
+[11:15:36] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.32/javafmllanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[11:15:36] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.32/lowcodelanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[11:15:36] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.32/mclanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[11:15:36] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[11:15:37] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclient' with arguments [--version, 1.20.1-forge-47.4.32, --gameDir, /home/runner/work/telequinesis-mod/telequinesis-mod/mc, --assetsDir, /home/runner/work/telequinesis-mod/telequinesis-mod/mc/assets, --uuid, 00000000000000000000000000000000, --username, Prueba, --assetIndex, 5, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, 0, --xuid, 0, --userType, legacy, --versionType, release, --width, 854, --height, 480]
+[11:15:41] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 188 Datafixer optimizations took 249 milliseconds
+[11:15:43] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23150!/assets/.mcassetsroot' uses unexpected schema
+[11:15:43] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23150!/data/.mcassetsroot' uses unexpected schema
+[11:15:43] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[11:15:43] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Prueba
+[11:15:43] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.1 build 7
+[11:15:44] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.32, for MC 1.20.1 with MCP 20230612.114412
+[11:15:44] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.4.32 Initialized
+[PRUEBA] == inicio metal ==
+[11:15:45] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23105!/:?] {}
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23105!/:?] {}
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23105!/:?] {}
+	at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:19) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading}
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:553) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading,pl:accesstransformer:B}
+	at net.minecraft.client.main.Main.main(Main.java:182) ~[1.20.1-forge-47.4.32.jar:?] {re:classloading}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/accesstransformers/8.0.4/accesstransformers-8.0.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/antlr/antlr4-runtime/4.9.1/antlr4-runtime-4.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/eventbus/6.2.33/eventbus-6.2.33.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/electronwill/night-config/core/3.6.4/core-3.6.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/jline/jline-reader/3.12.1/jline-reader-3.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/jline/jline-terminal/3.12.1/jline-terminal-3.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarSelector/0.3.19/JarJarSelector-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarMetadata/0.3.19/JarJarMetadata-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarFileSystems/0.3.19/JarJarFileSystems-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/fmlloader/1.20.1-47.4.32/fmlloader-1.20.1-47.4.32.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/fmlearlydisplay/1.20.1-47.4.32/fmlearlydisplay-1.20.1-47.4.32.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/github/oshi/oshi-core/6.2.2/oshi-core-6.2.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/code/gson/gson/2.10/gson-2.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/ibm/icu/icu4j/71.1/icu4j-71.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/authlib/4.0.43/authlib-4.0.43.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-codec/commons-codec/1.15/commons-codec-1.15.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-buffer/4.1.82.Final/netty-buffer-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-codec/4.1.82.Final/netty-codec-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-common/4.1.82.Final/netty-common-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-handler/4.1.82.Final/netty-handler-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-resolver/4.1.82.Final/netty-resolver-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-classes-epoll/4.1.82.Final/netty-transport-classes-epoll-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-aarch_64.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-x86_64.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-unix-common/4.1.82.Final/netty-transport-native-unix-common-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport/4.1.82.Final/netty-transport-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/commons/commons-compress/1.21/commons-compress-1.21.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/httpcomponents/httpcore/4.4.15/httpcore-4.4.15.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/versions/1.20.1-forge-47.4.32/1.20.1-forge-47.4.32.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:307) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:467) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:409) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23105!/:?] {}
+	... 20 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:197) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:467) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:409) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:19) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading}
+		at net.minecraft.client.Minecraft.<init>(Minecraft.java:553) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading,pl:accesstransformer:B}
+		at net.minecraft.client.main.Main.main(Main.java:182) ~[1.20.1-forge-47.4.32.jar:?] {re:classloading}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+		at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+		at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:210) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:467) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:409) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:19) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading}
+		at net.minecraft.client.Minecraft.<init>(Minecraft.java:553) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading,pl:accesstransformer:B}
+		at net.minecraft.client.main.Main.main(Main.java:182) ~[1.20.1-forge-47.4.32.jar:?] {re:classloading}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+		at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+		at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/accesstransformers/8.0.4/accesstransformers-8.0.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/antlr/antlr4-runtime/4.9.1/antlr4-runtime-4.9.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/eventbus/6.2.33/eventbus-6.2.33.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/electronwill/night-config/core/3.6.4/core-3.6.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/jline/jline-reader/3.12.1/jline-reader-3.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/jline/jline-terminal/3.12.1/jline-terminal-3.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarSelector/0.3.19/JarJarSelector-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarMetadata/0.3.19/JarJarMetadata-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/JarJarFileSystems/0.3.19/JarJarFileSystems-0.3.19.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/fmlloader/1.20.1-47.4.32/fmlloader-1.20.1-47.4.32.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/minecraftforge/fmlearlydisplay/1.20.1-47.4.32/fmlearlydisplay-1.20.1-47.4.32.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/github/oshi/oshi-core/6.2.2/oshi-core-6.2.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/code/gson/gson/2.10/gson-2.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/ibm/icu/icu4j/71.1/icu4j-71.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/authlib/4.0.43/authlib-4.0.43.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-codec/commons-codec/1.15/commons-codec-1.15.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-buffer/4.1.82.Final/netty-buffer-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-codec/4.1.82.Final/netty-codec-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-common/4.1.82.Final/netty-common-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-handler/4.1.82.Final/netty-handler-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-resolver/4.1.82.Final/netty-resolver-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-classes-epoll/4.1.82.Final/netty-transport-classes-epoll-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-aarch_64.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-x86_64.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport-native-unix-common/4.1.82.Final/netty-transport-native-unix-common-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/io/netty/netty-transport/4.1.82.Final/netty-transport-4.1.82.Final.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/commons/commons-compress/1.21/commons-compress-1.21.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/httpcomponents/httpcore/4.4.15/httpcore-4.4.15.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-linux.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/libraries/org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar:/home/runner/work/telequinesis-mod/telequinesis-mod/mc/versions/1.20.1-forge-47.4.32/1.20.1-forge-47.4.32.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1145) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:281) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:467) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:409) ~[jna-5.12.1.jar%23121!/:5.12.1 (b0)] {}
+		at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23105!/:?] {}
+		at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:19) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading}
+		at net.minecraft.client.Minecraft.<init>(Minecraft.java:553) ~[client-1.20.1-20230612.114412-srg.jar%23150!/:?] {re:classloading,pl:accesstransformer:B}
+		at net.minecraft.client.main.Main.main(Main.java:182) ~[1.20.1-forge-47.4.32.jar:?] {re:classloading}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+		at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+		at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+		at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+[11:15:45] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/config/forge-client.toml is not correct. Correcting
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.alwaysSetupTerrainOffThread was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.experimentalForgeLightPipelineEnabled was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.showLoadWarnings was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.useCombinedDepthStencilAttachment was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.compressLanIPv6Addresses was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.calculateAllNormals was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.stabilizeDirectionGetNearest was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key client.allowMipmapLowering was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/config/telequinesis-common.toml is not correct. Correcting
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.romperBloques was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.agarrarJugadores was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.hoyoMaximo was corrected from null to its default, 24.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.autoapuntado was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.nucleoGratis was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.dano was corrected from null to its default, 1.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.gastoDeEnergia was corrected from null to its default, 1.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.velocidadDeVuelo was corrected from null to its default, 1.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.cuerpoResistente was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key poder.vida was corrected from null to its default, 500.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key sangre was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key sangre.mostrarSangre was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key sangre.cantidadDeSangre was corrected from null to its default, 1.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key sangre.segundosEnElPiso was corrected from null to its default, 2.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key sangre.salpicarPantalla was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cuadro was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cuadro.mostrarCuadro was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cuadro.cuadroALaIzquierda was corrected from null to its default, false. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cuadro.tamanoDelCuadro was corrected from null to its default, 1.0. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key visual was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key visual.temblorDeCamara was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key visual.brazosPrimeraPersona was corrected from null to its default, true. 
+[11:15:45] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key visual.deformarElAire was corrected from null to its default, true. 
+[11:15:45] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.0.06.hex, loading
+[11:15:47] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[11:15:47] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: UP_TO_DATE Current: 47.4.32 Target: null
+[11:15:49] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[11:15:49] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Failed to set real-time priority for thread: Operation not permitted (1)
+[11:15:49] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[11:15:49] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[11:15:50] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x0 minecraft:textures/atlas/particles.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[11:15:50] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[11:15:50] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[PRUEBA] menu principal listo en 8 s
+[11:15:54] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[11:15:54] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[11:15:55] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[11:15:55] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/telequinesis-mod/telequinesis-mod/mc/saves/prueba_metal/serverconfig/forge-server.toml is not correct. Correcting
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[11:15:55] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[11:15:56] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[11:15:57] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de aparición: 0 %
+[11:15:57] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de aparición: 0 %
+[11:15:57] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de aparición: 9 %
+[11:15:58] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de aparición: 19 %
+[11:15:58] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparando área de aparición: 62 %
+[11:15:58] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[11:15:58] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 2394 ms
+[11:15:59] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 5, from 10
+[11:15:59] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 5, from 0
+[11:15:59] [Render thread/WARN] [io.ne.ut.in.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[11:15:59] [Netty Local Client IO #0/INFO] [ne.mi.ne.NetworkHooks/]: Connected to a modded server.
+[11:15:59] [Server thread/INFO] [minecraft/PlayerList]: Prueba[local:E:2c7fd9e9] logged in with entity id 1 at (4.5, -60.0, 5.5)
+[11:15:59] [Server thread/INFO] [minecraft/MinecraftServer]: Prueba se conectó
+[11:16:01] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 2 advancements
+[PRUEBA] OK   el mundo cargo (50 ticks)
+[PRUEBA]      (comando sin efecto: gamerule doDaylightCycle false)
+[PRUEBA]      (comando sin efecto: gamerule doMobSpawning false)
+[PRUEBA]      (comando sin efecto: gamerule doWeatherCycle false)
+[PRUEBA]      (comando sin efecto: gamerule sendCommandFeedback false)
+[PRUEBA]      (comando sin efecto: gamerule doMobLoot false)
+[PRUEBA]      (comando sin efecto: weather clear)
+[PRUEBA]      16 cuadros por segundo
+[PRUEBA] -- equipa el nucleo
+[PRUEBA] OK   vida de warden (500)
+[PRUEBA] OK   enciende el poder (0 ticks)
+[PRUEBA] OK   sin el nucleo magnetico M no hace nada
+[PRUEBA] OK   abre la telequinesis (0 ticks)
+[PRUEBA] -- m01-tele-poderes
+[PRUEBA] -- m01-tele-golem
+[PRUEBA] -- toca el iman
+[PRUEBA] OK   abre el magnetismo (1 ticks)
+[PRUEBA] OK   ahi espera su nucleo
+[PRUEBA] -- shift + clic lo equipa
+[PRUEBA] OK   nucleo magnetico equipado (1 ticks)
+[PRUEBA] -- m01-iman-1
+[PRUEBA] -- m01-iman-2
+[PRUEBA] -- cierra
+[PRUEBA] -- quiere MAG1
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   salen 30 cuchillas (0 ticks)
+[PRUEBA] OK   un clic avienta una
+[PRUEBA] OK   no se mueve la vida del mundo: el mob recibio el golpe
+[PRUEBA]      46 cuadros por segundo
+[11:16:24] [Server thread/INFO] [minecraft/MinecraftServer]: Prueba ha conseguido el progreso [Cazamonstruos]
+[11:16:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Prueba ha conseguido el progreso [Cazamonstruos]
+[11:16:24] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[11:16:25] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[PRUEBA] OK   m11: murieron todos (17 ticks)
+[11:16:25] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[PRUEBA] OK   dejandolo apretado salen todas (23 ticks)
+[PRUEBA] OK   m11: no queda nada en el aire ni en el piso (70 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   otra vez 30 (22 ticks)
+[PRUEBA] OK   m12: murieron
+[PRUEBA] OK   m12: no queda nada en el aire ni en el piso (84 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   30 para juntar (21 ticks)
+[PRUEBA] OK   se juntan en un pico (25 ticks)
+[PRUEBA]      61 cuadros por segundo
+[11:16:45] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[PRUEBA] OK   m14: atraviesa a los dos (10 ticks)
+[PRUEBA] OK   m14: no queda nada en el aire ni en el piso (57 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   m16: mueren los que estan a 15 (17 ticks)
+[PRUEBA] OK   el que esta a 21 bloques sigue vivo
+[PRUEBA] OK   m16: no queda nada en el aire ni en el piso (60 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] -- espera
+[PRUEBA] OK   m17: murieron (51 ticks)
+[PRUEBA]      63 cuadros por segundo
+[PRUEBA] OK   m17: no queda nada en el aire ni en el piso (61 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   jaula cerrada (4 ticks)
+[PRUEBA] -- donde esta
+[PRUEBA] OK   no puede salir
+[PRUEBA] OK   se abre (0 ticks)
+[PRUEBA] OK   ya camina
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   el meteoro queda listo (65 ticks)
+[PRUEBA]      63 cuadros por segundo
+[PRUEBA] OK   sigue creciendo mientras no suelte
+[PRUEBA]        ancho: 15.160000095367431
+[PRUEBA] OK   m27: cae y revienta (32 ticks)
+[PRUEBA]      bloques destruidos: 1991
+[PRUEBA] OK   deja un crater
+[PRUEBA] OK   m27: no queda nada en el aire ni en el piso (22 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   muro de 5 por 4 (9 ticks)
+[PRUEBA] OK   a dos bloques libres de el
+[PRUEBA] OK   lo baja (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (1 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   laminas arriba (2 ticks)
+[PRUEBA] -- vida antes
+[PRUEBA] OK   ni la explosion ni la flecha le hacen dano
+[PRUEBA] OK   adentro no camina
+[PRUEBA] OK   se bajan al soltar (1 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA]      54 cuadros por segundo
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   m30: se lo lleva (37 ticks)
+[PRUEBA] OK   m30: no queda nada en el aire ni en el piso (26 ticks)
+[PRUEBA] -- listo otra vez
+[PRUEBA]        warden antes: 500.0 en (0.5, -60.0, 7.5), -1
+[PRUEBA]        warden a la mitad: 499.0 en (0.5, -60.0, 7.5), 724
+[PRUEBA]        warden despues: 176.0 en (0.5, -60.0, 7.5), -1
+[PRUEBA] OK   un warden aguanta, pero herido
+[PRUEBA] OK   y las laminas se abren (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   vuela (0 ticks)
+[PRUEBA] OK   deja de volar (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] -- suelta la camara
+[PRUEBA]        grados antes: 39.564556
+[PRUEBA] OK   un golpe y la mira se va con el
+[PRUEBA]      56 cuadros por segundo
+[PRUEBA] OK   se mueve y la mira lo sigue
+[PRUEBA] OK   con el boton apretado lo golpea hasta matarlo (6 ticks)
+[PRUEBA] -- voltea a proposito
+[PRUEBA] OK   si volteas, te suelta
+[PRUEBA] -- otra vez fija
+[PRUEBA] OK   m32: no queda nada en el aire ni en el piso (35 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] -- mira el piso
+[PRUEBA] OK   junto a una vaca no le mueve la mira
+[PRUEBA] -- otra vez fija
+[PRUEBA] -- quiere MAG2
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   lo agarra por la armadura (0 ticks)
+[PRUEBA] OK   se queda sin armadura (46 ticks)
+[PRUEBA] OK   las cuatro piezas caen al piso (o las recoge)
+[PRUEBA] OK   sigue agarrado
+[PRUEBA] OK   m25: ya sin armadura lo abre (31 ticks)
+[11:18:21] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[PRUEBA] OK   a uno sin armadura no lo agarra
+[PRUEBA]      57 cuadros por segundo
+[PRUEBA] OK   m25: no queda nada en el aire ni en el piso (55 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA]      (comando sin efecto: difficulty hard)
+[PRUEBA] OK   escudo puesto (5 ticks)
+[PRUEBA] -- vida antes
+[PRUEBA] OK   nadie entra al escudo
+[PRUEBA] OK   nada le hizo dano
+[PRUEBA]        vida: 500.0
+[PRUEBA] OK   escudo fuera (0 ticks)
+[PRUEBA]      (comando sin efecto: difficulty normal)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   el bloque se vuelve cuchilla (3 ticks)
+[PRUEBA] OK   3 lingotes: 3 cuchillas (3 ticks)
+[PRUEBA] OK   le quita el hacha de la mano (3 ticks)
+[PRUEBA] OK   las avienta (13 ticks)
+[PRUEBA] OK   caen otra vez como objetos (65 ticks)
+[PRUEBA]        objetos: [1 iron_block, 1 gold_ingot, 1 gold_ingot, 1 gold_ingot, 1 iron_axe]
+[PRUEBA] OK   en el pasto no hay metal
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA]      58 cuadros por segundo
+[PRUEBA] -- limpia
+[PRUEBA] OK   puerta de hierro: una cuchilla (3 ticks)
+[PRUEBA] OK   y no suelta otra puerta
+[PRUEBA] OK   se apaga (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] OK   al apagar vuelve a su inventario (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   4 lingotes: 4 cuchillas (3 ticks)
+[PRUEBA] OK   un pico de oro (25 ticks)
+[11:18:50] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 46 advancements
+[PRUEBA] OK   aventar y apagar a la vez (0 ticks)
+[PRUEBA]        lingotes: 4 en la mano, 0 en el piso
+[PRUEBA] OK   no se pierde ningun lingote (0 ticks)
+[PRUEBA] OK   ni se queda nada flotando
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   aparece la rueda (0 ticks)
+[PRUEBA] -- rueda
+[PRUEBA] OK   con la rueda del raton crece
+[PRUEBA] -- rueda
+[PRUEBA] OK   y con la misma letra tambien
+[PRUEBA] OK   lo arranca (12 ticks)
+[PRUEBA] OK   queda el hoyo
+[PRUEBA] OK   m23: los aplasta (12 ticks)
+[PRUEBA] OK   ya no hay pedazo
+[PRUEBA] OK   m23: no queda nada en el aire ni en el piso (41 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] -- quiere TELE
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA]      54 cuadros por segundo
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] OK   agarra al golem y sale su apartado (0 ticks)
+[PRUEBA] OK   se vuelve 30 picos (25 ticks)
+[PRUEBA] OK   m41: los mata con los picos (9 ticks)
+[PRUEBA] OK   m41: salen todos (32 ticks)
+[PRUEBA] OK   vuelve el apartado de antes (0 ticks)
+[PRUEBA] OK   golem 0: no queda nada en el aire ni en el piso (83 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   agarra al golem y sale su apartado (0 ticks)
+[PRUEBA] OK   se vuelve bola y la trae en la mano (31 ticks)
+[PRUEBA] OK   m42: aplasta a alguien (18 ticks)
+[PRUEBA] OK   vuelve el apartado de antes (0 ticks)
+[PRUEBA]      56 cuadros por segundo
+[PRUEBA] OK   golem 1: no queda nada en el aire ni en el piso (66 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   agarra al golem y sale su apartado (0 ticks)
+[PRUEBA] OK   m43: queda en piezas (39 ticks)
+[PRUEBA] OK   vuelve el apartado de antes (0 ticks)
+[PRUEBA] OK   golem 2: no queda nada en el aire ni en el piso (62 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   agarra al golem y sale su apartado (0 ticks)
+[PRUEBA] OK   m44: aplastado como lata (27 ticks)
+[PRUEBA] OK   vuelve el apartado de antes (0 ticks)
+[PRUEBA] OK   golem 3: no queda nada en el aire ni en el piso (43 ticks)
+[PRUEBA] -- quiere MAG2
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   una cuchilla para el viaje (3 ticks)
+[PRUEBA] -- quiere MAG1
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA]      62 cuadros por segundo
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[11:19:46] [Server thread/INFO] [minecraft/MinecraftServer]: Prueba ha conseguido el progreso [Tenemos que ir más profundo]
+[11:19:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Prueba ha conseguido el progreso [Tenemos que ir más profundo]
+[11:19:48] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2155ms or 43 ticks behind
+[11:19:48] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 74 advancements
+[11:19:48] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 76 advancements
+[PRUEBA] OK   cruza al Nether con el meteoro a medias (45 ticks)
+[11:19:48] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 76 advancements
+[PRUEBA] OK   sigue vivo, con el poder prendido y sin meteoro
+[PRUEBA] OK   la cuchilla volvio a su inventario
+[PRUEBA] -- sin espera
+[PRUEBA] OK   alla tambien se forma (84 ticks)
+[11:20:01] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[11:20:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[prueba_metal]'/minecraft:overworld
+[11:20:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[prueba_metal]'/minecraft:the_end
+[11:20:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[prueba_metal]'/minecraft:the_nether
+[PRUEBA] OK   y regresa (9 ticks)
+[PRUEBA] OK   con sus 500 de vida
+[PRUEBA] -- quiere MAG1
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] -- apaga
+[PRUEBA] -- suelta V
+[PRUEBA] OK   apagado (0 ticks)
+[PRUEBA]      37 cuadros por segundo
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: kill @e[type=!player])
+[PRUEBA]      (comando sin efecto: fill -14 -60 -14 14 -50 14 air)
+[PRUEBA]      (comando sin efecto: fill -14 -60 14 14 -50 34 air)
+[PRUEBA] -- limpia
+[PRUEBA] OK   30 antes de apagar (21 ticks)
+[PRUEBA] -- quiere MAG2
+[PRUEBA] -- apaga si hace falta
+[PRUEBA] -- suelta V
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA] OK   escudo antes de apagar (5 ticks)
+[PRUEBA] OK   al apagar se cae todo (0 ticks)
+[PRUEBA] OK   dos avisos: uno por poder
+[PRUEBA] OK   sin poder encendido sigue teniendo 500
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] -- tecla del poder
+[PRUEBA] -- la suelta
+[PRUEBA] OK   encendido en el apartado que toca (0 ticks)
+[PRUEBA]      (comando sin efecto: clear @p)
+[PRUEBA] OK   con una cuchilla de hierro flotando (3 ticks)
+[PRUEBA] -- trae 300 de vida
+[PRUEBA] -- sale del End como lo hace el juego
+[PRUEBA]        vida: 301.0 de 500.0
+[PRUEBA] OK   al volver del End conserva nucleo y vida (0 ticks)
+[PRUEBA] OK   y la cuchilla que traia volvio a ser suya
+[11:20:13] [Server thread/INFO] [minecraft/MinecraftServer]: Prueba murió
+[11:20:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Prueba murió
+[PRUEBA] OK   pantalla de muerte (0 ticks)
+[PRUEBA] -- revive
+[PRUEBA] OK   revive con la vida llena (1 ticks)
+[PRUEBA] OK   y conserva el nucleo
+[PRUEBA] -- se quita los nucleos
+[PRUEBA] OK   sin nucleo vuelve a tener 20 (2 ticks)
+[PRUEBA]      en el piso: 191 pedazos, el que mas duro en el piso 2.0 s; 3386 manchas, la que mas duro 1.95 s
+[PRUEBA] OK   nada dura mas de 2 segundos en el piso
+[PRUEBA] == fin ==
