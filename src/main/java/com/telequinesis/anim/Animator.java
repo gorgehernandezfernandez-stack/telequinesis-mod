@@ -38,7 +38,12 @@ public final class Animator {
         float still = 1f - clamp01(busy);
 
         if (in.guard > 0f) out.lerp(guarding(a, in), 0.85f * smooth(in.guard), Pose.LARM);
-        if (in.juggle > 0f) out.lerp(raising(a, in), smooth(in.juggle), Pose.RARM);
+        if (in.juggle > 0f) {
+            raising(a, in);
+            out.lerp(a, smooth(in.juggle), Pose.RARM);
+            // la otra descansa a un lado, salvo que camine o esté sosteniendo el escudo
+            out.lerp(a, smooth(in.juggle) * still * (1f - smooth(in.guard)), Pose.LARM);
+        }
         if (in.carry > 0f || in.carryBoth > 0f) {
             float w = smooth(Math.max(in.carry, in.carryBoth));
             carrying(a, in);
@@ -391,7 +396,7 @@ public final class Animator {
     private static Pose raising(Pose p, AnimInput in) {
         float s = sin(in.time * 0.06f);
         p.clear();
-        return p.rArm(-148f + 1.5f * s, 2f, 6f, -12f, 16f - 1.5f * s, 0.1f);
+        return p.rArm(-148f + 1.5f * s, 2f, 6f, -12f, 16f - 1.5f * s, 0.1f).lArm(2f + s, 2f, 7f, 8f, 12f, 0);
     }
 
     /** Algo enorme flotando arriba de él: un brazo (o los dos) lo aguanta desde abajo. */
