@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Todo lo del magnetismo, poder por poder, con teclas y clics de verdad. */
 final class GuionMetal {
-    private static final int R = GLFW.GLFW_KEY_R, Z = GLFW.GLFW_KEY_Z, X = GLFW.GLFW_KEY_X, C = GLFW.GLFW_KEY_C, G = GLFW.GLFW_KEY_G, B = GLFW.GLFW_KEY_B, M = GLFW.GLFW_KEY_M;
+    private static final int R = GLFW.GLFW_KEY_R, Z = GLFW.GLFW_KEY_Z, X = GLFW.GLFW_KEY_X, C = GLFW.GLFW_KEY_C, G = GLFW.GLFW_KEY_G, B = GLFW.GLFW_KEY_B, H = GLFW.GLFW_KEY_H, M = GLFW.GLFW_KEY_M;
 
     private final Director d;
     private final Guion g;
@@ -159,20 +159,21 @@ final class GuionMetal {
         moves();
         blades();
         gather();
-        shield();
         rain();
         cage();
-        forge();
-        uproot();
-        fly();
-        sect(Sect.MAG2);
-        d.shot("m20-cuadro-metal-2");
-        d.shots();
-        strip();
         meteor();
         wall();
         dome();
         bury();
+        fly();
+        fight();
+        sect(Sect.MAG2);
+        d.shot("m20-cuadro-metal-2");
+        d.shots();
+        strip();
+        shield();
+        forge();
+        uproot();
         golem();
         portal();
         rest();
@@ -387,18 +388,18 @@ final class GuionMetal {
         stage(0, 14);
         d.command("setblock 0 -60 5 iron_block");
         d.pause(6);
-        d.tap(G);
+        d.tap(X);
         d.until("el bloque se vuelve cuchilla", 40, () -> me().ammo() == 1 && block(0, -60, 5).isAir());
         d.shot("m19-de-bloque");
         d.shots();
         d.command("summon item 0.5 -59.5 5.5 {Item:{id:\"minecraft:gold_ingot\",Count:3b},PickupDelay:200}");
         d.pause(12);
-        d.tap(G);
+        d.tap(X);
         d.until("3 lingotes: 3 cuchillas", 40, () -> me().ammo() == 4);
         g.mob("vindicator", 0.5, 7.5, ",NoAI:1b,HandItems:[{id:\"iron_axe\",Count:1b},{}]");
         d.look(0, 6);
         d.pause(10);
-        d.tap(G);
+        d.tap(X);
         d.until("le quita el hacha de la mano", 40, () -> me().ammo() == 5 && first().getMainHandItem().isEmpty());
         d.pause(14);
         d.shot("m19-con-hacha");
@@ -410,7 +411,7 @@ final class GuionMetal {
         d.note("  objetos", () -> near(ItemEntity.class, 40).stream().map(i -> i.getItem().toString()).toList().toString());
         d.look(0, 30);
         d.pause(4);
-        d.tap(G);
+        d.tap(X);
         d.pause(12);
         d.check("en el pasto no hay metal", () -> me().ammo() <= 1);
         d.tap(R);
@@ -420,7 +421,7 @@ final class GuionMetal {
         stage(0, 1);
         d.command("setblock 0 -60 5 iron_door[half=lower]", "setblock 0 -59 5 iron_door[half=upper]");
         d.pause(6);
-        d.tap(G);
+        d.tap(X);
         d.until("puerta de hierro: una cuchilla", 40, () -> me().ammo() == 1 && block(0, -60, 5).isAir() && block(0, -59, 5).isAir());
         d.pause(8);
         d.check("y no suelta otra puerta", () -> near(ItemEntity.class, 40).isEmpty());
@@ -431,7 +432,7 @@ final class GuionMetal {
         stage(0, 14);
         d.command("summon item 0.5 -59.5 5.5 {Item:{id:\"minecraft:gold_ingot\",Count:4b},PickupDelay:200}");
         d.pause(12);
-        d.tap(G);
+        d.tap(X);
         d.until("4 lingotes: 4 cuchillas", 40, () -> me().ammo() == 4);
         d.pause(8);
         d.click(1);
@@ -479,20 +480,21 @@ final class GuionMetal {
     // ------------------------------------------------------------------ cruzar un portal a medio poder
 
     private void portal() {
-        sect(Sect.MAG1);
+        sect(Sect.MAG2);
         stage(0, 14);
         d.eyes();
         d.command("setblock 0 -60 5 iron_block");
         d.pause(6);
-        d.tap(G);
+        d.tap(X);
         d.until("una cuchilla para el viaje", 40, () -> me().ammo() == 1);
-        sect(Sect.MAG2);
+        sect(Sect.MAG1);
         d.look(0, -20);
         d.pause(4);
-        d.tap(Z);
+        d.hold(Z, true);
         d.pause(30);
         d.command("execute in minecraft:the_nether run tp @p 0.5 129 0.5");
         d.until("cruza al Nether con el meteoro a medias", 1200, () -> d.mc.level != null && d.mc.level.dimension() == Level.NETHER && d.mc.player != null && d.mc.screen == null);
+        d.hold(Z, false);
         d.pause(100);
         d.check("sigue vivo, con el poder prendido y sin meteoro", () -> sp().isAlive() && me() != null && me().active() && !me().meteor() && me().ammo() == 0);
         d.check("la cuchilla volvio a su inventario", () -> has(Items.IRON_BLOCK) == 1);
@@ -501,13 +503,13 @@ final class GuionMetal {
             PsiData.of(sp()).energy = 100f;
         }));
         d.pause(4);
-        d.tap(Z);
+        d.hold(Z, true);
         d.until("alla tambien se forma", 160, () -> me().meteor());
         d.shot("m46-nether");
         d.shots();
         d.look(0, 30);
         d.pause(4);
-        d.click(0);
+        d.hold(Z, false);
         d.pause(60);
         d.shot("m46-nether-despues");
         d.shots();
@@ -522,7 +524,7 @@ final class GuionMetal {
     private void uproot() {
         stage(0, 34);
         d.eyes();
-        d.tap(B);
+        d.tap(C);
         d.until("aparece la rueda", 20, Uproot::aiming);
         d.pause(10);
         d.shot("m21-rueda");
@@ -533,7 +535,7 @@ final class GuionMetal {
         d.shot("m21-rueda-grande");
         d.shots();
         d.wheel(3, -1);
-        d.tap(B);
+        d.tap(C);
         d.pause(8);
         d.check("y con la misma letra tambien", () -> Uproot.radius() == 3.5);
         d.cam(-6.4, -55.6, 7.2, 0.5, -58.8, 3.0);
@@ -638,7 +640,7 @@ final class GuionMetal {
     private void meteor() {
         stage(0, -30);
         d.eyes();
-        d.tap(Z);
+        d.hold(Z, true);
         d.pause(20);
         d.burst("m26-meteoro-ojos", 4, 18);
         d.until("el meteoro queda listo", 140, () -> me().meteor());
@@ -649,18 +651,27 @@ final class GuionMetal {
         d.pause(8);
         d.shot("m27-meteoro-listo");
         d.shots();
-        d.click(0);
+        d.pause(110);
+        d.shot("m27-meteoro-gigante");
+        d.check("sigue creciendo mientras no suelte", () -> Magnets.meteorWidth(d.mc.player.getId()) > 12);
+        d.note("  ancho", () -> Magnets.meteorWidth(d.mc.player.getId()));
+        d.eyes();
+        d.pause(4);
+        d.shot("m27-meteoro-gigante-ojos");
+        d.cam(-26, -46, 2, 0.5, -52, 16);
+        d.pause(4);
+        d.hold(Z, false);
         d.burst("m27-meteoro", 22, 4);
         d.until("m27: cae y revienta", 160, () -> g.alive() <= 0);
         d.shots();
         d.pause(4);
-        d.burst("m27-impacto", 3, 5);
+        d.burst("m27-impacto", 5, 6);
         d.shots();
         d.check("deja un crater", () -> {
             int n = 0;
             for (BlockPos p : BlockPos.betweenClosed(-9, -64, 8, 9, -61, 34)) if (sp().level().getBlockState(p).isAir()) n++;
             d.log("     bloques destruidos: " + n);
-            return n > 60;
+            return n > 400;
         });
         clear("m27");
         d.eyes();
@@ -677,8 +688,9 @@ final class GuionMetal {
     private void wall() {
         stage(0, 0);
         d.cam(-5.5, -57.0, -1.5, 0.5, -58.6, 3.0);
-        d.tap(X);
-        d.burst("m28-muro", 8, 2);
+        d.tap(B);
+        d.pause(3);
+        d.burst("m28-muro", 14, 1);
         d.until("muro de 5 por 4", 40, () -> plates() == 20);
         d.check("a dos bloques libres de el", () -> block(0, -60, 1).isAir() && block(0, -60, 2).isAir() && block(0, -60, 3).is(ModRegistry.PLATE.get()));
         d.shots();
@@ -688,7 +700,7 @@ final class GuionMetal {
         d.shots();
         d.command("summon arrow 0.5 -58.5 9.5 {Motion:[0.0,0.0,-1.8]}");
         d.pause(16);
-        d.tap(X);
+        d.tap(B);
         d.until("lo baja", 60, () -> plates() == 0);
     }
 
@@ -698,7 +710,7 @@ final class GuionMetal {
         stage(0, 0);
         d.cam(-3.6, -57.6, 4.4, 0.5, -58.8, 0.5);
         float[] before = new float[1];
-        d.hold(C, true);
+        d.hold(H, true);
         d.burst("m29-blindaje", 8, 2);
         d.until("laminas arriba", 30, () -> me().domed());
         d.shots();
@@ -717,9 +729,46 @@ final class GuionMetal {
         d.shots();
         d.check("adentro no camina", () -> sp().position().distanceTo(new Vec3(0.5, sp().getY(), 0.5)) < 0.8);
         d.hold(GLFW.GLFW_KEY_W, false);
-        d.hold(C, false);
+        d.hold(H, false);
         d.until("se bajan al soltar", 30, () -> !me().domed());
         d.pause(20);
+    }
+
+    // ------------------------------------------------------------------ pelear a golpes
+
+    private float off(LivingEntity e) {
+        Vec3 to = e.position().add(0, e.getBbHeight() * 0.6, 0).subtract(d.mc.player.getEyePosition()).normalize();
+        return (float) Math.toDegrees(Math.acos(Math.min(1, to.dot(d.mc.player.getLookAngle()))));
+    }
+
+    private void fight() {
+        stage(0, 20);
+        d.eyes();
+        d.command("summon ravager 3.5 -60 4.5 {Tags:[\"prueba\"],NoAI:1b,Health:100f}");
+        d.pause(10);
+        d.note("  grados antes", () -> off(first()));
+        d.click(0);
+        d.pause(10);
+        d.check("un golpe y la mira se va con el", () -> off(first()) < 8);
+        d.shot("m32-pelea");
+        d.command("tp @e[tag=prueba] -3.5 -60 2.5");
+        d.pause(2);
+        d.button(0, true);
+        d.pause(16);
+        d.check("se mueve y la mira lo sigue", () -> first() == null || off(first()) < 10);
+        d.shot("m32-pelea-2");
+        d.shots();
+        d.until("con el boton apretado lo golpea hasta matarlo", 160, () -> first() == null);
+        d.button(0, false);
+        clear("m32");
+        stage(0, 60);
+        d.command("summon cow 2.5 -60 0.5 {Tags:[\"prueba\"],NoAI:1b}");
+        d.pause(6);
+        float[] y = new float[1];
+        d.run("mira el piso", () -> y[0] = d.mc.player.getYRot());
+        d.click(0);
+        d.pause(10);
+        d.check("junto a una vaca no le mueve la mira", () -> Math.abs(d.mc.player.getYRot() - y[0]) < 0.5f);
     }
 
     // ------------------------------------------------------------------ sepultar
@@ -830,6 +879,7 @@ final class GuionMetal {
         stage(0, 0);
         d.tap(R);
         d.until("30 antes de apagar", 90, () -> me().ammo() == 30);
+        sect(Sect.MAG2);
         d.tap(Z);
         d.until("escudo antes de apagar", 40, () -> me().shielded());
         d.tap(GLFW.GLFW_KEY_V);
@@ -845,7 +895,7 @@ final class GuionMetal {
         d.command("clear @p", "setblock 0 -60 5 iron_block");
         d.look(0, 14);
         d.pause(6);
-        d.tap(G);
+        d.tap(X);
         d.until("con una cuchilla de hierro flotando", 40, () -> me().ammo() == 1);
         d.run("trae 300 de vida", () -> d.onServer(s -> sp().setHealth(300f)));
         d.pause(4);
@@ -858,7 +908,7 @@ final class GuionMetal {
         d.until("pantalla de muerte", 60, () -> d.mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
         d.run("revive", () -> d.mc.player.respawn());
         d.until("revive con la vida llena", 120, () -> d.mc.screen == null && d.mc.player != null && d.mc.player.isAlive() && d.mc.player.getMaxHealth() == 500f && d.mc.player.getHealth() == 500f);
-        d.check("y conserva el nucleo", () -> PsiData.of(sp()).hasPower() && PsiData.of(sp()).sect == Sect.MAG1);
+        d.check("y conserva el nucleo", () -> PsiData.of(sp()).hasPower() && PsiData.of(sp()).sect == Sect.MAG2);
         d.run("se quita los nucleos", () -> d.onServer(s -> {
             PsiData.of(sp()).items.setStackInSlot(PsiData.SOCKET, ItemStack.EMPTY);
             PsiData.of(sp()).items.setStackInSlot(PsiData.METAL + PsiData.SOCKET, ItemStack.EMPTY);
