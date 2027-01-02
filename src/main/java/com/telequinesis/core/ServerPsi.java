@@ -146,7 +146,7 @@ public final class ServerPsi {
             return;
         }
         // son dos poderes aparte: lo que traía con uno se suelta; el vuelo sigue
-        release();
+        dropAll();
         data.sect = Sect.MAG1;
         anim(ClipId.ATTRACT);
         sound(ModRegistry.S_RING.get(), 0.7f, 1f);
@@ -285,12 +285,12 @@ public final class ServerPsi {
     }
 
     private void stopAll() {
-        release();
+        dropAll();
         setFlying(false);
     }
 
     /** Suelta todo, menos el vuelo. */
-    private void release() {
+    private void dropAll() {
         cancelAct();
         letGo();
         headKey = false;
