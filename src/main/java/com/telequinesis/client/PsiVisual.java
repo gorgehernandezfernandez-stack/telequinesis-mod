@@ -70,6 +70,8 @@ public final class PsiVisual {
 
     public boolean active() { return flag(S2CState.ACTIVE); }
     public boolean hasPower() { return flag(S2CState.POWER); }
+    public boolean hasMind() { return flag(S2CState.MIND); }
+    public boolean hasIron() { return flag(S2CState.IRON); }
     public boolean flying() { return active() && flag(S2CState.FLYING); }
     public boolean turboOn() { return flying() && flag(S2CState.TURBO); }
     public boolean exhausted() { return flag(S2CState.EXHAUSTED); }

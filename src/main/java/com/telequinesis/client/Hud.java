@@ -71,7 +71,7 @@ public class Hud implements IGuiOverlay {
             Draw2D.texture(g, VIGNETTE, 0, 0, width, height, 0, 0, 256, 256, 256, 256, Config.BLOOD.get() ? 0x5A0A0A : 0x101418, force * (0.55f + 0.35f * beat));
         }
         if (show > 0.02f && Config.LIST.get() && !(mc.screen instanceof PowerScreen)) list(g, mc.font, v, pt, show, width, height);
-        if (off > 0.02f && show < 0.3f && Config.LIST.get()) hint(g, mc.font, off, width, height);
+        if (off > 0.02f && show < 0.3f && Config.LIST.get()) hint(g, mc.font, v, off, width, height);
         if (show <= 0.02f) return;
         if (HOLD.get(pt) > 0.02f) target(g, mc, v, pt, HOLD.get(pt), width, height);
     }
@@ -106,13 +106,13 @@ public class Hud implements IGuiOverlay {
         g.pose().scale(0.75f, 0.75f, 1f);
         g.drawString(font, Component.translatable(sect.nameKey()), 0, 0, Draw2D.argb(0.92f * show, 0xFFFFFF), false);
         // cuál apartado es y con qué letra se pasa al que sigue
-        if (sect != Sect.GOLEM) {
+        if (sect.metal()) {
             String next = Keys.text(Keys.NEXT);
             int w = Math.max(11, font.width(next) + 5), x = (int) ((WIDTH - 12) / 0.75f) - w;
             Draw2D.keycap(g, font, next, x, -2, 0.3f, show);
-            for (int i = 0; i < Sect.PICK; i++) {
-                int px = x - 6 * (Sect.PICK - i) - 1;
-                g.fill(px, 2, px + 4, 6, Draw2D.argb((i == sect.ordinal() ? 0.95f : 0.28f) * show, 0xFFFFFF));
+            for (int i = 0; i < 2; i++) {
+                int px = x - 6 * (2 - i) - 1;
+                g.fill(px, 2, px + 4, 6, Draw2D.argb((i == sect.ordinal() - Sect.MAG1.ordinal() ? 0.95f : 0.28f) * show, 0xFFFFFF));
             }
         }
         g.pose().popPose();
@@ -179,10 +179,19 @@ public class Hud implements IGuiOverlay {
         g.pose().popPose();
     }
 
-    /** Con el poder apagado: recordatorio de cómo encenderlo. */
-    private static void hint(GuiGraphics g, Font font, float show, int width, int height) {
-        String key = Keys.text(Keys.POWER), s = Component.translatable("hud.telequinesis.wake").getString();
-        int w = Math.max(11, font.width(key) + 5) + font.width(s) + 14, x = Config.LIST_LEFT.get() ? 5 : width - 5 - w, y = (int) ((height - 17) * 0.42f);
+    /** Con todo apagado: con qué letra se enciende cada poder que trae equipado. */
+    private static void hint(GuiGraphics g, Font font, PsiVisual v, float show, int width, int height) {
+        int y = (int) ((height - 17) * 0.42f);
+        if (v.hasMind()) {
+            hint(g, font, Keys.text(Keys.POWER), "power.telequinesis.mind", y, show, width);
+            y += 19;
+        }
+        if (v.hasIron()) hint(g, font, Keys.text(Keys.NEXT), "power.telequinesis.iron", y, show, width);
+    }
+
+    private static void hint(GuiGraphics g, Font font, String key, String name, int y, float show, int width) {
+        String s = Component.translatable(name).getString();
+        int w = Math.max(11, font.width(key) + 5) + font.width(s) + 14, x = Config.LIST_LEFT.get() ? 5 : width - 5 - w;
         Draw2D.glass(g, x, y, w, 17, show * 0.8f);
         int kw = Draw2D.keycap(g, font, key, x + 4, y + 3, 0.4f, show);
         g.drawString(font, s, x + kw + 9, y + 5, Draw2D.argb(0.85f * show, 0xFFFFFF), false);

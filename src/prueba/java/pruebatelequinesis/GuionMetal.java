@@ -4,6 +4,7 @@ import com.telequinesis.ModRegistry;
 import com.telequinesis.client.gore.GoreEngine;
 import com.telequinesis.client.mag.Magnets;
 import com.telequinesis.client.mag.Uproot;
+import com.telequinesis.client.gui.PowerScreen;
 import com.telequinesis.core.Ability;
 import com.telequinesis.core.PsiData;
 import com.telequinesis.core.Sect;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,16 +61,36 @@ final class GuionMetal {
     }
 
     /** Pasa de apartado hasta llegar al que se pide. */
+    /** El apartado en el que se quiere estar: V y M no recuerdan, siempre empiezan por el primero. */
+    private Sect want = Sect.TELE;
+
     private void sect(Sect s) {
+        d.run("quiere " + s, () -> want = s);
+        d.pause(1);
+        // de la telequinesis se llega con M; para regresar a ella hay que apagar
+        d.run("apaga si hace falta", () -> {
+            if (s == Sect.TELE && me().active() && me().sect().metal()) d.press(GLFW.GLFW_KEY_V, true);
+        });
+        d.pause(2);
+        d.run("suelta V", () -> d.press(GLFW.GLFW_KEY_V, false));
+        d.pause(6);
+        wake();
+    }
+
+    private void wake() {
         for (int i = 0; i < 2; i++) {
-            d.run("hacia " + s, () -> {
-                if (me().sect() != s) d.press(M, true);
+            d.run("tecla del poder", () -> {
+                if (want.metal() && (!me().active() || me().sect() != want)) d.press(M, true);
+                if (!want.metal() && !me().active()) d.press(GLFW.GLFW_KEY_V, true);
             });
             d.pause(2);
-            d.run("suelta M", () -> d.press(M, false));
+            d.run("la suelta", () -> {
+                d.press(M, false);
+                d.press(GLFW.GLFW_KEY_V, false);
+            });
             d.pause(8);
         }
-        d.until("apartado " + s, 20, () -> me().sect() == s);
+        d.until("encendido en el apartado que toca", 20, () -> me().active() && me().sect() == want);
     }
 
     /** Terreno parejo y vacío, con todo apagado menos el poder. */
@@ -79,8 +101,7 @@ final class GuionMetal {
         d.run("suelta V", () -> d.press(GLFW.GLFW_KEY_V, false));
         d.until("apagado", 20, () -> !me().active());
         d.pause(2);
-        d.tap(GLFW.GLFW_KEY_V);
-        d.until("prendido otra vez", 20, () -> me().active());
+        wake();
         d.command("clear @p", "kill @e[type=!player]", "fill -14 -64 -14 14 -61 14 dirt", "fill -14 -61 -14 14 -61 14 grass_block", "fill -14 -60 -14 14 -50 14 air",
                 "fill -14 -64 14 14 -61 34 dirt", "fill -14 -61 14 14 -61 34 grass_block", "fill -14 -60 14 14 -50 34 air", "tp @p 0.5 -60 0.5 " + yaw + " " + pitch);
         d.look(yaw, pitch);
@@ -110,19 +131,23 @@ final class GuionMetal {
         d.pause(40);
         d.shot("m00-mente-y-vida");
         d.shots();
+        d.tap(M);
+        d.pause(8);
+        d.check("sin el nucleo magnetico M no hace nada", () -> me().active() && me().sect() == Sect.TELE);
         d.tap(GLFW.GLFW_KEY_K);
-        d.until("abre el apartado", 60, () -> d.mc.screen != null);
+        d.until("abre la telequinesis", 60, () -> d.mc.screen instanceof PowerScreen s && !s.getMenu().metal);
+        hoja("m01-tele-poderes", 97 + 20, 10);
+        hoja("m01-tele-golem", 97 + 76, 10);
+        d.run("toca el iman", () -> toca(211 + 30, 10));
+        d.until("abre el magnetismo", 60, () -> d.mc.screen instanceof PowerScreen s && s.getMenu().metal);
         d.pause(6);
-        for (int i = 0; i < 4; i++) {
-            int n = i;
-            d.run("hoja " + i, () -> {
-                double x = d.mc.getWindow().getGuiScaledWidth() / 2.0 - 128 + 97 + 38 * n + 10, y = d.mc.getWindow().getGuiScaledHeight() / 2.0 - 116 + 10;
-                d.mc.screen.mouseClicked(x, y, 0);
-            });
-            d.pause(3);
-            d.shot("m01-hoja-" + i);
-            d.shots();
-        }
+        d.check("ahi espera su nucleo", () -> ((PowerScreen) d.mc.screen).getMenu().altarFull() && !((PowerScreen) d.mc.screen).getMenu().equipped());
+        d.shot("m01-iman-sin-equipar");
+        d.shots();
+        d.run("shift + clic lo equipa", () -> d.mc.gameMode.handleInventoryMouseClick(d.mc.player.containerMenu.containerId, 0, 0, ClickType.QUICK_MOVE, d.mc.player));
+        d.until("nucleo magnetico equipado", 40, () -> PsiData.of(sp()).has(true) && PsiData.of(sp()).has(false) && me().hasIron());
+        hoja("m01-iman-1", 97 + 20, 10);
+        hoja("m01-iman-2", 97 + 76, 10);
         d.run("cierra", () -> d.mc.player.closeContainer());
         d.pause(6);
 
@@ -422,8 +447,18 @@ final class GuionMetal {
         d.note("  lingotes", () -> has(Items.GOLD_INGOT) + " en la mano, " + near(ItemEntity.class, 60).size() + " en el piso");
         d.until("no se pierde ningun lingote", 160, () -> has(Items.GOLD_INGOT) + near(ItemEntity.class, 90).stream().mapToInt(i -> i.getItem().getCount()).sum() == 4);
         d.check("ni se queda nada flotando", () -> Magnets.counts()[0] == 0);
-        d.tap(GLFW.GLFW_KEY_V);
-        d.until("prende de nuevo", 20, () -> me().active());
+        wake();
+    }
+
+    private void toca(double x, double y) {
+        d.mc.screen.mouseClicked(d.mc.getWindow().getGuiScaledWidth() / 2 - 128 + x, d.mc.getWindow().getGuiScaledHeight() / 2 - 116 + y, 0);
+    }
+
+    private void hoja(String foto, double x, double y) {
+        d.run(foto, () -> toca(x, y));
+        d.pause(3);
+        d.shot(foto);
+        d.shots();
     }
 
     private int has(Item i) {
@@ -433,8 +468,7 @@ final class GuionMetal {
     private void off() {
         d.tap(GLFW.GLFW_KEY_V);
         d.until("se apaga", 30, () -> !me().active());
-        d.tap(GLFW.GLFW_KEY_V);
-        d.until("se prende", 30, () -> me().active());
+        wake();
     }
 
     // ------------------------------------------------------------------ cruzar un portal a medio poder
@@ -796,11 +830,11 @@ final class GuionMetal {
         d.tap(GLFW.GLFW_KEY_V);
         d.until("al apagar se cae todo", 30, () -> !me().active() && Magnets.counts()[0] == 0 && !me().shielded());
         d.pause(4);
+        d.check("dos avisos: uno por poder", () -> me().hasMind() && me().hasIron());
         d.shot("m50-apagado");
         d.shots();
         d.check("sin poder encendido sigue teniendo 500", () -> d.mc.player.getMaxHealth() == 500f);
-        d.tap(GLFW.GLFW_KEY_V);
-        d.until("otra vez prendido", 30, () -> me().active());
+        wake();
         d.command("clear @p", "setblock 0 -60 5 iron_block");
         d.look(0, 14);
         d.pause(6);
@@ -818,7 +852,10 @@ final class GuionMetal {
         d.run("revive", () -> d.mc.player.respawn());
         d.until("revive con la vida llena", 120, () -> d.mc.screen == null && d.mc.player != null && d.mc.player.isAlive() && d.mc.player.getMaxHealth() == 500f && d.mc.player.getHealth() == 500f);
         d.check("y conserva el nucleo", () -> PsiData.of(sp()).hasPower() && PsiData.of(sp()).sect == Sect.MAG1);
-        d.run("se quita el nucleo", () -> d.onServer(s -> PsiData.of(sp()).items.setStackInSlot(PsiData.SOCKET, ItemStack.EMPTY)));
+        d.run("se quita los nucleos", () -> d.onServer(s -> {
+            PsiData.of(sp()).items.setStackInSlot(PsiData.SOCKET, ItemStack.EMPTY);
+            PsiData.of(sp()).items.setStackInSlot(PsiData.METAL + PsiData.SOCKET, ItemStack.EMPTY);
+        }));
         d.until("sin nucleo vuelve a tener 20", 40, () -> d.mc.player.getMaxHealth() == 20f && d.mc.player.getHealth() == 20f);
         d.shot("m51-normal");
         d.shots();

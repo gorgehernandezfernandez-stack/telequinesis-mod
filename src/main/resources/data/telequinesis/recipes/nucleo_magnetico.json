@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AFA",
+    "FEF",
+    "AFA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:iron_ingot" },
+    "F": { "item": "telequinesis:fragmento" },
+    "E": { "item": "minecraft:compass" }
+  },
+  "result": { "item": "telequinesis:nucleo_magnetico" }
+}

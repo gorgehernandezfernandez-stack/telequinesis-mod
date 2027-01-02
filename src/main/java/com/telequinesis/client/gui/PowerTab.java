@@ -13,15 +13,18 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Pestaña que aparece junto al inventario y abre el apartado de poderes. */
+/** Pestaña que aparece junto al inventario y abre un poder; cada uno tiene la suya con su icono. */
 public class PowerTab extends AbstractButton {
     private final AbstractContainerScreen<?> screen;
-    private final ItemStack icon = new ItemStack(ModRegistry.CORE.get());
+    private final boolean metal;
+    private final ItemStack icon;
 
-    public PowerTab(AbstractContainerScreen<?> screen) {
-        super(0, 0, 26, 24, Component.translatable("screen.telequinesis.title"));
+    public PowerTab(AbstractContainerScreen<?> screen, boolean metal) {
+        super(0, 0, 26, 24, Component.translatable(metal ? "power.telequinesis.iron" : "power.telequinesis.mind"));
         this.screen = screen;
-        setTooltip(Tooltip.create(Component.translatable("screen.telequinesis.tab")));
+        this.metal = metal;
+        icon = new ItemStack(ModRegistry.core(metal));
+        setTooltip(Tooltip.create(getMessage()));
         follow();
     }
 
@@ -29,16 +32,16 @@ public class PowerTab extends AbstractButton {
     private void follow() {
         if (screen instanceof CreativeModeInventoryScreen) {
             setX(screen.getGuiLeft() - 25);
-            setY(screen.getGuiTop() + 8);
+            setY(screen.getGuiTop() + (metal ? 34 : 8));
         } else {
-            setX(screen.getGuiLeft() + 6);
+            setX(screen.getGuiLeft() + (metal ? 34 : 6));
             setY(screen.getGuiTop() - 23);
         }
     }
 
     @Override
     public void onPress() {
-        Net.send(Action.OPEN_MENU);
+        Net.send(Action.OPEN_MENU, metal ? 1 : 0);
     }
 
     @Override

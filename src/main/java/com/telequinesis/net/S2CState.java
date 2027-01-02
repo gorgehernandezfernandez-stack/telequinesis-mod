@@ -18,7 +18,9 @@ public record S2CState(int entity, int flags, float energy, int held, float mass
             /** Lo agarrado trae armadura que se le puede arrancar. */
             STRIP = 1024,
             /** Está en alguno de los apartados del magnetismo. */
-            MAGNET = 2048;
+            MAGNET = 2048,
+            /** Qué núcleos trae equipados. */
+            MIND = 4096, IRON = 8192;
 
     public boolean has(int flag) {
         return (flags & flag) != 0;
