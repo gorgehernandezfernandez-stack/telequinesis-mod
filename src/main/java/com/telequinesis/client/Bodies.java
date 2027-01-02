@@ -114,7 +114,7 @@ public final class Bodies {
                 double step = c.vy;
                 AABB box = new AABB(c.x - .2, c.y, c.z - .2, c.x + .2, c.y + .3, c.z + .2);
                 if (level.noCollision(box.expandTowards(0, step, 0))) c.y += step;
-                else { c.land = true; c.vy = 0; c.y = Math.floor(c.y * 16) / 16; }
+                else { if (!c.land) play(level, c.x, c.y, c.z, com.telequinesis.ModStuff.FLESH.get(), 1f, .8f); c.land = true; c.vy = 0; c.y = Math.floor(c.y * 16) / 16; }
                 if (c.land) c.tilt = Math.min(1, c.tilt + .1);
             }
             if (c.age < 34) Fx.blood(c.x, c.y + M3.mix(c.hasHead ? 1.3 : .6, .25, c.tilt), c.z, 0, 1, 0, c.age < 14 ? 5 : 1, c.age < 14 ? .2 : .08, c.bone);
@@ -125,6 +125,7 @@ public final class Bodies {
                 if (!level.noCollision(h.move(c.hvx, 0, c.hvz))) { c.hvx *= -.3; c.hvz *= -.3; }
                 if (level.noCollision(h.move(0, c.hvy, 0))) c.hy += c.hvy;
                 else {
+                    if (c.hvy < -.1) play(level, c.hx, c.hy, c.hz, com.telequinesis.ModStuff.THUD.get(), .7f, 1.5f);
                     c.hvy *= -.3; c.hvx *= .5; c.hvz *= .5;
                     if (Math.abs(c.hvy) < .05) { c.headRest = true; c.roll = Math.rint(c.roll / (Math.PI / 2)) * Math.PI / 2; }
                 }
@@ -134,6 +135,9 @@ public final class Bodies {
         }
     }
 
+    private static void play(ClientLevel l, double x, double y, double z, net.minecraft.sounds.SoundEvent s, float vol, float pitch) {
+        l.playLocalSound(x, y, z, s, net.minecraft.sounds.SoundSource.PLAYERS, vol, pitch, false);
+    }
     private static void setup(EntityModel m, LivingEntity e, float pt) {
         m.young = e.isBaby(); m.riding = false; m.attackTime = 0;
         m.prepareMobModel(e, 0, 0, pt);

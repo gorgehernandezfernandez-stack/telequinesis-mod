@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="telequinesis"
-version="0.1.0"
+version="0.2.0"
 displayName="Telequinesis"
 description='''Poderes de telequinesis verde con negro. Version de prueba: R (agarrar, aventar, arrancar) y B (onda expansiva).'''
 [[dependencies.telequinesis]]

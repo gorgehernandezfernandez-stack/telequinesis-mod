@@ -1,6 +1,9 @@
-TELEQUINESIS 0.1.0 (prueba) - Minecraft 1.20.1, Forge 47.3.0
+TELEQUINESIS 0.2.0 (prueba) - Minecraft 1.20.1, Forge 47.3.0
+
+Orbe Telequinetico (pestana "Poderes de Telequinesis"): clic derecho enciende el poder
 
 R               agarrar / soltar
+Rueda           alejar / acercar (con alguien agarrado)
 Clic derecho    aventar (con alguien agarrado)
 Clic izquierdo  arrancar la cabeza (con alguien agarrado)
 B               onda expansiva

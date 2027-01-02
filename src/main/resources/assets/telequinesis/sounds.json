@@ -1,0 +1,110 @@
+{
+ "agarre": {
+  "subtitle": "subtitles.telequinesis.agarre",
+  "sounds": [
+   "telequinesis:agarre"
+  ]
+ },
+ "arrancar": {
+  "subtitle": "subtitles.telequinesis.arrancar",
+  "sounds": [
+   "telequinesis:arrancar"
+  ]
+ },
+ "carne": {
+  "subtitle": "subtitles.telequinesis.carne",
+  "sounds": [
+   "telequinesis:carne"
+  ]
+ },
+ "choque": {
+  "subtitle": "subtitles.telequinesis.choque",
+  "sounds": [
+   "telequinesis:choque"
+  ]
+ },
+ "despertar": {
+  "subtitle": "subtitles.telequinesis.despertar",
+  "sounds": [
+   "telequinesis:despertar"
+  ]
+ },
+ "dormir": {
+  "subtitle": "subtitles.telequinesis.dormir",
+  "sounds": [
+   "telequinesis:dormir"
+  ]
+ },
+ "empuje": {
+  "subtitle": "subtitles.telequinesis.empuje",
+  "sounds": [
+   "telequinesis:empuje"
+  ]
+ },
+ "esfuerzo": {
+  "subtitle": "subtitles.telequinesis.esfuerzo",
+  "sounds": [
+   "telequinesis:esfuerzo"
+  ]
+ },
+ "estampido": {
+  "subtitle": "subtitles.telequinesis.estampido",
+  "sounds": [
+   "telequinesis:estampido"
+  ]
+ },
+ "golpe": {
+  "subtitle": "subtitles.telequinesis.golpe",
+  "sounds": [
+   "telequinesis:golpe"
+  ]
+ },
+ "hueso": {
+  "subtitle": "subtitles.telequinesis.hueso",
+  "sounds": [
+   "telequinesis:hueso"
+  ]
+ },
+ "impacto": {
+  "subtitle": "subtitles.telequinesis.impacto",
+  "sounds": [
+   "telequinesis:impacto"
+  ]
+ },
+ "lanzar": {
+  "subtitle": "subtitles.telequinesis.lanzar",
+  "sounds": [
+   "telequinesis:lanzar"
+  ]
+ },
+ "presion": {
+  "subtitle": "subtitles.telequinesis.presion",
+  "sounds": [
+   "telequinesis:presion"
+  ]
+ },
+ "salpicar": {
+  "subtitle": "subtitles.telequinesis.salpicar",
+  "sounds": [
+   "telequinesis:salpicar"
+  ]
+ },
+ "seleccion": {
+  "subtitle": "subtitles.telequinesis.seleccion",
+  "sounds": [
+   "telequinesis:seleccion"
+  ]
+ },
+ "sostener": {
+  "subtitle": "subtitles.telequinesis.sostener",
+  "sounds": [
+   "telequinesis:sostener"
+  ]
+ },
+ "vuelo": {
+  "subtitle": "subtitles.telequinesis.vuelo",
+  "sounds": [
+   "telequinesis:vuelo"
+  ]
+ }
+}

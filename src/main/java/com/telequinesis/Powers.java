@@ -4,6 +4,7 @@ import com.telequinesis.anim.Act;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,7 +55,9 @@ import java.util.UUID;
 public final class Powers {
     // ======= NUMEROS QUE SE PUEDEN CAMBIAR =======
     static final double GRAB_RANGE = 15;      // alcance para agarrar
-    static final double HOLD_DISTANCE = 5;    // a cuantos bloques flota el mob
+    static final double HOLD_DISTANCE = 5;    // a cuantos bloques flota el mob al agarrarlo
+    static final double HOLD_MIN = 2, HOLD_MAX = 15, SCROLL_STEP = 1; // con la rueda del mouse
+    static final float GRAB_FAST = 2.25f, GRAB_SLOW = 1f; // un agarre rapido, uno lento, y asi
     static final double THROW_DISTANCE = 20;  // distancia maxima al aventar
     static final double THROW_SPEED = 1.5;    // bloques por tick
     static final float CRASH_DAMAGE = 14;     // dano al estrellarse
@@ -69,7 +72,9 @@ public final class Powers {
 
     private static final class Session {
         Act act;
-        int tick;
+        int tick, hitAt;
+        float speed = 1;
+        double dist = HOLD_DISTANCE;
         boolean holding;
         LivingEntity target;
     }
@@ -82,6 +87,7 @@ public final class Powers {
     }
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final Set<UUID> SLOW_NEXT = new HashSet<>();
     private static final Map<UUID, Long> COOLDOWN = new HashMap<>();
     private static final List<Thrown> THROWN = new ArrayList<>();
     private static final List<Shock> SHOCKS = new ArrayList<>();
@@ -91,6 +97,10 @@ public final class Powers {
     // ---------- botones ----------
     static void input(ServerPlayer p, int key) {
         if (!p.isAlive() || p.isSpectator()) return;
+        if (!isOn(p)) {
+            if (key == Net.KEY_GRAB || key == Net.KEY_WAVE) tell(p, Component.translatable("msg.telequinesis.off"));
+            return;
+        }
         Session s = SESSIONS.get(p.getUUID());
         boolean holding = s != null && s.act == Act.GRAB && s.holding;
         switch (key) {
@@ -98,12 +108,25 @@ public final class Powers {
                 if (holding) start(p, s, Act.RELEASE);
                 else if (s == null) {
                     LivingEntity t = findTarget(p);
-                    if (t == null) { tell(p, Component.translatable("msg.telequinesis.none")); return; }
+                    if (t == null) {
+                        tell(p, Component.translatable("msg.telequinesis.none"));
+                        sound(p.serverLevel(), p.position(), ModStuff.TICK.get(), 0.6f, 0.5f);
+                        return;
+                    }
                     s = new Session();
                     s.target = t;
                     SESSIONS.put(p.getUUID(), s);
+                    boolean slowTurn = SLOW_NEXT.remove(p.getUUID());
+                    if (!slowTurn) SLOW_NEXT.add(p.getUUID());
+                    s.speed = slowTurn ? GRAB_SLOW : GRAB_FAST;
                     start(p, s, Act.GRAB);
                 }
+            }
+            case Net.KEY_FAR, Net.KEY_NEAR -> {
+                if (!holding) return;
+                double was = s.dist;
+                s.dist = Math.max(HOLD_MIN, Math.min(HOLD_MAX, s.dist + (key == Net.KEY_FAR ? SCROLL_STEP : -SCROLL_STEP)));
+                sound(p.serverLevel(), p.position(), ModStuff.TICK.get(), 0.7f, was == s.dist ? 0.5f : (float) (0.7 + s.dist * 0.07));
             }
             case Net.KEY_THROW -> { if (holding) start(p, s, Act.THROW); }
             case Net.KEY_RIP -> {
@@ -120,16 +143,50 @@ public final class Powers {
                 SESSIONS.put(p.getUUID(), s);
                 start(p, s, Act.WAVE);
                 slow(p, true);
-                sound(p.serverLevel(), p.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 0.6f);
             }
             default -> { }
         }
     }
 
+    // ---------- encender y apagar ----------
+    private static CompoundTag saved(ServerPlayer p) {
+        CompoundTag all = p.getPersistentData();
+        if (!all.contains(Player.PERSISTED_NBT_TAG)) all.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
+        return all.getCompound(Player.PERSISTED_NBT_TAG);
+    }
+    static boolean isOn(ServerPlayer p) { return saved(p).getBoolean("telequinesis_encendido"); }
+    static void toggle(ServerPlayer p) {
+        boolean on = !isOn(p);
+        saved(p).putBoolean("telequinesis_encendido", on);
+        if (!on && SESSIONS.containsKey(p.getUUID())) end(p, true);
+        Net.power(p, on);
+        sound(p.serverLevel(), p.position(), on ? ModStuff.WAKE.get() : ModStuff.SLEEP.get(), 1f, 1f);
+        tell(p, Component.translatable(on ? "msg.telequinesis.on" : "msg.telequinesis.bye"));
+        p.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 14, 0.5, 0.8, 0.5, 0);
+    }
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent ev) {
+        if (ev.getEntity() instanceof ServerPlayer p) Net.power(p, isOn(p));
+    }
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent ev) {
+        if (ev.getEntity() instanceof ServerPlayer p) Net.power(p, isOn(p));
+    }
+
     private static void start(ServerPlayer p, Session s, Act act) {
         s.act = act;
         s.tick = 0;
-        Net.anim(p, act, s.target);
+        if (act != Act.GRAB) s.speed = 1;
+        s.hitAt = Math.max(1, Math.round(act.hitTick / s.speed));
+        Net.anim(p, act, s.target, s.speed);
+        ServerLevel l = p.serverLevel();
+        switch (act) {
+            case GRAB -> sound(l, p.position(), ModStuff.PRESS.get(), 1f, s.speed > 1 ? 1.35f : 0.8f);
+            case RELEASE -> sound(l, p.position(), ModStuff.PUSH.get(), 0.6f, 1.5f);
+            case THROW -> { sound(l, p.position(), ModStuff.STRAIN.get(), 1.1f, 0.85f); sound(l, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.5f, 0.6f); }
+            case RIP -> sound(l, p.position(), ModStuff.STRAIN.get(), 1.1f, 0.7f);
+            case WAVE -> { sound(l, p.position(), ModStuff.STRAIN.get(), 1.2f, 0.6f); sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 1f, 0.6f); }
+        }
     }
     private static void tell(ServerPlayer p, Component c) { p.displayClientMessage(c, true); }
     private static void sound(ServerLevel l, Vec3 at, SoundEvent e, float vol, float pitch) {
@@ -187,7 +244,7 @@ public final class Powers {
     private static void end(ServerPlayer p, boolean stopAnim) {
         SESSIONS.remove(p.getUUID());
         slow(p, false);
-        if (stopAnim) Net.anim(p, null, null);
+        if (stopAnim) Net.anim(p, null, null, 1);
     }
 
     private static void tickSession(ServerPlayer p, Session s) {
@@ -195,31 +252,34 @@ public final class Powers {
         LivingEntity t = s.target;
         if (s.act != Act.WAVE && (t == null || !t.isAlive() || t.isRemoved() || t.level() != p.level() || t.distanceTo(p) > GRAB_RANGE + 8)) {
             s.target = null;
-            Net.anim(p, Act.RELEASE, null);
+            Net.anim(p, Act.RELEASE, null, 1);
             end(p, false);
             return;
         }
-        boolean hit = s.tick == s.act.hitTick;
+        boolean hit = s.tick == s.hitAt;
         switch (s.act) {
             case GRAB -> {
                 if (hit) {
                     s.holding = true;
                     t.stopRiding();
-                    sound(p.serverLevel(), t.position(), SoundEvents.ENDERMAN_TELEPORT, 0.7f, 0.5f);
+                    sound(p.serverLevel(), t.position(), ModStuff.GRAB.get(), 1.3f, s.speed > 1 ? 1.2f : 0.85f);
                 }
-                if (s.holding) hold(p, t, 0);
+                if (s.holding) hold(p, s, 0);
             }
             case RELEASE -> {
                 if (hit) end(p, false);
-                else hold(p, t, 0);
+                else hold(p, s, 0);
             }
             case THROW -> {
                 if (hit) { launch(p, t); end(p, false); }
-                else hold(p, t, 0);
+                else hold(p, s, 0);
             }
             case RIP -> {
                 if (hit) { rip(p, t); end(p, false); }
-                else hold(p, t, s.tick / (double) s.act.hitTick);
+                else {
+                    hold(p, s, s.tick / (double) s.hitAt);
+                    if (s.tick >= 16 && s.tick % 9 == 0) sound(p.serverLevel(), t.position(), ModStuff.BONE.get(), 0.6f + s.tick * 0.012f, 0.8f + s.tick * 0.006f);
+                }
             }
             case WAVE -> {
                 if (hit) { shock(p); end(p, false); }
@@ -227,8 +287,9 @@ public final class Powers {
         }
     }
 
-    private static void hold(ServerPlayer p, LivingEntity t, double tension) {
-        Vec3 want = p.getEyePosition().add(p.getLookAngle().scale(HOLD_DISTANCE + t.getBbWidth() * 0.5)).add(0, 0.3 - t.getBbHeight() * 0.5, 0);
+    private static void hold(ServerPlayer p, Session s, double tension) {
+        LivingEntity t = s.target;
+        Vec3 want = p.getEyePosition().add(p.getLookAngle().scale(s.dist + t.getBbWidth() * 0.5)).add(0, 0.3 - t.getBbHeight() * 0.5, 0);
         Vec3 move = want.subtract(t.position()).scale(0.35);
         if (move.length() > 1.6) move = move.normalize().scale(1.6);
         double shake = tension * 0.05 * (p.tickCount % 2 == 0 ? 1 : -1);
@@ -249,7 +310,9 @@ public final class Powers {
         x.e = t; x.by = p; x.dir = p.getLookAngle(); x.start = t.position();
         THROWN.add(x);
         push(t, x.dir.scale(THROW_SPEED));
-        sound(p.serverLevel(), p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.3f, 0.7f);
+        sound(p.serverLevel(), p.position(), ModStuff.THROW.get(), 1.6f, 0.9f);
+        sound(p.serverLevel(), t.position(), ModStuff.BOOM.get(), 0.7f, 1.5f);
+        sound(p.serverLevel(), t.position(), ModStuff.FLY.get(), 0.8f, 1.5f);
     }
     private static boolean tickThrown(Thrown x) {
         LivingEntity e = x.e;
@@ -284,7 +347,9 @@ public final class Powers {
         push(x.e, x.dir.scale(0.7));
         x.e.invulnerableTime = 0;
         x.e.hurt(level.damageSources().playerAttack(x.by), CRASH_DAMAGE);
-        sound(level, at, SoundEvents.GENERIC_EXPLODE, 1.6f, 0.8f);
+        sound(level, at, ModStuff.CRASH.get(), 2f, 0.9f);
+        sound(level, at, ModStuff.IMPACT.get(), 1.6f, 0.8f);
+        sound(level, at, SoundEvents.GENERIC_EXPLODE, 0.7f, 0.7f);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y, at.z, 12, 0.8, 0.6, 0.8, 0.02);
         Net.crash(x.e, at, x.dir, Block.getId(first));
     }
@@ -302,8 +367,8 @@ public final class Powers {
         if (t.isDeadOrDying()) {
             t.setDeltaMovement(Vec3.ZERO);
             Net.gore(t, p);
-            sound(p.serverLevel(), t.position(), SoundEvents.SLIME_BLOCK_BREAK, 1.5f, 0.6f);
-            sound(p.serverLevel(), t.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.6f);
+            sound(p.serverLevel(), t.position(), ModStuff.TEAR.get(), 1.7f, 1f);
+            sound(p.serverLevel(), t.position(), ModStuff.SPLASH.get(), 1.3f, 0.9f);
         }
     }
 
@@ -312,8 +377,9 @@ public final class Powers {
         Shock s = new Shock();
         s.level = p.serverLevel(); s.by = p; s.at = p.position();
         SHOCKS.add(s);
-        sound(s.level, s.at, SoundEvents.GENERIC_EXPLODE, 2f, 0.55f);
-        sound(s.level, s.at, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.9f);
+        sound(s.level, s.at, ModStuff.BOOM.get(), 2.5f, 0.8f);
+        sound(s.level, s.at, ModStuff.IMPACT.get(), 1.8f, 0.65f);
+        sound(s.level, s.at, ModStuff.PUSH.get(), 1.5f, 0.7f);
     }
     private static boolean tickShock(Shock s) {
         s.age++;
@@ -325,6 +391,7 @@ public final class Powers {
             flat = flat.length() < 0.05 ? new Vec3(0, 0, 1) : flat.normalize();
             e.invulnerableTime = 0;
             e.hurt(s.level.damageSources().playerAttack(s.by), WAVE_DAMAGE);
+            if (s.hit.size() <= 6) sound(s.level, e.position(), ModStuff.THUD.get(), 1f, 0.8f + s.level.random.nextFloat() * 0.4f);
             push(e, flat.scale(WAVE_PUSH).add(0, 0.55, 0));
         }
         clearFragile(s, s.done, radius);
@@ -367,6 +434,6 @@ public final class Powers {
     }
     @SubscribeEvent
     public static void onStop(ServerStoppedEvent ev) {
-        SESSIONS.clear(); COOLDOWN.clear(); THROWN.clear(); SHOCKS.clear();
+        SESSIONS.clear(); SLOW_NEXT.clear(); COOLDOWN.clear(); THROWN.clear(); SHOCKS.clear();
     }
 }

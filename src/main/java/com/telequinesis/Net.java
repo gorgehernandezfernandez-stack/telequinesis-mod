@@ -19,11 +19,11 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Telequinesis.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-    public static final int KEY_GRAB = 0, KEY_THROW = 1, KEY_RIP = 2, KEY_WAVE = 3;
+    public static final int KEY_GRAB = 0, KEY_THROW = 1, KEY_RIP = 2, KEY_WAVE = 3, KEY_FAR = 4, KEY_NEAR = 5;
 
     private Net() {}
 
@@ -41,11 +41,21 @@ public final class Net {
     }
 
     /** Servidor -> cliente: un jugador empezo un movimiento (act = -1 lo quita). */
-    public record Anim(int player, int act, int target) {
-        void write(FriendlyByteBuf b) { b.writeVarInt(player); b.writeByte(act); b.writeInt(target); }
-        static Anim read(FriendlyByteBuf b) { return new Anim(b.readVarInt(), b.readByte(), b.readInt()); }
+    public record Anim(int player, int act, int target, float speed) {
+        void write(FriendlyByteBuf b) { b.writeVarInt(player); b.writeByte(act); b.writeInt(target); b.writeFloat(speed); }
+        static Anim read(FriendlyByteBuf b) { return new Anim(b.readVarInt(), b.readByte(), b.readInt(), b.readFloat()); }
         void handle(Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientState.onAnim(this)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: el poder esta encendido o apagado. */
+    public record Power(boolean on) {
+        void write(FriendlyByteBuf b) { b.writeBoolean(on); }
+        static Power read(FriendlyByteBuf b) { return new Power(b.readBoolean()); }
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientState.onPower(this)));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -81,10 +91,12 @@ public final class Net {
         CHANNEL.registerMessage(1, Anim.class, Anim::write, Anim::read, Anim::handle, down);
         CHANNEL.registerMessage(2, Gore.class, Gore::write, Gore::read, Gore::handle, down);
         CHANNEL.registerMessage(3, Crash.class, Crash::write, Crash::read, Crash::handle, down);
+        CHANNEL.registerMessage(4, Power.class, Power::write, Power::read, Power::handle, down);
     }
 
-    public static void anim(ServerPlayer p, Act act, Entity target) {
-        Anim msg = new Anim(p.getId(), act == null ? -1 : act.ordinal(), target == null ? -1 : target.getId());
+    public static void power(ServerPlayer p, boolean on) { CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Power(on)); }
+    public static void anim(ServerPlayer p, Act act, Entity target, float speed) {
+        Anim msg = new Anim(p.getId(), act == null ? -1 : act.ordinal(), target == null ? -1 : target.getId(), speed);
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), msg);
     }
     public static void gore(Entity victim, ServerPlayer p) {

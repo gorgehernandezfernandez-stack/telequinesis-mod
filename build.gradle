@@ -1,23 +1,121 @@
 plugins {
-    id 'java'
+    id 'eclipse'
+    id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
-version = '0.1.0'
+
+version = '0.2.0'
 group = 'com.telequinesis'
-base { archivesName = 'telequinesis-1.20.1' }
+
+base {
+    archivesName = 'telequinesis-1.20.1'
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Pruebas dentro del juego: ./gradlew runClient -Pprueba   (no van dentro del .jar)
+def conPrueba = project.hasProperty('prueba')
+
+sourceSets {
+    prueba {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    pruebaImplementation.extendsFrom implementation
+    pruebaRuntimeOnly.extendsFrom runtimeOnly
+}
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+
     runs {
-        client { workingDirectory project.file('run'); mods { telequinesis { source sourceSets.main } } }
-        server { workingDirectory project.file('run'); args '--nogui'; mods { telequinesis { source sourceSets.main } } }
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            mods {
+                telequinesis {
+                    source sourceSets.main
+                }
+                if (conPrueba) {
+                    telequinesis_prueba {
+                        source sourceSets.prueba
+                    }
+                }
+            }
+        }
+
+        client {
+            if (conPrueba) {
+                args '--username', 'Prueba', '--width', '854', '--height', '480'
+            }
+        }
+
+        server {
+            args '--nogui'
+        }
+
+        // servidor de pruebas automáticas de Minecraft
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', 'telequinesis'
+        }
     }
 }
-dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.3.0' }
+
+dependencies {
+    // Compatible con cualquier Forge 47.x para Minecraft 1.20.1
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+}
 
 tasks.named('jar', Jar).configure {
-    manifest { attributes(['Specification-Title': 'telequinesis', 'Implementation-Title': 'telequinesis', 'Implementation-Version': project.version]) }
+    manifest {
+        attributes([
+                'Specification-Title'   : 'telequinesis',
+                'Specification-Vendor'  : 'telequinesis',
+                'Specification-Version' : '1',
+                'Implementation-Title'  : 'Telequinesis',
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : 'telequinesis'
+        ])
+    }
     finalizedBy 'reobfJar'
 }
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// El probador, listo para la carpeta mods de un Forge normal: ./gradlew build -Pprueba
+if (conPrueba) {
+    tasks.register('pruebaJar', Jar) {
+        archiveBaseName = 'prueba'
+        from sourceSets.prueba.output
+        destinationDirectory = layout.buildDirectory.dir('prueba')
+        finalizedBy 'reobfPruebaJar'
+    }
+    reobf {
+        pruebaJar {
+        }
+    }
+    // el instalador de Forge, del mismo repositorio de donde sale lo demás
+    configurations {
+        forgeInstaller { transitive = false }
+    }
+    dependencies {
+        forgeInstaller 'net.minecraftforge:forge:1.20.1-47.+:installer'
+    }
+    tasks.register('instalador', Copy) {
+        from configurations.forgeInstaller
+        into layout.buildDirectory.dir('instalador')
+    }
+}
+
+// el mismo código da siempre el mismo .jar
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

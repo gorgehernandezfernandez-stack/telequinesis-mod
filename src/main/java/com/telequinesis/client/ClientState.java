@@ -19,17 +19,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Que movimiento trae cada jugador en este momento, visto desde el cliente. */
 public final class ClientState {
     static final class Playing {
+        float speed = 1;
         Act act; int target; double start; Pose from; boolean fired;
-        double secs(float pt) { return (ticks + pt - start) / 20; }
+        double secs(float pt) { return (ticks + pt - start) / 20 * speed; }
     }
     static final class Dome { double[] at; double start; }
 
-    static long ticks;
+    static long ticks, waveAt = -1000, scrollAt = -1000;
+    public static boolean power;
+    static final Set<Integer> HUMS = new HashSet<>();
     static final Map<Integer, Playing> PLAYING = new HashMap<>();
     static final List<Dome> DOMES = new ArrayList<>();
     static double shake;
@@ -43,10 +48,17 @@ public final class ClientState {
         Playing p = new Playing();
         p.act = Act.values()[m.act()];
         p.target = m.target();
+        p.speed = m.speed();
+        Player me = Minecraft.getInstance().player;
+        if (p.act == Act.WAVE && me != null && me.getId() == m.player()) waveAt = ticks;
         p.start = ticks;
         p.from = old != null ? pose(old, 0) : Pose.of(Tracks.IDLE);
         PLAYING.put(m.player(), p);
     }
+    public static void onPower(Net.Power m) { power = m.on(); }
+    /** Para revisar desde fuera que esta haciendo un jugador. */
+    public static Act acting(int player) { Playing p = PLAYING.get(player); return p == null ? null : p.act; }
+    public static double gripping(int player) { Playing p = PLAYING.get(player); return p == null ? 0 : grip(p, 0); }
     public static void onGore(Net.Gore m) {
         ClientLevel l = Minecraft.getInstance().level;
         if (l == null) return;
@@ -127,13 +139,16 @@ public final class ClientState {
     }
 
     static void tick(Minecraft mc) {
-        if (mc.level != lastLevel) { lastLevel = mc.level; PLAYING.clear(); DOMES.clear(); Bodies.LIST.clear(); Fx.BITS.clear(); }
+        if (mc.level != lastLevel) { lastLevel = mc.level; PLAYING.clear(); DOMES.clear(); Bodies.LIST.clear(); Fx.BITS.clear(); HUMS.clear(); waveAt = -1000; }
+        if (mc.level == null) power = false;
         if (mc.level == null || mc.isPaused()) return;
         ticks++;
         shake *= .8;
         PLAYING.entrySet().removeIf(en -> en.getValue().secs(0) > en.getValue().act.length() || mc.level.getEntity(en.getKey()) == null);
         for (Map.Entry<Integer, Playing> en : PLAYING.entrySet()) {
             Playing p = en.getValue();
+            Entity holder = mc.level.getEntity(en.getKey());
+            if (holder != null && grip(p, 0) > .2 && HUMS.add(en.getKey())) mc.getSoundManager().play(new HoldSound(holder));
             if (p.act == Act.WAVE && !p.fired && p.secs(0) >= p.act.hitTime()) {
                 p.fired = true;
                 Entity who = mc.level.getEntity(en.getKey());

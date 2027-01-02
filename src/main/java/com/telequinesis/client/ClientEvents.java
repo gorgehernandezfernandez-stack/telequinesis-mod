@@ -65,6 +65,16 @@ public final class ClientEvents {
         else if (ev.isUseItem()) Net.CHANNEL.sendToServer(new Net.Input(Net.KEY_THROW));
     }
 
+    @SubscribeEvent
+    public static void onWheel(InputEvent.MouseScrollingEvent ev) {
+        Playing p = mine();
+        if (p == null || p.act != Act.GRAB || ev.getScrollDelta() == 0) return;
+        ev.setCanceled(true); // que no cambie de objeto mientras traes un mob
+        if (p.secs(0) < p.act.hitTime()) return;
+        ClientState.scrollAt = ClientState.ticks;
+        Net.CHANNEL.sendToServer(new Net.Input(ev.getScrollDelta() > 0 ? Net.KEY_FAR : Net.KEY_NEAR));
+    }
+
     // ---------- jugador con codos y rodillas ----------
     @SubscribeEvent
     public static void onPlayer(RenderPlayerEvent.Pre ev) {
