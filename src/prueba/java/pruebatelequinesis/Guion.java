@@ -160,11 +160,13 @@ final class Guion {
 
         // ---- onda
         clean();
-        for (double[] p : new double[][]{{3.5, 3.5}, {-3, 4}, {4.5, -2}, {-4, -3}}) mob("villager", p[0], p[1]);
+        for (double[] p : new double[][]{{3.5, 3.5}, {-3, 4}, {4.5, -2}, {-4, -3}}) d.command("summon villager " + p[0] + " -60 " + p[1] + " {Tags:[\"prueba\"],Silent:1b,Attributes:[{Name:\"generic.movement_speed\",Base:0.0}]}");
         d.pause(10);
         d.cam(-3, -58.4, 6.5, .5, -58.8, .5);
         d.tap(GLFW.GLFW_KEY_B);
         d.burst("16-onda", 16, 5);
+        d.pause(50);
+        d.note("distancias justo antes de la onda", () -> mobs().stream().map(e -> String.format("%.1f", e.distanceTo(d.serverPlayer()))).toList());
         d.until("la onda mata a los aldeanos", 90, () -> mobs().isEmpty());
         d.shots();
         d.eyes();

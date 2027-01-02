@@ -64,7 +64,7 @@ public final class Powers {
     static final double CRATER_RADIUS = 2.3;
     static final double WAVE_RADIUS = 10;     // a quien alcanza la onda
     static final float WAVE_DAMAGE = 20;      // 20 = un aldeano de una
-    static final double WAVE_PUSH = 1.85;     // empuje, da mas o menos 15 bloques
+    static final double WAVE_PUSH = 2.6;      // empuje, medido en el juego: unos 15 bloques
     static final int WAVE_COOLDOWN = 160;     // 8 segundos
     // =============================================
 
